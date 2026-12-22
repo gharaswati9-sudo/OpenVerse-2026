@@ -1,10 +1,10 @@
--- Migration 3: Phase 2 schema (mirrors db/phase2_schema.db)
+-- Migration 3: Phase 2 schema (mirrors the Phase 2 section of db/schema.db)
 
 -- Up Migration
 
 -- Zonbify Phase 2 schema: Zones, discovery, safety, uploads, activities
--- Pure PostgreSQL (no PostGIS). Run order: schema.db -> indexes.db -> seed.db -> phase2_schema.db -> phase2_indexes.db
--- Mirrored in db/migrations/1729000000002_phase2_schema.sql
+-- Pure PostgreSQL (no PostGIS). Run order: schema.db -> indexes.db -> seed.db
+-- Mirrored in the Phase 2 section of db/schema.db
 
 BEGIN;
 

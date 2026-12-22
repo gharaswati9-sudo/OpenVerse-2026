@@ -1,9 +1,9 @@
--- Migration 4: Phase 2 indexes (mirrors db/phase2_indexes.db)
+-- Migration 4: Phase 2 indexes (mirrors the Phase 2 section of db/indexes.db)
 
 -- Up Migration
 
 -- Zonbify Phase 2 indexes and partial unique constraints
--- Run after phase2_schema.db. Mirrored in db/migrations/1729000000003_phase2_indexes.sql
+-- Run after the Phase 2 schema section in db/schema.db. Mirrored in the Phase 2 section of db/indexes.db
 
 BEGIN;
 

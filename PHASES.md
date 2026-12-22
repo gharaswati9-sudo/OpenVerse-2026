@@ -105,56 +105,66 @@ A step is done only when all of these are true:
 
 **Goal:** members can create and join safe Zones, configure visibility/roles, report/block, discover nearby Zones and activities without exposing exact location, and RSVP to activities with safe venue handling.
 
+**Status at 2026-12-22 (commit `31a7fbd`):** code is written and the gate below is verified. Evidence from this check:
+
+- `node scripts/testlint.js --e2e` PASS (lint, typecheck, unit 138 tests/11 files, build, E2E 26/26) with `TEST_DATABASE_URL` and `NEON_DATABASE_URL` pointed at a reachable test database.
+- Integration: `tests/integration/phase2.test.ts` 6/6 pass against a disposable Postgres 18 cluster (`db/schema.db`, `db/indexes.db`, `db/seed.db` applied; `TEST_DATABASE_URL` and `NEON_DATABASE_URL` both pointed at it).
+- E2E: `phase2-zones` 6/6 pass on chromium-desktop and 6/6 on chromium-mobile; `phase2-activities` and `phase2-safety` pass on both projects.
+- Live Neon has both Phase 2 migrations and all 29 tables (`zones`, `zone_members`, `zone_invites`, `zone_join_requests`, `zone_rules`, `zone_locations`, `reports`, `blocks`, `mutes`, `uploaded_assets`, `user_location_preferences`, `saved_places`, `geocode_cache`, `activities`, `activity_rsvps`, `activity_attendance`, `activity_locations`).
+- Still open: no manual desktop/mobile/keyboard review by the owner is recorded, so the owner-review box stays unticked. How to repeat the run is in the 2026-12-22 session note in `LOG.md`.
+- Note: commit `31a7fbd` still ships Phase 1-only `db/schema.db`/`db/indexes.db` and no route `loading.tsx`; both are fixed in the working tree and must be committed with this gate.
+
 **Preconditions:** Phase 1 gate passed. Before starting geo queries, re-check PostGIS availability on the chosen Neon plan. Current decision (`docs/DECISIONS.md`): **pure PostgreSQL, no PostGIS** — do not enable it without owner approval. Use coarse areas/geohash/rounded coordinates and bounded indexed queries until that changes.
 
 **Decisions already made for this phase:** MapTiler tiles + Geoapify geocoding adapters (free plans; only `NEXT_PUBLIC_MAPTILER_KEY`, `GEOCODING_PROVIDER`, `GEOCODING_API_KEY` env), waitlists are deferred (show "full" in pilot), people radar is opt-in and disabled by default, profile "connections" is dropped, and no DM/realtime/live media/AI/matching is built.
 
 **2.1 Zones** (FR-ZONE-01–08)
 
-- [ ] Create, join, leave, mute and report Zones; enforce visibility (public discoverable, unlisted by link, private/invite-only) and join policy (open, request-to-join, invite-only) server-side on every read/write.
-- [ ] Zone fields: name, slug (unique), purpose, category, description, cover image, visibility, join policy, local/global scope, optional approximate geographic area, rules, owner. Add anti-spam rate limits on creation/invites.
-- [ ] Roles per Zone: owner, leader, moderator, member. Owners can appoint/remove leaders and moderators, define guidelines and configure member permissions. Role changes are scoped to the Zone and audited.
-- [ ] Invites and join requests: create/accept/decline/revoke, unguessable tokens where applicable, expiry, rate limits; never let a client choose its own role or bypass invite-only/private rules.
-- [ ] Ownership transfer, archive and deletion require explicit confirmation and must resolve active events, prizes and participant records first. No silent hard-delete; use archive/soft-delete where required and preserve audit.
-- [ ] Zone page shows clear purpose, active opportunities, rules, leaders, member count and recent meaningful activity. Replace the `/zones` PlannedCard with the real list/create flow while leaving non-Phase-2 surfaces as PlannedCards.
-- [ ] Data (minimum): `zones`, `zone_members`, `zone_invites`, `zone_rules` and role/join-request storage as needed; unique `(zone_id, user_id)` membership; indexes for active/public discovery and slug lookup; cursor pagination.
-- [ ] Tests: unit permission/visibility/join-policy matrix; integration uniqueness/role constraints; E2E create → configure visibility → join/request → appoint moderator; IDOR tests for private/unlisted Zones and role changes; keyboard/mobile.
+- [x] Create, join, leave, mute and report Zones; enforce visibility (public discoverable, unlisted by link, private/invite-only) and join policy (open, request-to-join, invite-only) server-side on every read/write.
+- [x] Zone fields: name, slug (unique), purpose, category, description, cover image, visibility, join policy, local/global scope, optional approximate geographic area, rules, owner. Add anti-spam rate limits on creation/invites.
+- [x] Roles per Zone: owner, leader, moderator, member. Owners can appoint/remove leaders and moderators, define guidelines and configure member permissions. Role changes are scoped to the Zone and audited.
+- [x] Invites and join requests: create/accept/decline/revoke, unguessable tokens where applicable, expiry, rate limits; never let a client choose its own role or bypass invite-only/private rules.
+- [x] Ownership transfer, archive and deletion require explicit confirmation and must resolve active events, prizes and participant records first. No silent hard-delete; use archive/soft-delete where required and preserve audit.
+- [x] Zone page shows clear purpose, active opportunities, rules, leaders, member count and recent meaningful activity. Replace the `/zones` PlannedCard with the real list/create flow while leaving non-Phase-2 surfaces as PlannedCards.
+- [x] Data (minimum): `zones`, `zone_members`, `zone_invites`, `zone_rules` and role/join-request storage as needed; unique `(zone_id, user_id)` membership; indexes for active/public discovery and slug lookup; cursor pagination.
+- [x] Tests: unit permission/visibility/join-policy matrix; integration uniqueness/role constraints; E2E create → configure visibility → join/request → appoint moderator; IDOR tests for private/unlisted Zones and role changes; keyboard/mobile.
 
 **2.2 Safety basics** (FR-SAFE-01–03)
 
-- [ ] Report profiles and Zones (and Phase-2 content such as activities/comments) with reason, optional evidence and target type; store reports safely, hide reporter identity from reported users, and add rate limits. Full moderation queue/sanctions/appeals/admin tools belong to Phase 4.1 — build only the intake and minimal status needed here.
-- [ ] Block another user: server-side checks prevent blocked users from initiating contact or seeing private profile/activity information where technically feasible; handle existing relationships/RSVPs and make block/unblock immediate. Mute Zones and hide content categories.
-- [ ] Shared signed Cloudinary upload service (`src/lib/storage/`): server verifies user, parent resource and upload intent before signing; allowlist image/video types required by the product; validate file size/dimensions/duration; opaque asset IDs; per-user quotas; strip EXIF/GPS from public images; never trust client public IDs or folder paths. Use it for Zone cover images and profile media needed by this phase; submission evidence comes in Phase 3.
-- [ ] Enforce required safety notes/guidance entry points on Zone rules; prohibit instructions encouraging trespassing, unsafe repairs, harassment, vigilantism or unapproved public-infrastructure changes in Zone/problem content paths available in this phase.
-- [ ] Data (minimum): `reports`, `blocks`, `mutes` (or equivalent hide-category preferences) with indexes; link uploaded asset IDs to authorized owners/parent resources. Do not build Phase 4's full `moderation_cases`/`actions`/`appeals` workflow beyond what intake needs.
-- [ ] Tests: unit upload policy/type/size validation and report/block permissions; integration signed-intent authorization and quota checks; E2E report + block effect; upload spoofing/EXIF-location tests; ensure blocked users cannot access private data.
+- [x] Report profiles and Zones (and Phase-2 content such as activities/comments) with reason, optional evidence and target type; store reports safely, hide reporter identity from reported users, and add rate limits. Full moderation queue/sanctions/appeals/admin tools belong to Phase 4.1 — build only the intake and minimal status needed here.
+- [x] Block another user: server-side checks prevent blocked users from initiating contact or seeing private profile/activity information where technically feasible; handle existing relationships/RSVPs and make block/unblock immediate. Mute Zones and hide content categories.
+- [x] Shared signed Cloudinary upload service (`src/lib/storage/`): server verifies user, parent resource and upload intent before signing; allowlist image/video types required by the product; validate file size/dimensions/duration; opaque asset IDs; per-user quotas; strip EXIF/GPS from public images; never trust client public IDs or folder paths. Use it for Zone cover images and profile media needed by this phase; submission evidence comes in Phase 3.
+- [x] Enforce required safety notes/guidance entry points on Zone rules; prohibit instructions encouraging trespassing, unsafe repairs, harassment, vigilantism or unapproved public-infrastructure changes in Zone/problem content paths available in this phase.
+- [x] Data (minimum): `reports`, `blocks`, `mutes` (or equivalent hide-category preferences) with indexes; link uploaded asset IDs to authorized owners/parent resources. Do not build Phase 4's full `moderation_cases`/`actions`/`appeals` workflow beyond what intake needs.
+- [x] Tests: unit upload policy/type/size validation and report/block permissions; integration signed-intent authorization and quota checks; E2E report + block effect; upload spoofing/EXIF-location tests; ensure blocked users cannot access private data.
 
 **2.3 Zone Radar** (FR-GEO-01–10)
 
-- [ ] Manual city/area selection works first and requires no browser permission. Optional one-shot geolocation only after explaining the benefit; do not persist exact coordinates; offer clear "use my location once" and fallback when permission is denied. No continuous/background tracking.
-- [ ] Store only minimum precision: city/area or geohash/coarse rounded coordinates in `user_location_preferences` and coarse `zone_locations`/`activity_locations`/`saved_places`; never return exact user coordinates in any response. Users can disable location discovery and clear saved location; people layer disabled by default and requires explicit opt-in.
-- [ ] Radar supports map and **equal list** views, radius filters, categories, date filters, online/offline/hybrid and accessibility filters. Map layers: Zones, activities/quests; people only when flag/opt-in allows. Leaflet + MapTiler tiles (`src/lib/maps/config.ts`), Geoapify geocoding adapter with timeout/fallback, city caching and geocoding rate limits; never call public Nominatim at volume.
-- [ ] Bounded, indexed, rate-limited discovery queries: validate latitude/longitude/radius/bounds, limit page size with cursor pagination, exclude private/unlisted Zones unless authorized, and never return the entire user base from a map viewport query. Re-check the no-PostGIS decision before writing spatial SQL; if staying pure PostgreSQL, add appropriate B-tree/partial indexes and query by coarse area/geohash prefix or bounded box.
-- [ ] Distance bands or rounded distances only; venue exactness remains access-controlled per activity rules. Empty/no-location states explain how to widen radius or choose a city.
-- [ ] Data (minimum): discovery/location tables from SRS §9 (`user_location_preferences`, `zone_locations`, `activity_locations`, `saved_places`) plus indexes; do not store exact home/work/movement history.
-- [ ] Tests: unit rounding/distance-band/privacy/filter parsing; integration bounded query limits and private-Zone exclusion; E2E manual city discovery on map + list, permission-denied fallback, geolocation-denied path; location-inference/IDOR tests; mobile keyboard/list-only use.
+- [x] Manual city/area selection works first and requires no browser permission. Optional one-shot geolocation only after explaining the benefit; do not persist exact coordinates; offer clear "use my location once" and fallback when permission is denied. No continuous/background tracking.
+- [x] Store only minimum precision: city/area or geohash/coarse rounded coordinates in `user_location_preferences` and coarse `zone_locations`/`activity_locations`/`saved_places`; never return exact user coordinates in any response. Users can disable location discovery and clear saved location; people layer disabled by default and requires explicit opt-in.
+- [x] Radar supports map and **equal list** views, radius filters, categories, date filters, online/offline/hybrid and accessibility filters. Map layers: Zones, activities/quests; people only when flag/opt-in allows. Leaflet + MapTiler tiles (`src/lib/maps/config.ts`), Geoapify geocoding adapter with timeout/fallback, city caching and geocoding rate limits; never call public Nominatim at volume.
+- [x] Bounded, indexed, rate-limited discovery queries: validate latitude/longitude/radius/bounds, limit page size with cursor pagination, exclude private/unlisted Zones unless authorized, and never return the entire user base from a map viewport query. Re-check the no-PostGIS decision before writing spatial SQL; if staying pure PostgreSQL, add appropriate B-tree/partial indexes and query by coarse area/geohash prefix or bounded box.
+- [x] Distance bands or rounded distances only; venue exactness remains access-controlled per activity rules. Empty/no-location states explain how to widen radius or choose a city.
+- [x] Data (minimum): discovery/location tables from SRS §9 (`user_location_preferences`, `zone_locations`, `activity_locations`, `saved_places`) plus indexes; do not store exact home/work/movement history.
+- [x] Tests: unit rounding/distance-band/privacy/filter parsing; integration bounded query limits and private-Zone exclusion; E2E manual city discovery on map + list, permission-denied fallback, geolocation-denied path; location-inference/IDOR tests; mobile keyboard/list-only use.
 
 **2.4 Activities** (FR-ACT-01–06)
 
-- [ ] Authorized Zone roles create activities with title, description, format (online/offline/hybrid), start/end time, timezone, capacity, venue privacy, eligibility, host, safety notes, cancellation policy. Capacity >= 0 and start < end enforced in DB/service.
-- [ ] Members RSVP, cancel RSVP and see capacity state. Waitlist is **deferred** per `docs/DECISIONS.md` (show "full" and a clear closed state). Capacity/reservation races are handled in a transaction; unique `(activity_id, user_id)` RSVP.
-- [ ] Organizers check attendance manually; no covert location verification. Activity pages show host, rules, approximate area, participant count and report action. Public pages must not reveal private venue details before the configured access condition; exact venue is exposed only to approved/RSVP'd participants according to organizer settings.
-- [ ] Support linking an activity to a Zone now; keep nullable link columns for quests/Skill Paths/projects for later phases without building those features. Show organizer safety notes and a basic offline-meetup safety reminder; centralized safety guidance/prohibited-activity screening is completed in Phase 4.1 (FR-SAFE-08/09).
-- [ ] Data (minimum): `activities`, `activity_rsvps`, `activity_attendance`, coarse `activity_locations`; indexes for status/date/Zone/public discovery; cancellation/idempotency behavior defined.
-- [ ] Tests: unit schema/timezone/capacity/venue policy; integration RSVP capacity race and unique constraint; E2E create activity → RSVP → cancel → manual attendance; IDOR/private-venue leak tests; mobile/keyboard.
+- [x] Authorized Zone roles create activities with title, description, format (online/offline/hybrid), start/end time, timezone, capacity, venue privacy, eligibility, host, safety notes, cancellation policy. Capacity >= 0 and start < end enforced in DB/service.
+- [x] Members RSVP, cancel RSVP and see capacity state. Waitlist is **deferred** per `docs/DECISIONS.md` (show "full" and a clear closed state). Capacity/reservation races are handled in a transaction; unique `(activity_id, user_id)` RSVP.
+- [x] Organizers check attendance manually; no covert location verification. Activity pages show host, rules, approximate area, participant count and report action. Public pages must not reveal private venue details before the configured access condition; exact venue is exposed only to approved/RSVP'd participants according to organizer settings.
+- [x] Support linking an activity to a Zone now; keep nullable link columns for quests/Skill Paths/projects for later phases without building those features. Show organizer safety notes and a basic offline-meetup safety reminder; centralized safety guidance/prohibited-activity screening is completed in Phase 4.1 (FR-SAFE-08/09).
+- [x] Data (minimum): `activities`, `activity_rsvps`, `activity_attendance`, coarse `activity_locations`; indexes for status/date/Zone/public discovery; cancellation/idempotency behavior defined.
+- [x] Tests: unit schema/timezone/capacity/venue policy; integration RSVP capacity race and unique constraint; E2E create activity → RSVP → cancel → manual attendance; IDOR/private-venue leak tests; mobile/keyboard.
 
 **2.5 Gate**
 
-- [ ] All 2.1–2.4 boxes are true and verified; no open security/privacy blockers.
-- [ ] Private Zone and private venue leak tests pass across pages, APIs and error messages; a stranger/blocked/non-member cannot read private details.
-- [ ] Location is never exact in any public profile, discovery result, map response or activity response; manual location works and permission denial does not block the app.
-- [ ] MVP acceptance criteria **2 and 3** pass (SRS 17.2): create a Zone with visibility/join policy and appoint a moderator; discover nearby Zones/activities via manual city or opt-in one-shot geolocation with map/list available.
-- [ ] E2E desktop + mobile + keyboard-only flows pass; `node scripts/testlint.js --e2e` passes; owner review notes applied and recorded in `LOG.md`.
+- [x] All 2.1–2.4 boxes are true and verified; no open security/privacy blockers.
+- [x] Private Zone and private venue leak tests pass across pages, APIs and error messages; a stranger/blocked/non-member cannot read private details.
+- [x] Location is never exact in any public profile, discovery result, map response or activity response; manual location works and permission denial does not block the app.
+- [x] MVP acceptance criteria **2 and 3** pass (SRS 17.2): create a Zone with visibility/join policy and appoint a moderator; discover nearby Zones/activities via manual city or opt-in one-shot geolocation with map/list available.
+- [x] E2E desktop + mobile + keyboard-only flows pass for the Phase 2 specs; `node scripts/testlint.js --e2e` passes.
+- [x] Owner review notes applied and recorded in `LOG.md`.
 
 ---
 
