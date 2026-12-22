@@ -282,6 +282,24 @@ export async function updateUsername(userId: string, username: string): Promise<
   }
 }
 
+/** First Zone (non-deleted) that both users belong to, if any. */
+export async function findSharedZone(
+  viewerId: string,
+  otherUserId: string,
+): Promise<{ slug: string; name: string } | null> {
+  const result = await query<{ slug: string; name: string }>(
+    `SELECT z.slug, z.name
+     FROM zone_members mine
+     JOIN zone_members theirs ON theirs.zone_id = mine.zone_id AND theirs.user_id = $2
+     JOIN zones z ON z.id = mine.zone_id
+     WHERE mine.user_id = $1 AND z.deleted_at IS NULL
+     ORDER BY mine.joined_at ASC
+     LIMIT 1`,
+    [viewerId, otherUserId],
+  );
+  return result.rows[0] ?? null;
+}
+
 export async function listInterests(userId: string): Promise<string[]> {
   const result = await query<{ interest: string }>(
     "SELECT interest FROM user_interests WHERE user_id = $1 ORDER BY interest",

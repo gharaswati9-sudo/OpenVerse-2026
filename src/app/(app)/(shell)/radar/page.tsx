@@ -1,35 +1,36 @@
 import type { Metadata } from "next";
-import { PhasePlaceholder } from "@/components/states/PlannedCard";
+import { RadarClient } from "@/components/radar/RadarClient";
+import { env } from "@/lib/env";
+import { requireOnboardedSession } from "@/lib/session";
+import * as discoveryService from "@/modules/discovery/service";
 
 export const metadata: Metadata = {
   title: "Zone Radar",
 };
 
-export default function RadarPage() {
+interface RadarPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function RadarPage({ searchParams }: RadarPageProps) {
+  const session = await requireOnboardedSession();
+  const raw = await searchParams;
+  const query: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === "string" && first.length > 0) query[key] = first;
+  }
+  const data = await discoveryService.getRadarPageData(session.userId, query);
   return (
-    <PhasePlaceholder
-      phase={2}
-      title="Zone Radar"
-      description="Discover Zones around you with manual city selection or opt-in one-shot location. Always list-first and approximate."
-      cards={[
-        {
-          icon: "🗺️",
-          title: "Map and list",
-          description:
-            "Map and equal list view with categories, radius and online/offline filters.",
-        },
-        {
-          icon: "📍",
-          title: "Coarse location only",
-          description:
-            "Manual city first, optional one-shot geolocation and distance bands, never exact coordinates.",
-        },
-        {
-          icon: "🔒",
-          title: "People radar off by default",
-          description: "The people layer needs explicit opt-in and can be turned off at any time.",
-        },
-      ]}
-    />
+    <div className="community-layout">
+      <div className="page-head">
+        <h1>Zone Radar</h1>
+        <p className="lead">
+          Discover nearby Zones and activities. Pick a city manually or share your location once;
+          results work as an equal list and map.
+        </p>
+      </div>
+      <RadarClient initial={data} mapTilerKey={env.NEXT_PUBLIC_MAPTILER_KEY ?? null} />
+    </div>
   );
 }

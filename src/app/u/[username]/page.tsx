@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { getAppSession } from "@/lib/session";
 import { getPublicProfile } from "@/modules/users/service";
 import { SKILL_LEVEL_LABELS } from "@/modules/users/schema";
+import { ProfileSafetyActions } from "@/components/safety/ProfileSafetyActions";
 
 interface PublicProfilePageProps {
   params: Promise<{ username: string }>;
@@ -68,7 +69,20 @@ export default async function PublicProfilePage({ params }: PublicProfilePagePro
                   <div className="profile-meta">
                     {profile.cityLabel ? <Badge tone="sun">{profile.cityLabel}</Badge> : null}
                     <Badge tone="lilac">Zonbify member</Badge>
+                    {profile.sharedZone ? (
+                      <Link href={`/zones/${profile.sharedZone.slug}`}>
+                        <Badge tone="brand">Shares Zone: {profile.sharedZone.name}</Badge>
+                      </Link>
+                    ) : null}
                   </div>
+                  {session && !profile.isOwner ? (
+                    <div style={{ marginTop: 12 }}>
+                      <ProfileSafetyActions
+                        userId={profile.userId}
+                        displayName={profile.displayName}
+                      />
+                    </div>
+                  ) : null}
                 </div>
               </div>
 

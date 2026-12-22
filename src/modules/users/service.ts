@@ -20,6 +20,7 @@ import {
 } from "@/modules/users/schema";
 import * as repository from "@/modules/users/repository";
 import type { UserRecord } from "@/modules/users/repository";
+import { hasBlockBetween } from "@/modules/safety/repository";
 
 export interface OwnProfile {
   user: UserRecord;
@@ -30,6 +31,7 @@ export interface OwnProfile {
 }
 
 export interface PublicProfile {
+  userId: string;
   username: string;
   displayName: string;
   image?: string;
@@ -38,6 +40,7 @@ export interface PublicProfile {
   interests?: string[];
   skills?: UserSkill[];
   links?: ProfileLink[];
+  sharedZone?: { slug: string; name: string } | null;
   isOwner: boolean;
   hiddenFields: ProfileField[];
 }
@@ -181,10 +184,18 @@ export async function getPublicProfile(
   if (!user) return null;
 
   const isOwner = viewerId !== null && viewerId === user.id;
-  const [privacy, interests, skills] = await Promise.all([
+
+  // Blocking is immediate and symmetric for profile visibility: a blocked user
+  // (either direction) gets the same response as a missing profile.
+  if (viewerId && !isOwner && (await hasBlockBetween(viewerId, user.id))) {
+    return null;
+  }
+
+  const [privacy, interests, skills, sharedZone] = await Promise.all([
     repository.getPrivacySettings(user.id),
     repository.listInterests(user.id),
     repository.listUserSkills(user.id),
+    viewerId && !isOwner ? repository.findSharedZone(viewerId, user.id) : Promise.resolve(null),
   ]);
 
   const hiddenFields: ProfileField[] = [];
@@ -193,15 +204,17 @@ export async function getPublicProfile(
       visibility: privacy[field],
       viewerId,
       ownerId: user.id,
-      sharedZone: false,
+      sharedZone: sharedZone !== null,
     });
     if (!allowed) hiddenFields.push(field);
     return allowed;
   };
 
   const profile: PublicProfile = {
+    userId: user.id,
     username: user.username ?? parsed.data,
     displayName: user.displayName ?? user.name ?? user.username ?? "Zonbify member",
+    sharedZone,
     isOwner,
     hiddenFields,
   };

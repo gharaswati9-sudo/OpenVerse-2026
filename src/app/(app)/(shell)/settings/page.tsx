@@ -10,6 +10,9 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { cn } from "@/lib/utils";
 import { requireOnboardedSession } from "@/lib/session";
 import { getOwnProfile } from "@/modules/users/service";
+import * as discoveryService from "@/modules/discovery/service";
+import * as safetyService from "@/modules/safety/service";
+import { SettingsLocation, SettingsSafetyLists } from "@/components/safety/SettingsSafety";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -17,7 +20,11 @@ export const metadata: Metadata = {
 
 export default async function SettingsPage() {
   const session = await requireOnboardedSession();
-  const profile = await getOwnProfile(session.userId);
+  const [profile, location, safety] = await Promise.all([
+    getOwnProfile(session.userId),
+    discoveryService.getLocationView(session.userId),
+    safetyService.getSafetyOverview(session.userId),
+  ]);
   if (!profile) {
     return (
       <EmptyState
@@ -70,6 +77,10 @@ export default async function SettingsPage() {
       </div>
 
       <Card>
+        <SettingsLocation initialLocation={location} />
+      </Card>
+
+      <Card>
         <div className="card-header">
           <h2 className="card-title">Profile privacy</h2>
           <p className="card-desc">
@@ -78,6 +89,10 @@ export default async function SettingsPage() {
           </p>
         </div>
         <PrivacyForm initialPrivacy={profile.privacy} />
+      </Card>
+
+      <Card>
+        <SettingsSafetyLists initialBlocked={safety.blocked} initialMutes={safety.mutes} />
       </Card>
 
       <div className="grid">

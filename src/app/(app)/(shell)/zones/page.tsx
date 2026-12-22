@@ -1,35 +1,34 @@
 import type { Metadata } from "next";
-import { PhasePlaceholder } from "@/components/states/PlannedCard";
+import { ZonesDirectory } from "@/components/zones/ZonesDirectory";
+import { requireOnboardedSession } from "@/lib/session";
+import * as zonesService from "@/modules/zones/service";
 
 export const metadata: Metadata = {
   title: "Zones",
 };
 
-export default function ZonesPage() {
+export default async function ZonesPage() {
+  const session = await requireOnboardedSession();
+  const [mine, publicZones] = await Promise.all([
+    zonesService.listMyZones(session.userId, null, 12),
+    zonesService.listPublicZones(session.userId, { limit: 12 }),
+  ]);
+
   return (
-    <PhasePlaceholder
-      phase={2}
-      title="Zones"
-      description="Zones are persistent communities with clear purposes, roles and rules. This page will open in Phase 2."
-      cards={[
-        {
-          icon: "🏘️",
-          title: "Create and join Zones",
-          description:
-            "Create a Zone with visibility and join policy, join, leave, mute or invite people.",
-        },
-        {
-          icon: "🛡️",
-          title: "Roles and safety",
-          description: "Owners, leaders and moderators with report, block and mute actions.",
-        },
-        {
-          icon: "📜",
-          title: "Zone pages",
-          description:
-            "Purpose, active opportunities, rules, leaders and member count on one clear page.",
-        },
-      ]}
-    />
+    <div className="community-layout">
+      <div className="page-head">
+        <h1>Zones</h1>
+        <p className="lead">
+          Zones are persistent communities with a clear purpose, rules and roles. Join a local or
+          online Zone, or create one of your own.
+        </p>
+      </div>
+      <ZonesDirectory
+        initialMine={mine.items}
+        initialMineCursor={mine.nextCursor}
+        initialPublic={publicZones.items}
+        initialPublicCursor={publicZones.nextCursor}
+      />
+    </div>
   );
 }

@@ -1,6 +1,20 @@
 export const RATE_LIMIT_POLICIES = {
   usernameCheck: { limit: 30, windowSeconds: 600 },
   usernameChange: { limit: 3, windowSeconds: 86_400 },
+  zoneCreate: { limit: 5, windowSeconds: 86_400 },
+  zoneUpdate: { limit: 60, windowSeconds: 3_600 },
+  inviteCreate: { limit: 20, windowSeconds: 86_400 },
+  inviteAccept: { limit: 30, windowSeconds: 3_600 },
+  joinRequest: { limit: 20, windowSeconds: 86_400 },
+  reportCreate: { limit: 10, windowSeconds: 3_600 },
+  blockChange: { limit: 30, windowSeconds: 3_600 },
+  geocodingSearch: { limit: 40, windowSeconds: 600 },
+  locationUpdate: { limit: 60, windowSeconds: 3_600 },
+  discoveryQuery: { limit: 240, windowSeconds: 600 },
+  activityCreate: { limit: 15, windowSeconds: 86_400 },
+  activityRsvp: { limit: 60, windowSeconds: 3_600 },
+  uploadSign: { limit: 30, windowSeconds: 3_600 },
+  uploadComplete: { limit: 60, windowSeconds: 3_600 },
 } as const;
 
 export type RateLimitPolicyName = keyof typeof RATE_LIMIT_POLICIES;
