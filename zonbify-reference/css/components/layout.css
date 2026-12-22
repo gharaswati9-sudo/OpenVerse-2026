@@ -1,0 +1,6 @@
+main{margin-left:246px}
+section{padding:80px clamp(18px,5vw,72px)}
+.wrap{max-width:1040px;margin:auto}
+.lead{color:var(--mute);max-width:56ch;margin-bottom:30px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:16px}

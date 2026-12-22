@@ -1,0 +1,4 @@
+/* Arrow relay */
+.relay{display:inline-block;width:1.2em;overflow:hidden;margin-left:8px;vertical-align:bottom;white-space:nowrap}
+.relay b{display:inline-block;width:1.2em;translate:-100% 0;transition:translate .35s}
+a.btn:hover .relay b,a.btn:focus-visible .relay b{translate:0 0}

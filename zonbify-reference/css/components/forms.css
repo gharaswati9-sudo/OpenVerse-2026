@@ -1,0 +1,2 @@
+input,select{font:inherit;width:100%;padding:12px 18px;border-radius:99px;border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+form{display:grid;gap:14px;max-width:460px}label{font-weight:800}

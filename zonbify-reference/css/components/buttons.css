@@ -1,0 +1,2 @@
+.btn{display:inline-block;font:800 1rem Figtree,sans-serif;padding:11px 24px;border-radius:99px;border:3px solid var(--ink);background-color:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+.btn:hover{translate:0 -2px;rotate:-2deg;box-shadow:0 8px 0 var(--ink)}

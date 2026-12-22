@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zonbify: Create your zone. Change your world.</title>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--grid:#b9b9b9;--card:#fff;--ink:#0b0b0b;--mute:#3d3d3d;--brand:#4400ff;--on:#fff;--coral:#ff5a62;--pink:#ffb3d1;--sun:#ffcf4d;--link:#4400ff;--patch:var(--ink);color-scheme:light}
+:root[data-theme=dark]{--bg:#141218;--grid:#34303d;--card:#211e28;--ink:#f8f5ff;--mute:#cbc5d8;--link:#b39dff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{color:var(--ink);font:500 16px/1.6 Figtree,system-ui,sans-serif;background:var(--bg) linear-gradient(var(--grid) 1px,#0000 1px) 0 0/100% 150px;}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,var(--grid) 1px,#0000 1px) 73px 0/150px 100%}
+h1,h2,h3{line-height:1.1;font-weight:800}
+h2{font-size:clamp(1.8rem,3.5vw,2.8rem);margin-bottom:14px}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+header{position:fixed;left:16px;top:16px;bottom:16px;width:214px;z-index:5;display:flex;flex-direction:column;gap:18px;padding:22px 14px;background:var(--card);border:3px solid var(--ink);border-radius:40px;overflow:auto}
+.logo{font:400 2.4rem/1 'Jacquard 24',serif;color:var(--ink);text-decoration:none;text-align:center;rotate:-6deg}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;padding:7px 12px;border-radius:99px}
+nav a::before{content:attr(data-i)}
+nav a:hover,nav a[aria-current]{background:var(--brand);color:#fff}
+.tools{margin-top:auto;display:flex;flex-direction:column;gap:10px}#menu{display:none}
+.btn{display:inline-block;font:800 1rem Figtree,sans-serif;padding:11px 24px;border-radius:99px;border:3px solid var(--ink);background-color:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+.btn:hover{translate:0 -2px;rotate:-2deg;box-shadow:0 8px 0 var(--ink)}
+main{margin-left:246px}
+section{padding:80px clamp(18px,5vw,72px)}
+.wrap{max-width:1040px;margin:auto}
+.lead{color:var(--mute);max-width:56ch;margin-bottom:30px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+#home{min-height:100vh;display:grid;place-content:center;text-align:center}
+.title{font-size:clamp(4rem,11vw,8.5rem)}
+.stick{position:relative;display:block;width:min(620px,88vw);margin:auto;padding:.22em 0;isolation:isolate}
+.stick svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.s1{font-family:'Jacquard 24',serif;font-weight:400;color:#0b0b0b;rotate:-3deg;z-index:1}
+.s2{color:#fff;font-size:.72em;margin-top:-.2em;rotate:2deg;padding:.4em 0}
+#home .lead{margin:22px auto}
+.play{display:grid;place-items:center;width:130px;height:130px;margin:0 auto;position:relative;color:#0b0b0b;text-decoration:none;font-size:3rem;transition:rotate .5s,scale .3s}
+.play svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(12px 9px 0 var(--pink))}
+.play span{position:relative}.play:hover{rotate:36deg;scale:1.08}
+.card{border:3px solid var(--ink);border-radius:24px;background:var(--card);padding:22px}
+.card p,.card li{color:var(--mute)}.card ul{padding-left:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.panel{background:var(--coral);border:3px solid var(--ink);border-radius:36px;padding:18px}
+.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px}
+.steps li{counter-increment:s;background-color:var(--card)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;margin-bottom:10px}
+.chips{margin-bottom:26px}.chips .btn{padding:7px 20px}
+.tag{display:inline-block;background:var(--pink);color:#0b0b0b;border-radius:99px;padding:2px 14px;font-weight:800;font-size:.85rem;margin-bottom:10px}
+.card .btn{margin-top:14px;padding:5px 18px}[hidden]{display:none!important}
+.burst{position:relative;isolation:isolate;width:fit-content;margin:0 auto 34px;padding:28px 60px;color:#0b0b0b;text-align:center}
+.burst>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.podium{margin-bottom:22px}.podium .card{text-align:center;background:linear-gradient(var(--coral) 45%,var(--card) 45%)}
+.face{display:grid;place-items:center;width:104px;height:104px;margin:0 auto 10px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);font-size:3rem}
+.ranks{list-style:none;background:var(--pink);border:3px solid var(--ink);border-radius:30px;padding:16px;display:grid;gap:10px}
+.ranks li{display:flex;justify-content:space-between;background:var(--card);border-radius:12px;padding:14px 20px;font-weight:700}
+#time{font:800 clamp(4rem,10vw,6rem)/1.1 Figtree;font-variant-numeric:tabular-nums}
+.timer{text-align:center}.timer .row{justify-content:center}
+input,select{font:inherit;width:100%;padding:12px 18px;border-radius:99px;border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+form{display:grid;gap:14px;max-width:460px}label{font-weight:800}
+footer{margin-left:246px;padding:32px;text-align:center}
+@media(max-width:900px){
+header{inset:8px 8px auto;width:auto;height:68px;flex-direction:row;align-items:center;padding:0 12px;gap:8px;overflow:visible}
+.logo{font-size:1.9rem}.tools{margin:0 0 0 auto;flex-direction:row}.tools .btn{padding:4px 12px;font-size:.85rem}#menu{display:inline-block}
+nav{display:none;position:absolute;top:72px;left:0;right:0;padding:12px;background:var(--card);border:3px solid var(--ink);border-radius:28px;max-height:calc(100vh - 100px);overflow:auto}nav.open{display:flex}
+main,footer{margin-left:0}.hero{grid-template-columns:1fr}section{padding-block:56px}#home{padding-top:110px}}
+/* Letter roll */
+.roll{display:inline-flex;overflow:hidden;height:1.5em;line-height:1.5em;vertical-align:top;white-space:pre}
+.roll i{font-style:normal;text-shadow:0 1.5em currentColor;transition:translate .3s;transition-delay:calc(var(--i)*18ms)}
+nav a:hover .roll i,nav a:focus-visible .roll i{translate:0 -1.5em}
+/* Arrow relay */
+.relay{display:inline-block;width:1.2em;overflow:hidden;margin-left:8px;vertical-align:bottom;white-space:nowrap}
+.relay b{display:inline-block;width:1.2em;translate:-100% 0;transition:translate .35s}
+a.btn:hover .relay b,a.btn:focus-visible .relay b{translate:0 0}
+/* Square fill */
+a.btn,#reset,#start,.card .btn{background-image:linear-gradient(var(--sun),var(--sun));background-repeat:no-repeat;background-position:center;background-size:0 0;transition:background-size .35s,color .2s}
+a.btn:hover,#reset:hover,#start:hover,.card .btn:hover{background-size:105% 110%;color:#241509}
+/* Tracing line */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card{position:relative;transition:transform .2s,box-shadow .2s}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;background:conic-gradient(var(--brand) var(--a),#0000 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--a .8s}
+.card:hover::after,.card:focus-within::after{--a:360deg}
+.card:hover{box-shadow:0 18px 34px #5a3a1a26}
+/* Brackets */
+.steps li{padding:14px;--g:linear-gradient(var(--brand),var(--brand));background:var(--g) 0 0/var(--l) 3px,var(--g) 0 0/3px var(--l),var(--g) 100% 0/var(--l) 3px,var(--g) 100% 0/3px var(--l),var(--g) 0 100%/var(--l) 3px,var(--g) 0 100%/3px var(--l),var(--g) 100% 100%/var(--l) 3px,var(--g) 100% 100%/3px var(--l);background-repeat:no-repeat;--l:0px;border-top:2px dotted var(--patch);transition:background-size .3s}
+.steps li:hover{--l:22px;background-size:22px 3px,3px 22px,22px 3px,3px 22px,22px 3px,3px 22px,22px 3px,3px 22px}
+/* To Sent */
+#send{min-width:220px;justify-self:start;transition:background-color .3s,scale .2s}
+#send.busy{scale:.95}#send.sent{background:#2f7d5b;border-color:#2f7d5b;color:#fff}
+/* Selection hop */
+.chips{position:relative;isolation:isolate}
+.chips .btn,.chips .btn[aria-pressed=false]{background:transparent}
+.chips .btn[aria-pressed=true]{color:var(--on)}
+#pill{position:absolute;z-index:-1;border-radius:99px;background:var(--brand);transition:left .35s,top .35s,width .35s}
+#pill.hop{animation:hop .4s}@keyframes hop{50%{translate:0 -14px}}
+/* Plus to cross */
+.plus{display:inline-block;font-size:1.5em;line-height:1;transition:rotate .3s;vertical-align:-.08em}
+[aria-expanded=true] .plus,[open] .plus{rotate:45deg}
+details{border-bottom:2px dotted var(--patch);padding:14px 0}
+summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+/* Pen underline */
+.pen{position:relative;display:inline-block}
+.pen svg{position:absolute;left:0;bottom:-8px;width:100%;height:12px;overflow:visible;pointer-events:none}
+.pen path{fill:none;stroke:var(--brand);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;clip-path:inset(-10px 100% -10px 0);transition:clip-path 1s .2s}
+.pen.drawn path{clip-path:inset(-10px -5px -10px -5px)}
+/* Cursor ring */
+#ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border:2px solid var(--brand);border-radius:50%;pointer-events:none;z-index:20;opacity:0;transition:width .2s,height .2s,margin .2s,background .2s}
+#ring.big{width:56px;height:56px;margin:-28px;background:#f68b1222}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.card::after{inset:-3px;padding:5px}
+a.btn,#reset,#start,.card .btn{background-image:linear-gradient(var(--brand),var(--brand))}
+a.btn:hover,#reset:hover,#start:hover,.card .btn:hover,#send:not(.sent):hover{color:#fff}
+#send:not(.sent):hover{background-color:var(--brand)}
+.chips .btn{box-shadow:none}#ring.big{background:#4400ff22}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#home">Zonbify</a>
+<nav id="nav" aria-label="Main">
+<a data-i="🏠" href="#home">Home</a><a data-i="🧭" href="#how">How it works</a><a data-i="▶️" href="#explore">Explore</a><a data-i="⏱️" href="#rooms">Zone Rooms</a><a data-i="🏆" href="#board">Leaderboard</a><a data-i="🛡️" href="#safety">Safety</a><a data-i="🎟️" href="#plans">Plans</a><a data-i="🗺️" href="#roadmap">Roadmap</a><a data-i="🚀" href="#join">Join the pilot</a>
+</nav>
+<div class="tools">
+<button class="btn ghost" id="theme" type="button">Dark theme</button>
+<button class="btn" id="menu" type="button" aria-expanded="false" aria-controls="nav"><span class="plus" aria-hidden="true">+</span> Menu</button>
+</div>
+</header>
+
+<main>
+<section id="home">
+<h1 class="title" aria-label="Zonbify quests"><span class="stick s1"><svg viewBox="-30 -20 460 240" preserveAspectRatio="none" aria-hidden="true"><path d="M376 100Q420 122 363 134Q386 162 324 162Q324 193 267 181Q244 210 200 188Q156 210 133 181Q76 193 76 162Q14 162 37 134Q-20 122 24 100Q-20 78 37 66Q14 38 76 38Q76 7 133 19Q156 -10 200 12Q244 -10 267 19Q324 7 324 38Q386 38 363 66Q420 78 376 100Z" fill="#ff5a62"/></svg>Zonbify</span><span class="stick s2"><svg viewBox="-30 -20 460 240" preserveAspectRatio="none" aria-hidden="true"><path d="M395 100Q318 114 376 143Q295 138 322 177Q252 155 243 196Q200 161 157 196Q148 155 78 177Q105 138 24 143Q82 114 5 100Q82 86 24 57Q105 62 78 23Q148 45 157 4Q200 39 243 4Q252 45 322 23Q295 62 376 57Q318 86 395 100Z" fill="#0b0b0b"/></svg>Quests</span></h1>
+<p class="lead">Create your zone. Change your world. Find your people, learn something useful and do it together.</p>
+<a class="play" href="#explore" aria-label="Explore example Zones"><svg viewBox="40 -20 320 240" aria-hidden="true"><path d="M282 100Q303 133 266 148Q263 187 225 178Q200 208 175 178Q137 187 134 148Q97 133 118 100Q97 67 134 52Q137 13 175 22Q200 -8 225 22Q263 13 266 52Q303 67 282 100Z" fill="#fff" stroke="#0b0b0b" stroke-width="10"/></svg><span>▶</span></a>
+<div class="row" style="justify-content:center;margin-top:28px"><a class="btn" href="#join">Join the pilot</a></div>
+</section>
+
+<section id="how"><div class="wrap">
+<h2>From nearby to real results</h2>
+<p class="lead">Each step leads to the next, so joining turns into doing.</p>
+<ol class="steps">
+<li><h3>Discover</h3>Find Zones near you or around the world.</li>
+<li><h3>Belong</h3>Join a community with clear roles and rules.</li>
+<li><h3>Learn</h3>Follow Skill Paths and get peer help.</li>
+<li><h3>Team up</h3>Meet collaborators at any skill level.</li>
+<li><h3>Take a quest</h3>Turn a real problem into a project.</li>
+<li><h3>Show proof</h3>Add reviewed work to your portfolio.</li>
+</ol>
+</div></section>
+
+<section id="explore"><div class="wrap">
+<h2>Explore what a Zone can hold</h2>
+<p class="lead">These are examples to show the experience. They are not live listings.</p>
+<div class="row chips" role="group" aria-label="Filter examples">
+<button class="btn" data-f="all" aria-pressed="true">All</button><button class="btn" data-f="zone" aria-pressed="false">Zones</button><button class="btn" data-f="activity" aria-pressed="false">Activities</button><button class="btn" data-f="quest" aria-pressed="false">Quests</button>
+</div>
+<div class="panel"><div class="grid" id="cards"></div></div>
+</div></section>
+
+<section id="rooms"><div class="wrap hero">
+<div>
+<h2>Focus together in Zone Rooms</h2>
+<p class="lead">Start with a shared timer, goals and a participant list. Audio, video and screen sharing are planned for a later release.</p>
+<label for="goal">Your goal for this session</label>
+<input id="goal" placeholder="Finish the project outline">
+</div>
+<div class="card timer">
+<div id="time" role="timer">25:00</div>
+<div class="row"><button class="btn" id="start" type="button">Start timer</button><button class="btn ghost" id="reset" type="button">Reset</button></div>
+</div>
+</div></section>
+
+<section id="board"><div class="wrap">
+<h2 class="burst"><svg viewBox="-30 -20 460 240" preserveAspectRatio="none" aria-hidden="true"><path d="M395 100Q318 114 376 143Q295 138 322 177Q252 155 243 196Q200 161 157 196Q148 155 78 177Q105 138 24 143Q82 114 5 100Q82 86 24 57Q105 62 78 23Q148 45 157 4Q200 39 243 4Q252 45 322 23Q295 62 376 57Q318 86 395 100Z" fill="#ffcf4d"/></svg>Leaderboard</h2>
+<p class="lead" style="margin-inline:auto;text-align:center">XP rewards contribution and learning, not popularity. Names and scores here are examples.</p>
+<div class="grid podium"><div class="card"><div class="face" aria-hidden="true">🦊</div><h3>Maker A</h3><p>1st place, 1,240 XP</p></div><div class="card"><div class="face" aria-hidden="true">🐼</div><h3>Learner B</h3><p>2nd place, 1,110 XP</p></div><div class="card"><div class="face" aria-hidden="true">🐸</div><h3>Mentor C</h3><p>3rd place, 980 XP</p></div></div><ol class="ranks"><li><span>4. Member D</span><span>870 XP</span></li><li><span>5. Member E</span><span>760 XP</span></li><li><span>6. Member F</span><span>690 XP</span></li></ol>
+</div></section>
+
+<section id="safety"><div class="wrap">
+<h2>Safety and privacy come first</h2>
+<p class="lead">Designed to help you meet people without giving away more than you want to.</p>
+<div class="grid">
+<div class="card"><h3>Approximate location</h3><p>Your precise location is never public by default. There are no live user maps.</p></div>
+<div class="card"><h3>You choose visibility</h3><p>Being discoverable is opt-in, and you can turn it off.</p></div>
+<div class="card"><h3>Report, block, mute</h3><p>Moderators get a review queue, and people make the safety decisions.</p></div>
+<div class="card"><h3>Proof over popularity</h3><p>Skill badges need evidence or meaningful peer or mentor review.</p></div>
+</div>
+<h3 style="margin-top:40px">Common questions</h3><details><summary>Is my exact location shown?<span class="plus" aria-hidden="true">+</span></summary><p>No. Precise location is never public by default.</p></details><details><summary>Is it free to join a Zone?<span class="plus" aria-hidden="true">+</span></summary><p>Yes. Basic Zones, ordinary quests and basic focus rooms are free.</p></details><details><summary>Do I need to be an expert?<span class="plus" aria-hidden="true">+</span></summary><p>No. Skill levels and learning goals help beginners join safely.</p></details></div></section>
+
+<section id="plans"><div class="wrap">
+<h2>Free to take part</h2>
+<p class="lead">Revenue comes from optional tools for organisations, never from a competitive advantage.</p>
+<div class="grid">
+<div class="card"><h3>Community (free)</h3><ul><li>Create and join basic Zones</li><li>Join ordinary quests</li><li>Use basic focus rooms</li><li>Earn XP and badges</li></ul></div>
+<div class="card"><h3>Zone Pro</h3><p>For clubs, colleges, makerspaces and NGOs.</p><ul><li>Advanced admin tools</li><li>Analytics</li><li>Branded Zone pages</li></ul></div>
+<div class="card"><h3>Organisation</h3><p>For institutions and companies.</p><ul><li>Managed private Zones</li><li>Reporting dashboards</li><li>Single sign-on later</li></ul></div>
+</div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+<h2>Roadmap</h2>
+<p class="lead">We start small, with a pilot in one city.</p>
+<div class="grid">
+<div class="card"><span class="tag">Release 0</span><h3>Foundation</h3><p>Sign-in, profiles, onboarding and privacy settings.</p></div>
+<div class="card"><span class="tag">Release 1</span><h3>Core pilot</h3><p>Zones, Radar, activities, quests, badges, moderation and focus rooms.</p></div>
+<div class="card"><span class="tag">Release 2</span><h3>Learn and collaborate</h3><p>Skill Paths, mentor reviews, live chat and optional audio and video.</p></div>
+</div>
+</div></section>
+
+<section id="join"><div class="wrap">
+<h2>Join the pilot</h2>
+<p class="lead">For campus communities, makers and local interest groups. This is a preview form: nothing is sent or saved yet.</p>
+<form id="form">
+<label for="name">Name</label><input id="name" required autocomplete="name">
+<label for="email">Email</label><input id="email" type="email" required autocomplete="email">
+<label for="role">I am a</label><select id="role"><option>Student or new member</option><option>Creator or maker</option><option>Zone leader</option><option>Mentor</option></select>
+<button class="btn" id="send">Send (preview)</button>
+<p id="done" role="status"></p>
+</form>
+</div></section>
+</main>
+<footer>© 2026 Zonbify. Create your zone. Change your world.</footer>
+
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement;
+
+/* Theme */
+function setTheme(t){root.dataset.theme=t;$('#theme').textContent=t==='dark'?'Light theme':'Dark theme'}
+let saved;try{saved=localStorage.getItem('zb-theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('zb-theme',t)}catch(e){}};
+
+/* Mobile menu */
+const nav=$('#nav'),menu=$('#menu');
+function toggle(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',open)}
+menu.onclick=()=>toggle(!nav.classList.contains('open'));
+nav.onclick=e=>{if(e.target.closest('a'))toggle(false)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+
+/* Highlight current section */
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)nav.querySelectorAll('a').forEach(a=>a.hash==='#'+e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section').forEach(s=>spy.observe(s));
+
+/* Example cards */
+const data=[
+['zone','Campus Makers','Build small hardware and software projects together.'],
+['zone','Green Neighbours','Local people caring for shared spaces.'],
+['activity','Saturday study sprint','Two focused hours with a shared goal list.'],
+['activity','Beginner design meetup','Bring a sketch and get friendly feedback.'],
+['quest','Map the broken streetlights','Record, verify and report problem spots safely.'],
+['quest','Zero-waste event kit','Design, test and document a reusable setup.']];
+const names={zone:'Zone',activity:'Activity',quest:'Quest'};
+$('#cards').innerHTML=data.map(([k,t,d])=>`<article class="card" data-k="${k}"><span class="tag">${names[k]}</span><h3>${t}</h3><p>${d}</p><button class="btn ghost" type="button" aria-pressed="false">Save</button></article>`).join('');
+$('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Saved':'Save'};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('[data-k]').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.k!==b.dataset.f)});
+
+/* Focus timer */
+let left=1500,tick=null,end=0;
+const show=()=>$('#time').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+function stop(label){clearInterval(tick);tick=null;$('#start').textContent=label}
+$('#start').onclick=()=>{
+if(tick)return stop('Resume timer');
+if(!left)left=1500;
+end=Date.now()+left*1000;show();$('#start').textContent='Pause timer';
+tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));show();if(!left)stop('Start again')},250)};
+$('#reset').onclick=()=>{stop('Start timer');left=1500;show()};
+
+/* Preview form */
+$('#form').onsubmit=e=>{e.preventDefault();const f=e.target,b=$('#send');if(b.disabled)return;b.disabled=true;b.className='btn busy';b.textContent='Sending…';
+setTimeout(()=>{b.className='btn sent';b.textContent='✓ Sent (preview)';$('#done').textContent='This was a demo. Nothing was sent or saved.';f.reset();
+setTimeout(()=>{b.disabled=false;b.className='btn';b.textContent='Send (preview)'},2500)},900)};
+
+/* Letter roll */
+nav.querySelectorAll('a').forEach(a=>{const t=a.textContent;a.setAttribute('aria-label',t);a.innerHTML='<span class="roll" aria-hidden="true">'+[...t].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('')+'</span>'});
+/* Arrow relay */
+document.querySelectorAll('a.btn').forEach(a=>a.insertAdjacentHTML('beforeend','<span class="relay" aria-hidden="true"><b>→</b><b>→</b></span>'));
+/* Selection hop */
+const chips=$('.chips');chips.insertAdjacentHTML('beforeend','<span id="pill" aria-hidden="true"></span>');
+const pill=$('#pill');
+function place(){const c=chips.querySelector('[aria-pressed=true]');Object.assign(pill.style,{left:c.offsetLeft+'px',top:c.offsetTop+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'})}
+chips.addEventListener('click',e=>{if(!e.target.closest('button'))return;place();pill.classList.remove('hop');void pill.offsetWidth;pill.classList.add('hop')});
+addEventListener('resize',place);document.fonts.ready.then(place);place();
+/* Pen underline */
+const pen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('drawn')}),{threshold:1});
+document.querySelectorAll('h2:not(.burst)').forEach(h=>{h.innerHTML=`<span class="pen">${h.innerHTML}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C40 3 90 10 130 6S180 4 198 5"/></svg></span>`;pen.observe(h.firstChild)});
+/* Lift and tilt, cursor ring */
+if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+document.querySelectorAll('.card').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(800px) translateY(-6px) rotateX(${-y*7}deg) rotateY(${x*7}deg)`};c.onpointerleave=()=>c.style.transform=''});
+document.body.insertAdjacentHTML('beforeend','<div id="ring" aria-hidden="true"></div>');
+const ring=$('#ring');let x=0,y=0,rx=0,ry=0;
+addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;ring.style.opacity=1;ring.classList.toggle('big',!!e.target.closest('a,button,input,select,summary'))});
+document.addEventListener('mouseleave',()=>ring.style.opacity=0);
+(function follow(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;ring.style.translate=rx+'px '+ry+'px';requestAnimationFrame(follow)})();
+}
+</script>
+</body>
+</html>

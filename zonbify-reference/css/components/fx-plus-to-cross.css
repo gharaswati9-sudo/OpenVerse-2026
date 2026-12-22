@@ -1,0 +1,6 @@
+/* Plus to cross */
+.plus{display:inline-block;font-size:1.5em;line-height:1;transition:rotate .3s;vertical-align:-.08em}
+[aria-expanded=true] .plus,[open] .plus{rotate:45deg}
+details{border-bottom:2px dotted var(--patch);padding:14px 0}
+summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}

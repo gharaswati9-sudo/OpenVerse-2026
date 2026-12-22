@@ -1,0 +1,5 @@
+.card::after{inset:-3px;padding:5px}
+a.btn,#reset,#start,.card .btn{background-image:linear-gradient(var(--brand),var(--brand))}
+a.btn:hover,#reset:hover,#start:hover,.card .btn:hover,#send:not(.sent):hover{color:#fff}
+#send:not(.sent):hover{background-color:var(--brand)}
+.chips .btn{box-shadow:none}#ring.big{background:#4400ff22}

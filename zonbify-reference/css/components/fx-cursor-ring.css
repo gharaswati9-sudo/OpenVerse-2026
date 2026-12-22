@@ -1,0 +1,4 @@
+/* Cursor ring */
+#ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px;border:2px solid var(--brand);border-radius:50%;pointer-events:none;z-index:20;opacity:0;transition:width .2s,height .2s,margin .2s,background .2s}
+#ring.big{width:56px;height:56px;margin:-28px;background:#f68b1222}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

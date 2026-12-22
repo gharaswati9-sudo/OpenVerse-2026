@@ -1,0 +1,3 @@
+/* Square fill */
+a.btn,#reset,#start,.card .btn{background-image:linear-gradient(var(--sun),var(--sun));background-repeat:no-repeat;background-position:center;background-size:0 0;transition:background-size .35s,color .2s}
+a.btn:hover,#reset:hover,#start:hover,.card .btn:hover{background-size:105% 110%;color:#241509}

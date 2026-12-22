@@ -1,0 +1,6 @@
+/* Selection hop */
+.chips{position:relative;isolation:isolate}
+.chips .btn,.chips .btn[aria-pressed=false]{background:transparent}
+.chips .btn[aria-pressed=true]{color:var(--on)}
+#pill{position:absolute;z-index:-1;border-radius:99px;background:var(--brand);transition:left .35s,top .35s,width .35s}
+#pill.hop{animation:hop .4s}@keyframes hop{50%{translate:0 -14px}}

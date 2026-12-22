@@ -1,0 +1,7 @@
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{color:var(--ink);font:500 16px/1.6 Figtree,system-ui,sans-serif;background:var(--bg) linear-gradient(var(--grid) 1px,#0000 1px) 0 0/100% 150px;}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,var(--grid) 1px,#0000 1px) 73px 0/150px 100%}
+h1,h2,h3{line-height:1.1;font-weight:800}
+h2{font-size:clamp(1.8rem,3.5vw,2.8rem);margin-bottom:14px}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--link);outline-offset:3px}

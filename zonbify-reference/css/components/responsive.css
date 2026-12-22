@@ -1,0 +1,5 @@
+@media(max-width:900px){
+header{inset:8px 8px auto;width:auto;height:68px;flex-direction:row;align-items:center;padding:0 12px;gap:8px;overflow:visible}
+.logo{font-size:1.9rem}.tools{margin:0 0 0 auto;flex-direction:row}.tools .btn{padding:4px 12px;font-size:.85rem}#menu{display:inline-block}
+nav{display:none;position:absolute;top:72px;left:0;right:0;padding:12px;background:var(--card);border:3px solid var(--ink);border-radius:28px;max-height:calc(100vh - 100px);overflow:auto}nav.open{display:flex}
+main,footer{margin-left:0}.hero{grid-template-columns:1fr}section{padding-block:56px}#home{padding-top:110px}}

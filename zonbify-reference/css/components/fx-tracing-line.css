@@ -1,0 +1,6 @@
+/* Tracing line */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card{position:relative;transition:transform .2s,box-shadow .2s}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;background:conic-gradient(var(--brand) var(--a),#0000 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--a .8s}
+.card:hover::after,.card:focus-within::after{--a:360deg}
+.card:hover{box-shadow:0 18px 34px #5a3a1a26}

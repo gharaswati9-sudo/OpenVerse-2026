@@ -1,0 +1,4 @@
+/* Letter roll */
+.roll{display:inline-flex;overflow:hidden;height:1.5em;line-height:1.5em;vertical-align:top;white-space:pre}
+.roll i{font-style:normal;text-shadow:0 1.5em currentColor;transition:translate .3s;transition-delay:calc(var(--i)*18ms)}
+nav a:hover .roll i,nav a:focus-visible .roll i{translate:0 -1.5em}

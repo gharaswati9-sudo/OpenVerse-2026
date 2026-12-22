@@ -1,0 +1,3 @@
+/* Brackets */
+.steps li{padding:14px;--g:linear-gradient(var(--brand),var(--brand));background:var(--g) 0 0/var(--l) 3px,var(--g) 0 0/3px var(--l),var(--g) 100% 0/var(--l) 3px,var(--g) 100% 0/3px var(--l),var(--g) 0 100%/var(--l) 3px,var(--g) 0 100%/3px var(--l),var(--g) 100% 100%/var(--l) 3px,var(--g) 100% 100%/3px var(--l);background-repeat:no-repeat;--l:0px;border-top:2px dotted var(--patch);transition:background-size .3s}
+.steps li:hover{--l:22px;background-size:22px 3px,3px 22px,22px 3px,3px 22px,22px 3px,3px 22px,22px 3px,3px 22px}

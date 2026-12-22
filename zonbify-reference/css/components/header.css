@@ -1,0 +1,7 @@
+header{position:fixed;left:16px;top:16px;bottom:16px;width:214px;z-index:5;display:flex;flex-direction:column;gap:18px;padding:22px 14px;background:var(--card);border:3px solid var(--ink);border-radius:40px;overflow:auto}
+.logo{font:400 2.4rem/1 'Jacquard 24',serif;color:var(--ink);text-decoration:none;text-align:center;rotate:-6deg}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;padding:7px 12px;border-radius:99px}
+nav a::before{content:attr(data-i)}
+nav a:hover,nav a[aria-current]{background:var(--brand);color:#fff}
+.tools{margin-top:auto;display:flex;flex-direction:column;gap:10px}#menu{display:none}
