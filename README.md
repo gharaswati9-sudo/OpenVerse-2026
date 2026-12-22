@@ -5,11 +5,12 @@
 This repo holds the plan, rules and config for building Zonbify. **It contains no application code.**
 
 ## How it works, step by step
+
 1. **Unzip** and open the folder in your editor or coding agent (Claude Code, Cursor, Codex, etc.).
 2. **Set up Git:** `git init && git add -A && git commit -m "chore: add planning kit"`.
 3. **Read** `docs/DECISIONS.md` and confirm or change the proposed answers.
-4. **Env:** `cp .env.example .env.local` and fill only what Phase 1 needs (database, Google sign-in).
-5. **Start the agent** with: *"Read AGENTS.md, then do the next unchecked step in phases.md."*
+4. **Env:** `cp .env.example .env` and fill only what Phase 1 needs (database, Google sign-in). Never use `.env.local`.
+5. **Start the agent** with: _"Read AGENTS.md, then do the next unchecked step in phases.md."_
 6. The agent **plans one step**, builds it, verifies it and commits it.
 7. It **ticks the box** in `phases.md` and writes a short note in `PROGRESS.md`.
 8. **You review**, then say "next step".
@@ -19,12 +20,13 @@ This repo holds the plan, rules and config for building Zonbify. **It contains n
 `npm install` works now. `npm run dev` and the other scripts work only after Phase 1, Step 1 creates the app and tool configs.
 
 ## Map
-| File | What it is |
-|---|---|
-| `AGENTS.md` | Rules every agent follows (start here) |
-| `phases.md` | The build plan |
-| `PROGRESS.md` | Where the build currently stands |
-| `SKILLS.md`, `skills/` | How to do recurring tasks |
-| `DESIGN.md` | Brand, colours, type, UX rules |
-| `docs/` | Architecture, behaviour, data/API, security, decisions, full SRS |
-| `public/brand/` | Logo variants, icons, social images |
+
+| File                   | What it is                                                       |
+| ---------------------- | ---------------------------------------------------------------- |
+| `AGENTS.md`            | Rules every agent follows (start here)                           |
+| `phases.md`            | The build plan                                                   |
+| `PROGRESS.md`          | Where the build currently stands                                 |
+| `SKILLS.md`, `skills/` | How to do recurring tasks                                        |
+| `DESIGN.md`            | Brand, colours, type, UX rules                                   |
+| `docs/`                | Architecture, behaviour, data/API, security, decisions, full SRS |
+| `public/brand/`        | Logo variants, icons, social images                              |
