@@ -10,9 +10,9 @@ This repo holds the plan, rules and config for building Zonbify. **It contains n
 2. **Set up Git:** `git init && git add -A && git commit -m "chore: add planning kit"`.
 3. **Read** `docs/DECISIONS.md` and confirm or change the proposed answers.
 4. **Env:** `cp .env.example .env` and fill only what Phase 1 needs (database, Google sign-in). Never use `.env.local`.
-5. **Start the agent** with: _"Read AGENTS.md, then do the next unchecked step in phases.md."_
+5. **Start the agent** with: _"Read AGENTS.md, then do the next unchecked step in PHASES.md."_
 6. The agent **plans one step**, builds it, verifies it and commits it.
-7. It **ticks the box** in `phases.md` and writes a short note in `PROGRESS.md`.
+7. It **ticks the box** in `PHASES.md` and writes a short note in `PROGRESS.md`.
 8. **You review**, then say "next step".
 9. At each phase's **step 5** you test the phase yourself and request changes.
 10. **Phase 5** verifies the whole product before anyone outside can use it.
@@ -24,7 +24,7 @@ This repo holds the plan, rules and config for building Zonbify. **It contains n
 | File                   | What it is                                                       |
 | ---------------------- | ---------------------------------------------------------------- |
 | `AGENTS.md`            | Rules every agent follows (start here)                           |
-| `phases.md`            | The build plan                                                   |
+| `PHASES.md`            | The build plan                                                   |
 | `PROGRESS.md`          | Where the build currently stands                                 |
 | `SKILLS.md`, `skills/` | How to do recurring tasks                                        |
 | `DESIGN.md`            | Brand, colours, type, UX rules                                   |

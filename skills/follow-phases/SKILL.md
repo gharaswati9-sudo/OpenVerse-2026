@@ -1,9 +1,9 @@
 ---
 name: follow-phases
-description: Use when starting, continuing or finishing a step in phases.md.
+description: Use when starting, continuing or finishing a step in PHASES.md.
 ---
 
-1. Open `PROGRESS.md`; take the first unticked step in `phases.md`. Never skip a gate.
+1. Open `PROGRESS.md`; take the first unticked step in `PHASES.md`. Never skip a gate.
 2. Look up each FR ID for that step in `docs/SRS.md`.
 3. Write a short plan: files, migrations, tests, open questions. Ask if a question changes the design.
 4. Branch `feat/p<phase>-<step>-<slug>`.

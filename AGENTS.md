@@ -6,7 +6,7 @@ The shared branch is `v1`: different people/agents build different phases on it.
 
 ## Start of every session (do not skip)
 
-1. Read `PROGRESS.md`, `phases.md`, and **`LOG.md`** in that order.
+1. Read `PROGRESS.md`, `PHASES.md`, and **`LOG.md`** in that order.
 2. In `LOG.md`, the current task is marked `[*]`. Resume there, or take the first `[ ]`. Never restart finished work.
 3. Read the matching skill (`SKILLS.md`) and only the `docs/` files that step needs. Do not load all of `docs/SRS.md`; search it by requirement ID.
 4. State your plan in a few lines before writing code.
@@ -17,11 +17,11 @@ The shared branch is `v1`: different people/agents build different phases on it.
 - Mark a task `[*]` **before** starting it and `[x]` only after it is built and verified.
 - If you stop, fail, or run out of context: leave the exact next action in `LOG.md` so any other model/agent/provider can continue from the last point without guessing.
 - Record session notes (date, what changed, verified, not verified, next action).
-- Also update `PROGRESS.md` and tick `phases.md` boxes when done.
+- Also update `PROGRESS.md` and tick `PHASES.md` boxes when done.
 
 ## Priority when documents disagree
 
-`docs/DECISIONS.md` > `docs/SRS.md` > other `docs/` > `phases.md` wording. Report the conflict; never guess silently.
+`docs/DECISIONS.md` > `docs/SRS.md` > other `docs/` > `PHASES.md` wording. Report the conflict; never guess silently.
 Visual direction (owner decision): reference-first hybrid using `zonbify-reference/` style (Jacquard 24 + Figtree, grid-paper background, thick ink borders, sticker title, purple/coral/pink/sun accents, dark mode) with Zonbify logo rules and accessible contrast from `DESIGN.md`. See `docs/DECISIONS.md`.
 
 ## Stack
@@ -86,13 +86,13 @@ Next.js App Router, TypeScript (strict), **vanilla CSS** under `styles/css/` (no
 - Work one step at a time, in order. Do not start the next phase while a gate is open.
 - Do **not** build anything belonging to Phases 2–5 while in Phase 1. Keep code modular and leave room for next phases.
 - Anything that belongs to a later phase renders a shared `PlannedCard` saying **"Planned in Phase N"** (N = 2, 3, 4 or 5; use "Planned after Phase 5" for Release 2 learning features).
-- Loading states that take time use `PacmanLoader` from `react-spinners` with color `#36d7b7` via the shared `LoadingState` component.
+- Loading states use the shared `LoadingState` component with the centered Diamond pixel loader (`src/components/states/Diamond.tsx`); `react-spinners` remains installed for later use.
 - Real DB scripts for Neon live in `db/schema.db`, `db/indexes.db`, `db/seed.db` (SQL content, run manually in Neon in that order) and are mirrored under `db/migrations/`.
 
-## Following phases.md
+## Following PHASES.md
 
 - A step is done only when its boxes are true and `skills/verify` passes. Then tick boxes and update `PROGRESS.md` + `LOG.md`.
-- Out-of-scope ideas go to the Backlog at the bottom of `phases.md`, not into code.
+- Out-of-scope ideas go to the Backlog at the bottom of `PHASES.md`, not into code.
 - Stop and ask before: destructive migrations, deleting data, changing auth/permission rules, adding paid services, deploying to production, pushing, or starting a commit chain.
 - Do not install external agent skills or paid tools without asking; use existing skills in `skills/` and `.agents/skills/`.
 
