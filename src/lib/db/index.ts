@@ -9,12 +9,19 @@ const globalForDb = globalThis as unknown as { zonbifyPool?: pg.Pool };
 
 export function getPool(): pg.Pool {
   if (!globalForDb.zonbifyPool) {
-    globalForDb.zonbifyPool = new Pool({
+    const pool = new Pool({
       connectionString: env.NEON_DATABASE_URL,
       max: 5,
       idleTimeoutMillis: 10_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 15_000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 5_000,
     });
+    pool.on("error", (error) => {
+      const code = (error as NodeJS.ErrnoException).code ?? error.name;
+      console.error("[db] idle client error", code);
+    });
+    globalForDb.zonbifyPool = pool;
   }
   return globalForDb.zonbifyPool;
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { auth } from "@/auth";
 
 export interface AppSession {
@@ -14,7 +14,15 @@ export interface AppSession {
 }
 
 export const getAppSession = cache(async (): Promise<AppSession | null> => {
-  const session = await auth();
+  let session;
+  try {
+    session = await auth();
+  } catch (error) {
+    unstable_rethrow(error);
+    const code = error instanceof Error ? error.name : "unknown";
+    console.error(`[session] auth lookup failed (${code})`);
+    return null;
+  }
   if (!session?.user?.id) return null;
   return {
     userId: session.user.id,
