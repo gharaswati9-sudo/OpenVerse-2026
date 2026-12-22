@@ -1,0 +1,40 @@
+import "server-only";
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+
+export interface AppSession {
+  userId: string;
+  email: string | null;
+  name: string | null;
+  image: string | null;
+  username: string | null;
+  onboardedAt: string | null;
+  platformRole: "member" | "moderator" | "admin";
+}
+
+export const getAppSession = cache(async (): Promise<AppSession | null> => {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  return {
+    userId: session.user.id,
+    email: session.user.email ?? null,
+    name: session.user.name ?? null,
+    image: session.user.image ?? null,
+    username: session.user.username ?? null,
+    onboardedAt: session.user.onboardedAt ?? null,
+    platformRole: session.user.platformRole ?? "member",
+  };
+});
+
+export async function requireSession(): Promise<AppSession> {
+  const session = await getAppSession();
+  if (!session) redirect("/signin");
+  return session;
+}
+
+export async function requireOnboardedSession(): Promise<AppSession> {
+  const session = await requireSession();
+  if (!session.onboardedAt || !session.username) redirect("/onboarding");
+  return session;
+}
