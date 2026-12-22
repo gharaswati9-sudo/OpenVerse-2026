@@ -11,6 +11,7 @@ import { getOwnProfile } from "@/modules/users/service";
 import { SKILL_LEVEL_LABELS } from "@/modules/users/schema";
 import { ProfileForm } from "@/app/(app)/(shell)/profile/ProfileForm";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -52,6 +53,7 @@ export default async function ProfilePage() {
             <LockKeyhole size={15} aria-hidden="true" />
             Privacy settings
           </Link>
+          <ThemeToggle />
         </div>
       </div>
 

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { MaterialIcon, type MaterialIconName } from "@/components/layout/MaterialIcon";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { signOutAction } from "@/app/actions/auth-actions";
 
 export const APP_NAV: ReadonlyArray<{
@@ -81,7 +80,6 @@ export function SideNav({ name, username, collapsed, onToggle }: SideNavProps) {
           <strong>{name}</strong>
           <span className="muted">@{username}</span>
         </div>
-        <ThemeToggle />
         <form action={signOutAction}>
           <button
             type="submit"
@@ -109,7 +107,6 @@ export function MobileTopBar() {
         <Link href="/inbox" className="btn btn-ghost btn-sm btn-icon" aria-label="Inbox">
           <MaterialIcon name="inbox" size={19} />
         </Link>
-        <ThemeToggle />
       </div>
     </header>
   );

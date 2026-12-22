@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Figtree, Jacquard_24 } from "next/font/google";
 import "./globals.css";
 import { env } from "@/lib/env";
-import { ThemeScript } from "@/components/layout/ThemeToggle";
+import { ThemeScript } from "@/components/layout/ThemeScript";
 import { OfflineBanner } from "@/components/states/OfflineBanner";
 
 const figtree = Figtree({

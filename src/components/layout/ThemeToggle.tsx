@@ -2,11 +2,6 @@
 
 import { MaterialIcon } from "@/components/layout/MaterialIcon";
 
-export function ThemeScript() {
-  const script = `(function(){try{var t=localStorage.getItem('zb-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();`;
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
-}
-
 export function ThemeToggle() {
   function toggle() {
     const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
