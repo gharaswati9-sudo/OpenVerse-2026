@@ -21,6 +21,7 @@
   --danger: #b3162f;
   --danger-soft: #ffe6ea;
   --focus: #4400ff;
+  --overlay: rgb(8 6 14 / 0.62);
   --border-width: 3px;
   --radius-card: 24px;
   --radius-panel: 36px;
@@ -53,4 +54,5 @@
   --danger: #ff8b9d;
   --danger-soft: #3d121b;
   --focus: #ffcf4d;
+  --overlay: rgb(4 3 8 / 0.74);
 }

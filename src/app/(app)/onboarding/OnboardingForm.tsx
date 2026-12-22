@@ -4,13 +4,13 @@ import { useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { PacmanLoader } from "react-spinners";
 import { Check, X } from "lucide-react";
 import { completeOnboardingAction, checkUsernameAction } from "@/app/(app)/onboarding/actions";
 import { InterestsPicker, SkillsPicker } from "@/components/forms/ProfilePickers";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { isNextRedirect } from "@/lib/action-state";
+import { Diamond } from "@/components/states/Diamond";
 import {
   displayNameSchema,
   interestsSchema,
@@ -333,7 +333,7 @@ export function OnboardingForm({
         </Button>
         {pending ? (
           <div className="row" role="status" aria-live="polite">
-            <PacmanLoader color="#36d7b7" size={14} />
+            <Diamond aria-hidden="true" className="diamond-inline" />
             <span className="muted">Just a moment…</span>
           </div>
         ) : null}

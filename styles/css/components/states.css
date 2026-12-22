@@ -48,18 +48,96 @@
   color: #1f1400;
 }
 
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--overlay);
+  -webkit-backdrop-filter: blur(2px) brightness(0.62);
+  backdrop-filter: blur(2px) brightness(0.62);
+  cursor: wait;
+}
+
 .loading-box {
   display: grid;
   place-items: center;
   gap: 14px;
-  padding: 48px 20px;
+  padding: 22px 26px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-offset);
   text-align: center;
 }
 
 .loading-box p {
   margin: 0;
-  font-weight: 700;
-  color: var(--mute);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.diamond-loader {
+  width: 80px;
+  height: 80px;
+  color: var(--brand);
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--ink) 28%, transparent));
+}
+
+.diamond-inline {
+  width: 28px;
+  height: 28px;
+  color: var(--brand);
+}
+
+.diamond-pixel {
+  animation: spin-pixel 0.8s ease-in-out infinite;
+}
+
+.diamond-pixel-1 {
+  animation-delay: -0.7s;
+}
+
+.diamond-pixel-2 {
+  animation-delay: -0.6s;
+}
+
+.diamond-pixel-3 {
+  animation-delay: -0.5s;
+}
+
+.diamond-pixel-4 {
+  animation-delay: -0.4s;
+}
+
+.diamond-pixel-5 {
+  animation-delay: -0.3s;
+}
+
+.diamond-pixel-6 {
+  animation-delay: -0.2s;
+}
+
+.diamond-pixel-7 {
+  animation-delay: -0.1s;
+}
+
+.diamond-pixel-8 {
+  animation-delay: 0s;
+}
+
+@keyframes spin-pixel {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .offline-banner {
