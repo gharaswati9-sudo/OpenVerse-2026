@@ -16,9 +16,17 @@ Responsive web first; local + global Zones; privacy-first location; persistent Z
 ## Technical
 | Topic | Choice | Note |
 |---|---|---|
-| Auth.js | `next-auth` 5 beta, pinned | npm "latest" is still v4 (checked 22 Dec 2026); review before launch |
+| Visual direction | Reference-first hybrid | Owner decision 22 Dec 2026: use `zonbify-reference/` look (Jacquard 24 + Figtree, grid paper, thick ink borders, sticker title, purple #4400ff, coral/pink/sun, dark mode) with Zonbify logo rules and accessible contrast from `DESIGN.md`. `DESIGN.md`'s Baloo 2/Inter palette is superseded where it conflicts. Reference folder is temporary and never imported at runtime. |
+| CSS | Vanilla CSS, no Tailwind | Owner decision 22 Dec 2026: Tailwind/PostCSS/tailwind-merge removed. Styles split by purpose under `styles/css/` (`tokens`, `base`, `layout`, `responsive`, `components/*`, `pages/*`) and imported once from `src/app/globals.css`. This supersedes the Tailwind wording in `phases.md` 1.1. |
+| Verification | Manual `scripts/testlint.js` | Owner decision 22 Dec 2026: `node scripts/testlint.js` (or `npm run verify`) runs lint → typecheck → unit → build, once per slice, instead of repeated checks. Focused unit tests cover env, permissions, schemas, username suggestion, rate limits; E2E smoke covers public pages. |
+| Env files | Gitignored `.env` only | `.env.local` is strictly forbidden. Only `.env.example` variable names; local placeholders in `.env`. See `AGENTS.md`. |
+| Database / PostGIS | Pure PostgreSQL, no PostGIS yet | Owner decision 22 Dec 2026: Phase 1–2 use pure PostgreSQL on Neon; SQL scripts live in `db/schema.db`, `db/indexes.db`, `db/seed.db`. PostGIS is not confirmed on the Neon plan yet and stays unenabled until a geo query needs it (re-check before Phase 2 map queries). |
+| Maps / geocoding | MapTiler tiles + Geoapify geocoding, free plans only | Owner decision 22 Dec 2026: free-tier-only constraint. MapTiler tile URL template + attribution are hardcoded in `src/lib/maps/config.ts`; only `NEXT_PUBLIC_MAPTILER_KEY` is env config. Geocoding uses `GEOCODING_PROVIDER=geoapify` / `GEOCODING_API_KEY` (Geoapify free tier). Keep adapters so providers can change; no paid tiers. |
+| Env variable names | `.env.example` is the source of truth | Owner changed names 22 Dec 2026: `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`, `AUTH_GOOGLE_REDIRECT_URI`, `NEON_DATABASE_URL`, `NEON_DATABASE_URL_UNPOOLED`; no old aliases kept in code. |
+| UI icons / navigation | Google Material Symbols SVG paths inline, collapsible shell | Owner decision 22 Dec 2026: inline Material Symbols SVGs (no icon font/network) for app, public and theme navigation; theme toggle is icon-only. Desktop sidebar collapses via an arrow on its right border and pushes `.app-main` (state persisted in the `zb_sidebar` cookie); main keeps left/right ink borders. Mobile top bar centers the brand, bottom nav centers icon+label. Hero line "Change your world." has a sun-outlined text stroke; marquee loops continuously with six identical groups (even with reduced-motion preference). Marketing hero shows only the mascot; the logo sticker lives in the footer. The public header burger is mobile-only (hidden at desktop widths, closes on route change/Escape/outside click/resize). Public and app main surfaces both have left/right ink borders with a 16px right gutter and keep the grid-paper background. |
+| Auth.js | `next-auth` 5 beta, pinned | npm "latest" is still v4 (checked 22 Dec 2026); review before launch. Real Google provider only; no mock sign-in. Database sessions via `@auth/pg-adapter`. |
 | TypeScript / ESLint | 6.0.x / 9.x | newer majors exist; upgrade once the Next tooling supports them |
-| Migrations | node-pg-migrate, SQL files | no ORM |
+| Migrations | node-pg-migrate, SQL files | no ORM; SQL is mirrored in `db/migrations/` and `db/*.db` |
 
 ## Still open
-Pilot city/campus · tile and geocoding provider · PostGIS on chosen Neon plan · hosting plan terms · moderation owner.
+Pilot city/campus · PostGIS on chosen Neon plan · hosting plan terms · moderation owner.

@@ -606,11 +606,14 @@ APP\_URL=http://localhost:3000
 
 # Auth.js / Google OAuth
 AUTH\_SECRET=
-AUTH\_GOOGLE\_ID=
-AUTH\_GOOGLE\_SECRET=
+AUTH\_GOOGLE\_CLIENT\_ID=
+AUTH\_GOOGLE\_CLIENT\_SECRET=
+AUTH\_GOOGLE\_REDIRECT\_URI=
 
 # Neon PostgreSQL (server-only)
-DATABASE\_URL=
+NEON\_DATABASE\_URL=
+NEON\_DATABASE\_URL\_UNPOOLED=
+TEST\_DATABASE\_URL=
 
 # Cloudinary (server-only secrets; public cloud name may be exposed if needed)
 CLOUDINARY\_CLOUD\_NAME=
@@ -622,9 +625,8 @@ RESEND\_API\_KEY=
 EMAIL\_FROM=
 
 # Maps (only expose keys intended for browser use)
-NEXT\_PUBLIC\_MAP\_TILE\_URL=
-NEXT\_PUBLIC\_MAP\_ATTRIBUTION=
-GEOCODING\_PROVIDER=
+NEXT\_PUBLIC\_MAPTILER\_KEY=
+GEOCODING\_PROVIDER=geoapify
 GEOCODING\_API\_KEY=
 
 # Realtime (later release)
