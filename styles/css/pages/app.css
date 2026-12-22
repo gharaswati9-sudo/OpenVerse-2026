@@ -1,0 +1,159 @@
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.home-welcome {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 26px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+}
+
+.home-welcome h1 {
+  font-size: clamp(1.9rem, 4.5vw, 3rem);
+  margin: 0;
+}
+
+.home-welcome .lead {
+  margin: 0;
+}
+
+.home-mascot {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-panel);
+  background: var(--lilac);
+}
+
+.home-mascot img {
+  width: min(100%, 240px);
+  height: auto;
+}
+
+.home-section {
+  margin-top: 26px;
+}
+
+.home-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.home-section-head h2 {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .home-mascot img {
+    max-width: 190px;
+  }
+}
+
+.profile-layout {
+  display: grid;
+  gap: 22px;
+}
+
+.profile-card-wide {
+  display: grid;
+  gap: 18px;
+}
+
+.profile-section-label {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--mute);
+}
+
+.settings-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+}
+
+.privacy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 2px dashed var(--ink);
+}
+
+.privacy-row:last-child {
+  border-bottom: 0;
+}
+
+.privacy-row .label {
+  margin: 0;
+}
+
+.privacy-row .field-hint {
+  margin: 2px 0 0;
+}
+
+.privacy-row .select {
+  width: auto;
+  min-width: 170px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+}
+
+.public-profile {
+  max-width: 760px;
+}
+
+.public-profile .card {
+  display: grid;
+  gap: 18px;
+}
+
+.hidden-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 2px dashed var(--ink);
+  border-radius: 14px;
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.link-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.link-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

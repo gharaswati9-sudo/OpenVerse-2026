@@ -1,0 +1,126 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--card);
+  background-image: linear-gradient(var(--sun), var(--sun));
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0 0;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-offset);
+  transition:
+    background-size 0.3s,
+    color 0.2s,
+    translate 0.2s,
+    rotate 0.2s,
+    box-shadow 0.2s;
+}
+
+.btn:hover {
+  background-size: 105% 110%;
+  color: var(--on-accent);
+  translate: 0 -2px;
+  rotate: -1.5deg;
+  box-shadow: var(--shadow-lift);
+}
+
+.btn:active {
+  translate: 0 2px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  translate: none;
+  rotate: none;
+  box-shadow: var(--shadow-offset);
+}
+
+.btn-primary {
+  background-color: var(--brand);
+  background-image: none;
+  color: var(--on-brand);
+}
+
+.btn-primary:hover {
+  background-color: var(--brand);
+  background-image: linear-gradient(var(--sun), var(--sun));
+  color: var(--on-accent);
+}
+
+.btn-accent {
+  background-color: var(--sun);
+  background-image: none;
+  color: var(--on-accent);
+}
+
+.btn-accent:hover {
+  background-image: linear-gradient(var(--lilac), var(--lilac));
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  box-shadow: none;
+  border-width: 2px;
+}
+
+.btn-ghost:hover {
+  background-color: var(--lilac);
+  background-image: none;
+  color: var(--ink);
+  box-shadow: none;
+  rotate: 0deg;
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  background-image: none;
+  color: #ffffff;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 5px 14px;
+  font-size: 0.86rem;
+  border-width: 2px;
+}
+
+.btn-lg {
+  min-height: 52px;
+  padding: 14px 30px;
+  font-size: 1.05rem;
+}
+
+.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.link-plain {
+  color: var(--link);
+  font-weight: 700;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

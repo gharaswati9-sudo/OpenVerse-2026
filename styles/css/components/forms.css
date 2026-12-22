@@ -1,0 +1,247 @@
+.form-grid {
+  display: grid;
+  gap: 18px;
+  max-width: 640px;
+}
+
+.form-card {
+  max-width: 720px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-weight: 800;
+  display: block;
+}
+
+.label-hint {
+  font-weight: 500;
+  color: var(--mute);
+  font-size: 0.86rem;
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.input-pill {
+  border-radius: var(--radius-pill);
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--mute);
+  opacity: 0.8;
+}
+
+.input:focus-visible,
+.textarea:focus-visible,
+.select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"],
+.select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-hint {
+  color: var(--mute);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.field-success {
+  color: var(--success);
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.checkbox-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--brand);
+  flex: none;
+}
+
+.checkbox-row label {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkbox-row .field-hint {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.form-status {
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  font-weight: 700;
+}
+
+.form-status-error {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.form-status-success {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.form-status-info {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.link-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggestion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.suggestion-chip:hover {
+  background: var(--lilac);
+}
+
+.suggestion-chip[aria-pressed="true"] {
+  background: var(--sun);
+  color: var(--on-accent);
+}
+
+.skill-builder {
+  display: grid;
+  gap: 10px;
+}
+
+.skill-builder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 0.5fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.onboarding-steps {
+  display: grid;
+  gap: 26px;
+  max-width: 760px;
+}
+
+.onboarding-block {
+  padding: 22px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.onboarding-block-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.onboarding-number {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--sun);
+  color: var(--on-accent);
+  font-weight: 800;
+  flex: none;
+}
+
+.onboarding-block-head h2 {
+  font-size: 1.35rem;
+  margin-bottom: 2px;
+}
+
+.onboarding-block-head p {
+  color: var(--mute);
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.optional-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mute);
+  border: 2px dashed var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 1px 10px;
+  margin-left: 8px;
+  white-space: nowrap;
+}
