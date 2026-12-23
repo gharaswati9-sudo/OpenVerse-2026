@@ -1,12 +1,13 @@
 import { z } from "zod";
+import { UPLOAD_PURPOSES } from "@/lib/storage/policy";
 
 export const requestSignatureSchema = z.object({
-  purpose: z.literal("zone_cover"),
+  purpose: z.enum(UPLOAD_PURPOSES),
   mimeType: z.string().trim().min(3).max(80),
   sizeBytes: z.number().int().positive(),
   width: z.number().int().positive().optional(),
   height: z.number().int().positive().optional(),
-  /** Existing Zone id when replacing a cover; omit when creating a new Zone. */
+  /** Existing Zone id when replacing a cover; existing problem/submission id for attachments. */
   parentId: z.string().uuid().optional(),
 });
 

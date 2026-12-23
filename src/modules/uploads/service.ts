@@ -6,9 +6,12 @@ import { RATE_LIMIT_POLICIES } from "@/lib/rate-limit/policy";
 import { createCloudinaryProvider } from "@/lib/storage/cloudinary";
 import { getStorageConfig } from "@/lib/storage";
 import {
+  MAX_ATTACHMENTS_PER_PARENT,
   PENDING_ASSET_TTL_MINUTES,
   folderForUpload,
+  parentTypeForPurpose,
   publicIdForAsset,
+  purposeRequiresParent,
   quotaBlockReason,
   validateCompletedAsset,
   validateUploadIntent,
@@ -18,6 +21,12 @@ import { buildAssetDeliveryUrl } from "@/lib/storage/urls";
 import * as repository from "@/modules/uploads/repository";
 import type { AssetRecord } from "@/modules/uploads/repository";
 import { completeUploadSchema, requestSignatureSchema } from "@/modules/uploads/schema";
+import {
+  isSubmissionAuthorEditAllowed,
+  isSubmissionOpen,
+  type QuestStatus,
+  type SubmissionStatus,
+} from "@/modules/quests/policy";
 import { canEditZone } from "@/modules/zones/policy";
 import * as zonesRepository from "@/modules/zones/repository";
 
@@ -73,6 +82,46 @@ function toCompletedView(asset: AssetRecord, cloudName: string): CompletedAssetV
   };
 }
 
+async function assertCanUseProblemParent(userId: string, parentId: string): Promise<void> {
+  const problem = await repository.findProblemUploadParent(parentId, userId);
+  if (!problem || !problem.isMember) throw new NotFoundError("Problem not found.");
+}
+
+async function assertCanUseSubmissionParent(userId: string, parentId: string): Promise<void> {
+  const submission = await repository.findSubmissionUploadParent(parentId, userId);
+  if (!submission || submission.authorId !== userId || !submission.isMember) {
+    throw new NotFoundError("Submission not found.");
+  }
+  if (!isSubmissionAuthorEditAllowed(submission.submissionStatus as SubmissionStatus)) {
+    throw new AppError("FORBIDDEN", "This submission is no longer editable.", 403);
+  }
+  if (!isSubmissionOpen(submission.questStatus as QuestStatus, submission.submissionDeadline)) {
+    throw new AppError("SUBMISSIONS_CLOSED", "Submissions are closed for this quest.", 409);
+  }
+}
+
+async function assertParentAuthorized(
+  userId: string,
+  purpose: "zone_cover" | "problem_attachment" | "submission_evidence",
+  parentId: string | undefined,
+): Promise<void> {
+  if (purposeRequiresParent(purpose) && !parentId) {
+    throw new AppError("INVALID_INPUT", "Choose a parent resource first.", 422, {
+      parentId: ["Choose a parent resource first."],
+    });
+  }
+  if (!parentId) return;
+  if (purpose === "zone_cover") {
+    await assertCanUseParentZone(userId, parentId);
+    return;
+  }
+  if (purpose === "problem_attachment") {
+    await assertCanUseProblemParent(userId, parentId);
+    return;
+  }
+  await assertCanUseSubmissionParent(userId, parentId);
+}
+
 async function assertCanUseParentZone(userId: string, parentId: string): Promise<void> {
   const zone = await zonesRepository.findZoneRowById(parentId);
   if (!zone || zone.deleted_at) throw new NotFoundError("Zone not found.");
@@ -115,13 +164,11 @@ export async function requestUploadSignature(
     throw new AppError("UPLOADS_UNAVAILABLE", "Image uploads are not configured yet.", 503);
   }
   await enforceRateLimit(`upload:sign:${userId}`, RATE_LIMIT_POLICIES.uploadSign);
-  if (input.parentId) {
-    await assertCanUseParentZone(userId, input.parentId);
-  }
+  await assertParentAuthorized(userId, input.purpose, input.parentId);
 
   await repository.expireStalePending(userId, PENDING_ASSET_TTL_MINUTES);
-  const counts = await repository.countQuota(userId);
-  const blocked = quotaBlockReason(counts);
+  const counts = await repository.countQuota(userId, input.purpose);
+  const blocked = quotaBlockReason(counts, input.purpose);
   if (blocked) {
     throw new AppError("UPLOAD_QUOTA", blocked, 429);
   }
@@ -133,6 +180,7 @@ export async function requestUploadSignature(
     id: assetId,
     ownerUserId: userId,
     purpose: input.purpose,
+    parentType: parentTypeForPurpose(input.purpose),
     parentId: input.parentId ?? null,
     providerPublicId: publicId,
     folder,
@@ -192,8 +240,26 @@ export async function completeUpload(
     await repository.markAssetRejected(asset.id, userId);
     throw new AppError("UPLOAD_EXPIRED", "That upload expired. Upload the image again.", 409);
   }
-  if (asset.parentId) {
-    await assertCanUseParentZone(userId, asset.parentId);
+  await assertParentAuthorized(userId, asset.purpose, asset.parentId ?? undefined);
+  if (asset.purpose === "problem_attachment" && asset.parentId) {
+    const count = await repository.countParentAssets("problem", asset.parentId);
+    if (count >= MAX_ATTACHMENTS_PER_PARENT) {
+      throw new AppError(
+        "UPLOAD_LIMIT",
+        "This problem already has the maximum number of attachments.",
+        409,
+      );
+    }
+  }
+  if (asset.purpose === "submission_evidence" && asset.parentId) {
+    const count = await repository.countParentAssets("submission", asset.parentId);
+    if (count >= MAX_ATTACHMENTS_PER_PARENT) {
+      throw new AppError(
+        "UPLOAD_LIMIT",
+        "This submission already has the maximum number of evidence images.",
+        409,
+      );
+    }
   }
 
   const provider = createCloudinaryProvider(config);
@@ -205,5 +271,15 @@ export async function completeUpload(
     throw new AppError("UPLOAD_INVALID", message, 422, { file: [message] });
   }
   const completed = await repository.completeAsset(asset.id, userId, stored);
+  if (
+    (completed.purpose === "problem_attachment" || completed.purpose === "submission_evidence") &&
+    completed.parentId
+  ) {
+    await repository.linkCompletedAsset({
+      purpose: completed.purpose,
+      parentId: completed.parentId,
+      assetId: completed.id,
+    });
+  }
   return toCompletedView(completed, config.cloudName);
 }

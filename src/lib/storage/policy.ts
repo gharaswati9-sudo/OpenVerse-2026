@@ -21,6 +21,10 @@ export interface UploadPolicy {
   maxTotalPerUser: number;
 }
 
+export const UPLOAD_PURPOSES = ["zone_cover", "problem_attachment", "submission_evidence"] as const;
+
+export const MAX_ATTACHMENTS_PER_PARENT = 5;
+
 export const UPLOAD_POLICIES = {
   zone_cover: {
     allowedMimeTypes: ALLOWED_IMAGE_MIME_TYPES,
@@ -35,9 +39,47 @@ export const UPLOAD_POLICIES = {
     maxDailyPerUser: 15,
     maxTotalPerUser: 30,
   },
+  problem_attachment: {
+    allowedMimeTypes: ALLOWED_IMAGE_MIME_TYPES,
+    allowedFormats: ALLOWED_IMAGE_FORMATS,
+    maxBytes: 5 * 1024 * 1024,
+    minBytes: 512,
+    minWidth: 200,
+    minHeight: 150,
+    maxWidth: 8000,
+    maxHeight: 8000,
+    maxPendingPerUser: 5,
+    maxDailyPerUser: 20,
+    maxTotalPerUser: 60,
+  },
+  submission_evidence: {
+    allowedMimeTypes: ALLOWED_IMAGE_MIME_TYPES,
+    allowedFormats: ALLOWED_IMAGE_FORMATS,
+    maxBytes: 8 * 1024 * 1024,
+    minBytes: 512,
+    minWidth: 200,
+    minHeight: 150,
+    maxWidth: 8000,
+    maxHeight: 8000,
+    maxPendingPerUser: 5,
+    maxDailyPerUser: 25,
+    maxTotalPerUser: 80,
+  },
 } as const satisfies Record<string, UploadPolicy>;
 
 export type UploadPurpose = keyof typeof UPLOAD_POLICIES;
+
+export type UploadParentType = "zone" | "problem" | "submission";
+
+export function parentTypeForPurpose(purpose: UploadPurpose): UploadParentType {
+  if (purpose === "zone_cover") return "zone";
+  if (purpose === "problem_attachment") return "problem";
+  return "submission";
+}
+
+export function purposeRequiresParent(purpose: UploadPurpose): boolean {
+  return purpose !== "zone_cover";
+}
 
 export function isUploadPurpose(value: unknown): value is UploadPurpose {
   return typeof value === "string" && value in UPLOAD_POLICIES;
@@ -152,15 +194,23 @@ export function folderForUpload(purpose: UploadPurpose, parentId?: string | null
   if (purpose === "zone_cover") {
     return parentId ? `zonbify/zones/${parentId}/covers` : "zonbify/zones/new/covers";
   }
-  return "zonbify/misc";
+  if (purpose === "problem_attachment") {
+    if (!parentId) return "zonbify/problems/unlinked";
+    return `zonbify/problems/${parentId}/attachments`;
+  }
+  if (!parentId) return "zonbify/submissions/unlinked";
+  return `zonbify/submissions/${parentId}/evidence`;
 }
 
-export function quotaBlockReason(counts: {
-  pending: number;
-  daily: number;
-  total: number;
-}): string | null {
-  const policy: UploadPolicy = UPLOAD_POLICIES.zone_cover;
+export function quotaBlockReason(
+  counts: {
+    pending: number;
+    daily: number;
+    total: number;
+  },
+  purpose: UploadPurpose = "zone_cover",
+): string | null {
+  const policy: UploadPolicy = UPLOAD_POLICIES[purpose];
   if (counts.pending >= policy.maxPendingPerUser)
     return "Finish or wait for your pending uploads first.";
   if (counts.daily >= policy.maxDailyPerUser)
