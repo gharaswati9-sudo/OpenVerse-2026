@@ -248,13 +248,17 @@ export async function newSignedInPage(
   browser: Browser,
   baseURL: string,
   user: SeededUser,
-  options: { geolocation?: { latitude: number; longitude: number } } = {},
+  options: {
+    geolocation?: { latitude: number; longitude: number };
+    timezoneId?: string;
+  } = {},
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
     baseURL,
     ...(options.geolocation
       ? { geolocation: options.geolocation, permissions: ["geolocation"] }
       : {}),
+    ...(options.timezoneId ? { timezoneId: options.timezoneId } : {}),
   });
   await signInAs(context, baseURL, user);
   const page = await context.newPage();

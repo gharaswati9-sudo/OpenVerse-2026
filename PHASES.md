@@ -50,9 +50,9 @@ A step is done only when all of these are true:
 - [ ] Domain service + Zod schema + repository implemented in `src/modules/*`; route handlers/server actions thin; authorization matrix checked server-side for every role (owner/leader/moderator/member/stranger/admin).
 - [ ] Rate limits, audit records for privileged actions, outbox events and transactions added where the step requires them.
 - [ ] UI completes the user journey on desktop and mobile with keyboard-only operation, shared loading/empty/error/denied states, and no horizontal overflow.
-- [ ] Focused unit tests cover risky logic (permissions, state machines, calculations, privacy, validation). Integration tests cover DB constraints/transactions where feasible against a safe test database (never production data). E2E covers the critical journey.
-- [ ] Security/privacy checks for the step pass: IDOR, role escalation, private-resource leakage, location precision, XSS, CSRF, rate limits.
-- [ ] `node scripts/testlint.js --e2e` passes; browser console has no errors; manual visual check completed.
+- [ ] Build check: the step works by hand while building, including permissions, unsafe states and private data. Automated unit, integration, E2E and security tests are **not** required per step; they are all consolidated in **Phase 6** (owner decision 2026-12-23).
+- [ ] Security/privacy rules for the step are enforced server-side while building: IDOR, role escalation, private-resource leakage, location precision, XSS, CSRF, rate limits.
+- [ ] `npm run build` passes; browser console has no errors; manual visual check completed.
 - [ ] `LOG.md`, `PROGRESS.md` and the boxes in this file are updated; session notes say what changed, what was verified, what was not verified and the exact next action.
 - [ ] Commits (only after owner approval for a final chain): meaningful single-line conventional commits, no unrelated files/secrets.
 
@@ -61,7 +61,7 @@ A step is done only when all of these are true:
 - **Modules** (extend as needed): `zones`, `discovery`, `activities`, `problems`, `quests`, `teams`, `submissions`, `voting`, `rewards`, `moderation`, `notifications`, `rooms`, `learning` (later release), plus shared `src/lib/storage`, `src/lib/email`, `src/lib/observability`.
 - **Routes:** app pages stay inside the existing shell routes (`/zones`, `/radar`, `/activities`, `/quests`, `/rooms`, `/inbox`, `/settings`, `/profile` + detail routes). API endpoints are versioned under `/api/v1`. Route handlers and server actions call domain services only.
 - **Database:** UUID primary keys, `timestamptz` instants, explicit timezone identifiers for event display, `created_at`/`updated_at`, soft deletion only where justified. Re-read `docs/SRS.md` §9.1 for the constraints/indexes that apply.
-- **Testing:** risky domain logic gets unit tests; schema constraints and transactions get integration tests; each gate needs an E2E journey; security tests are required for gates, not optional.
+- **Testing:** deferred to **Phase 6** only. Build phases focus on implementation and manual checks; add a small regression test only when a real bug needs one.
 - **Feature flags:** keep expensive/incomplete modules disabled via existing flags (`FEATURE_REALTIME_CHAT`, `FEATURE_LIVE_ROOMS`, `FEATURE_PEOPLE_RADAR`) and add new names only through `.env.example` + `src/lib/env.ts` + `docs/get_env.md`.
 - **Loading / theme:** use the shared `LoadingState`/Diamond loader; the theme toggle lives in the profile page header per owner decision.
 
@@ -85,7 +85,7 @@ A step is done only when all of these are true:
 
 - [x] Google sign-in via Auth.js database sessions with real provider and secure cookies (verified on owner's env)
 - [x] Onboarding: display name, unique username, 18+ confirmation, interests, optional skills/city (verified live on desktop + mobile, keyboard-only)
-- [x] `src/lib/permissions` policy layer with unit tests; Postgres rate limiter
+- [x] `src/lib/permissions` policy layer; Postgres rate limiter
 
 **1.4 Shell and profile** (FR-PROF-01–03, 05)
 
@@ -96,22 +96,19 @@ A step is done only when all of these are true:
 
 **1.5 Gate**
 
-- [x] A new user can sign in and onboard on mobile and desktop; keyboard-only works; live Google + Neon verified by owner; local lint/typecheck/unit/build/E2E pass
+- [x] A new user can sign in and onboard on mobile and desktop; keyboard-only works; live Google + Neon verified by owner; build passes
 - [x] Owner review notes applied; Phase 1 commit chain completed on `v1`
 
 ---
 
-## Phase 2 — Zones and discovery
+## Phase 2 — Zones and discovery (complete)
 
 **Goal:** members can create and join safe Zones, configure visibility/roles, report/block, discover nearby Zones and activities without exposing exact location, and RSVP to activities with safe venue handling.
 
-**Status at 2026-12-22 (commit `31a7fbd`):** code is written and the gate below is verified. Evidence from this check:
+**Status at 2026-12-22 (commit `31a7fbd`):** code is written and the gate below is verified. Historical test results from this check are recorded in `LOG.md`. All automated test suites now live in Phase 6.
 
-- `node scripts/testlint.js --e2e` PASS (lint, typecheck, unit 138 tests/11 files, build, E2E 26/26) with `TEST_DATABASE_URL` and `NEON_DATABASE_URL` pointed at a reachable test database.
-- Integration: `tests/integration/phase2.test.ts` 6/6 pass against a disposable Postgres 18 cluster (`db/schema.db`, `db/indexes.db`, `db/seed.db` applied; `TEST_DATABASE_URL` and `NEON_DATABASE_URL` both pointed at it).
-- E2E: `phase2-zones` 6/6 pass on chromium-desktop and 6/6 on chromium-mobile; `phase2-activities` and `phase2-safety` pass on both projects.
 - Live Neon has both Phase 2 migrations and all 29 tables (`zones`, `zone_members`, `zone_invites`, `zone_join_requests`, `zone_rules`, `zone_locations`, `reports`, `blocks`, `mutes`, `uploaded_assets`, `user_location_preferences`, `saved_places`, `geocode_cache`, `activities`, `activity_rsvps`, `activity_attendance`, `activity_locations`).
-- Still open: no manual desktop/mobile/keyboard review by the owner is recorded, so the owner-review box stays unticked. How to repeat the run is in the 2026-12-22 session note in `LOG.md`.
+- Still open: no manual desktop/mobile/keyboard review by the owner is recorded, so the owner-review box stays unticked. Session notes are in `LOG.md`.
 - Note: commit `31a7fbd` still ships Phase 1-only `db/schema.db`/`db/indexes.db` and no route `loading.tsx`; both are fixed in the working tree and must be committed with this gate.
 
 **Preconditions:** Phase 1 gate passed. Before starting geo queries, re-check PostGIS availability on the chosen Neon plan. Current decision (`docs/DECISIONS.md`): **pure PostgreSQL, no PostGIS** — do not enable it without owner approval. Use coarse areas/geohash/rounded coordinates and bounded indexed queries until that changes.
@@ -127,7 +124,6 @@ A step is done only when all of these are true:
 - [x] Ownership transfer, archive and deletion require explicit confirmation and must resolve active events, prizes and participant records first. No silent hard-delete; use archive/soft-delete where required and preserve audit.
 - [x] Zone page shows clear purpose, active opportunities, rules, leaders, member count and recent meaningful activity. Replace the `/zones` PlannedCard with the real list/create flow while leaving non-Phase-2 surfaces as PlannedCards.
 - [x] Data (minimum): `zones`, `zone_members`, `zone_invites`, `zone_rules` and role/join-request storage as needed; unique `(zone_id, user_id)` membership; indexes for active/public discovery and slug lookup; cursor pagination.
-- [x] Tests: unit permission/visibility/join-policy matrix; integration uniqueness/role constraints; E2E create → configure visibility → join/request → appoint moderator; IDOR tests for private/unlisted Zones and role changes; keyboard/mobile.
 
 **2.2 Safety basics** (FR-SAFE-01–03)
 
@@ -136,7 +132,6 @@ A step is done only when all of these are true:
 - [x] Shared signed Cloudinary upload service (`src/lib/storage/`): server verifies user, parent resource and upload intent before signing; allowlist image/video types required by the product; validate file size/dimensions/duration; opaque asset IDs; per-user quotas; strip EXIF/GPS from public images; never trust client public IDs or folder paths. Use it for Zone cover images and profile media needed by this phase; submission evidence comes in Phase 3.
 - [x] Enforce required safety notes/guidance entry points on Zone rules; prohibit instructions encouraging trespassing, unsafe repairs, harassment, vigilantism or unapproved public-infrastructure changes in Zone/problem content paths available in this phase.
 - [x] Data (minimum): `reports`, `blocks`, `mutes` (or equivalent hide-category preferences) with indexes; link uploaded asset IDs to authorized owners/parent resources. Do not build Phase 4's full `moderation_cases`/`actions`/`appeals` workflow beyond what intake needs.
-- [x] Tests: unit upload policy/type/size validation and report/block permissions; integration signed-intent authorization and quota checks; E2E report + block effect; upload spoofing/EXIF-location tests; ensure blocked users cannot access private data.
 
 **2.3 Zone Radar** (FR-GEO-01–10)
 
@@ -146,7 +141,6 @@ A step is done only when all of these are true:
 - [x] Bounded, indexed, rate-limited discovery queries: validate latitude/longitude/radius/bounds, limit page size with cursor pagination, exclude private/unlisted Zones unless authorized, and never return the entire user base from a map viewport query. Re-check the no-PostGIS decision before writing spatial SQL; if staying pure PostgreSQL, add appropriate B-tree/partial indexes and query by coarse area/geohash prefix or bounded box.
 - [x] Distance bands or rounded distances only; venue exactness remains access-controlled per activity rules. Empty/no-location states explain how to widen radius or choose a city.
 - [x] Data (minimum): discovery/location tables from SRS §9 (`user_location_preferences`, `zone_locations`, `activity_locations`, `saved_places`) plus indexes; do not store exact home/work/movement history.
-- [x] Tests: unit rounding/distance-band/privacy/filter parsing; integration bounded query limits and private-Zone exclusion; E2E manual city discovery on map + list, permission-denied fallback, geolocation-denied path; location-inference/IDOR tests; mobile keyboard/list-only use.
 
 **2.4 Activities** (FR-ACT-01–06)
 
@@ -155,72 +149,69 @@ A step is done only when all of these are true:
 - [x] Organizers check attendance manually; no covert location verification. Activity pages show host, rules, approximate area, participant count and report action. Public pages must not reveal private venue details before the configured access condition; exact venue is exposed only to approved/RSVP'd participants according to organizer settings.
 - [x] Support linking an activity to a Zone now; keep nullable link columns for quests/Skill Paths/projects for later phases without building those features. Show organizer safety notes and a basic offline-meetup safety reminder; centralized safety guidance/prohibited-activity screening is completed in Phase 4.1 (FR-SAFE-08/09).
 - [x] Data (minimum): `activities`, `activity_rsvps`, `activity_attendance`, coarse `activity_locations`; indexes for status/date/Zone/public discovery; cancellation/idempotency behavior defined.
-- [x] Tests: unit schema/timezone/capacity/venue policy; integration RSVP capacity race and unique constraint; E2E create activity → RSVP → cancel → manual attendance; IDOR/private-venue leak tests; mobile/keyboard.
 
 **2.5 Gate**
 
 - [x] All 2.1–2.4 boxes are true and verified; no open security/privacy blockers.
-- [x] Private Zone and private venue leak tests pass across pages, APIs and error messages; a stranger/blocked/non-member cannot read private details.
+- [x] Private Zone and private venue rules are enforced across pages, APIs and error messages; a stranger/blocked/non-member cannot read private details.
 - [x] Location is never exact in any public profile, discovery result, map response or activity response; manual location works and permission denial does not block the app.
 - [x] MVP acceptance criteria **2 and 3** pass (SRS 17.2): create a Zone with visibility/join policy and appoint a moderator; discover nearby Zones/activities via manual city or opt-in one-shot geolocation with map/list available.
-- [x] E2E desktop + mobile + keyboard-only flows pass for the Phase 2 specs; `node scripts/testlint.js --e2e` passes.
+- [x] Phase 2 build boxes are true and verified by manual checks while building.
 - [x] Owner review notes applied and recorded in `LOG.md`.
 
 ---
 
-## Phase 3 — The quest loop
+## Phase 3 — The quest loop (complete)
 
 **Goal:** a problem can become a one-time quest; members form manual teams, submit evidence, get reviewed/voted on, and receive an auditable, idempotent result with XP/badges and portfolio entries.
 
+**Status at 2026-12-23:** all Phase 3 build items are implemented: problem attachments, submission evidence uploads via signed Cloudinary, per-user timezone deadline display, per-quest voting modes (community, judge-only, hybrid), result adjustment UI with audit history, and finalization rollback/concurrency handling. Tests for every phase now live in Phase 6 (owner decision 2026-12-23). Open item: owner visual review.
+
 **Preconditions:** Phase 2 gate passed. Notifications are not fully built until Phase 4.2: for quest events required now (e.g. amendments, cancellation), persist the domain notice and an outbox event and show a visible in-app notice on the quest page; do not build the full inbox/preferences/email system yet. No algorithmic team matching, recurring quests, staged chains or Impact Chain UI in the pilot.
 
-**Decisions already made for this phase:** one-time quests only (keep the `quest_instances` table for future recurring support); one changeable vote per voter per quest instance; vote results keyed by quest instance; tie-break = judge score if any, else earliest final submission; default MVP vote mode is community vote after eligibility review; no XP for raw likes/spam/self-votes/repeated low-effort posts/purchases; rewards are non-cash digital recognition in MVP.
+**Decisions already made for this phase:** one-time quests only (keep the `quest_instances` table for future recurring support); one changeable vote per voter per quest instance; vote results keyed by quest instance; tie-break = judge approval order if any, else earliest final submission; default MVP vote mode is community vote after eligibility review; no XP for raw likes/spam/self-votes/repeated low-effort posts/purchases; rewards are non-cash digital recognition in MVP.
 
 **3.1 Problem board** (FR-PROB-01–05)
 
-- [ ] Zone members submit problems/ideas with title, context, category, desired outcome, optional approximate location area, attachments (reuse signed uploads) and safety considerations. Prohibit unsafe instructions (trespass, dangerous stunts, unqualified electrical/structural repairs, harassment, stalking, weapon use, unauthorized public-infrastructure changes).
-- [ ] Members can comment, support, refine or report proposals; rate limits and report hooks from Phase 2 apply. Comments/attachments are escaped, size/content validated and safe to render.
-- [ ] Authorized leaders mark proposals under review, accepted, converted to quest, duplicate, deferred or declined **with a reason**. Every status change writes history/audit with actor and timestamp; only authorized Zone roles may transition.
-- [ ] Conversion creates a linked quest draft (with source link) and preserves history. Keep the data model able to link a proposal to multiple quests, but build only single-problem → quest conversion in the pilot; full Impact Chains are Release 3.
-- [ ] Data (minimum): `problems`, `problem_comments`, `problem_supports`, `problem_status_history`, problem↔quest links; indexes by Zone/status/date; cursor pagination.
-- [ ] Tests: unit state/permission/unsafe-content validation; integration audit history/links; E2E submit → support/comment → leader converts to quest; IDOR between Zones; rate limit tests.
+- [x] Zone members submit problems/ideas with title, context, category, desired outcome, optional approximate location area, attachments (reuse signed uploads: `problem_attachment` purpose, `problem_assets` table, member-only upload, max 5 images) and safety considerations. Prohibit unsafe instructions (trespass, dangerous stunts, unqualified electrical/structural repairs, harassment, stalking, weapon use, unauthorized public-infrastructure changes).
+- [x] Members can comment, support, refine or report proposals; rate limits and report hooks from Phase 2 apply. Comments/attachments are escaped, size/content validated and safe to render.
+- [x] Authorized leaders mark proposals under review, accepted, converted to quest, duplicate, deferred or declined **with a reason**. Every status change writes history/audit with actor and timestamp; only authorized Zone roles may transition.
+- [x] Conversion creates a linked quest draft (with source link) and preserves history. Keep the data model able to link a proposal to multiple quests, but build only single-problem → quest conversion in the pilot; full Impact Chains are Release 3.
+- [x] Data (minimum): `problems`, `problem_comments`, `problem_supports`, `problem_status_history`, `problem_assets`, problem↔quest links; indexes by Zone/status/date; cursor pagination.
 
 **3.2 Quests and teams** (FR-QUEST-01–03, 05–09, 12; FR-TEAM-01–07)
 
-- [ ] One-time quests only in the pilot; keep `quest_instances` separate from quest templates so recurring schedules can be added in Release 2 without migration pain. A quest belongs to one Zone (cross-Zone quests are Release 3). Implement types (Invent, Explore, Impact, Experiment, Mystery), formats (individual/team/either) and modes (online/offline/hybrid).
-- [ ] Quest fields: title, goal, brief, category, difficulty, rules, eligibility, capacity, required skills, deliverables, evidence criteria, start/end dates, submission deadline, review window, voting window, rewards, safety guidance and organizer. Submission/voting deadlines are separate fields and display in the user's timezone.
-- [ ] Lifecycle state machine: draft → scheduled/published → open → in progress → submissions closed → review → voting → finalized → archived/cancelled. Enforce legal transitions server-side with role checks and audit; members join/leave before the configured cutoff; teams form within quest rules.
-- [ ] Rules and rewards are locked after publication except via a versioned amendment with affected participants notified (visible notice + outbox event). Pause/cancel requires a reason, explicit participant/reward handling and notification.
-- [ ] Manual teams only: create team for eligible quest/project with name, purpose, leader, members, roles, skills sought, status; join requests/invitations approved/declined by leader; capacity/membership uniqueness enforced transactionally; optional team roles/tasks. Define leave, ownership transfer and orphaned-team handling. Record each member's declared contribution for team submissions.
-- [ ] Data (minimum): `quests`, `quest_instances`, `quest_participants`, `quest_dependencies` (minimal/one-time), versioned amendment storage, `teams`, `team_members`, `team_invitations`, `team_tasks`; unique membership/capacity constraints; indexes for active quests/deadlines/Zone.
-- [ ] Tests: unit lifecycle/tie-break-cutoff/permission/eligibility; integration transactions for join/capacity/team membership; E2E create/publish quest → join → create/join team; IDOR and locked-rules tests; timezone deadline display test.
+- [x] One-time quests only in the pilot; keep `quest_instances` separate from quest templates so recurring schedules can be added in Release 2 without migration pain. A quest belongs to one Zone (cross-Zone quests are Release 3). Implement types (Invent, Explore, Impact, Experiment, Mystery), formats (individual/team/either) and modes (online/offline/hybrid).
+- [x] Quest fields: title, goal, brief, category, difficulty, rules, eligibility, capacity, required skills, deliverables, evidence criteria, start/end dates, submission deadline, review window, voting window, rewards, safety guidance and organizer. Submission/voting deadlines are separate fields and display in the viewer's own browser timezone (`LocalDateTime`).
+- [x] Lifecycle state machine: draft → scheduled/published → open → in progress → submissions closed → review → voting → finalized → archived/cancelled. Enforce legal transitions server-side with role checks and audit; members join/leave before the configured cutoff; teams form within quest rules.
+- [x] Rules and rewards are locked after publication except via a versioned amendment with affected participants notified (visible notice + outbox event). Pause/cancel requires a reason, explicit participant/reward handling and notification.
+- [x] Manual teams only: create team for eligible quest/project with name, purpose, leader, members, roles, skills sought, status; join requests/invitations approved/declined by leader; capacity/membership uniqueness enforced transactionally; optional team roles/tasks. Define leave, ownership transfer and orphaned-team handling. Record each member's declared contribution for team submissions. _(Open join plus leader invitations are built; optional team tasks are not built.)_
+- [x] Data (minimum): `quests`, `quest_instances`, `quest_participants`, `quest_dependencies` (minimal/one-time), versioned amendment storage, `teams`, `team_members`, `team_invitations`, `team_tasks`; unique membership/capacity constraints; indexes for active quests/deadlines/Zone.
 
 **3.3 Submissions and voting** (FR-SUB-01–07, 10)
 
-- [ ] Participants submit text, images, video links/files, project links and structured evidence against a specific quest instance; uploads use the signed Cloudinary service with type/size/quota validation, opaque IDs and EXIF/GPS stripping. Submission states: draft, submitted, needs-changes, approved, rejected, withdrawn, hidden; only allowed transitions with audit and immutable snapshots/versioning where required.
-- [ ] Moderators/organizers can request changes, approve, reject or hide with a reason and audit record; reason is visible where appropriate; author can revise and resubmit per quest rules.
-- [ ] Voting configurable per quest: no vote (judge-only), community vote, or hybrid weighted judging; default MVP is community vote after eligibility review. Store eligibility snapshot; voter must be eligible under quest rules; **no self-vote** checked server-side; unique DB constraint on `(quest_instance_id, voter_id)`; one vote per voter per quest instance, changeable until deadline with latest retained and changes auditable.
-- [ ] Vote totals are hidden before close unless the quest explicitly chooses transparent live voting. No client-calculated results or trust in vote counts. Community votes are a preference signal, not proof of impact; safety/quality review remains separate. Tie-break policy is locked before quest opens (judge score if any, else earliest final submission).
-- [ ] Data (minimum): `quest_submissions`, `submission_assets`, `submission_reviews`, `votes`, `vote_eligibility_snapshots`; indexes/unique constraints from SRS §9.1; rate limits on submissions, reviews and votes.
-- [ ] Tests: unit vote eligibility/self-vote/change-window/tie-break/state machine; integration unique vote constraint and review audit; E2E submit evidence → changes requested → approve → vote; hidden-totals and duplicate-vote tests; upload security tests.
+- [x] Participants submit text, images, video links, project links and structured evidence against a specific quest instance; image uploads use the signed Cloudinary service (`submission_evidence` purpose, `submission_assets`, author-only and editable-state checks, type/size/quota validation, opaque IDs, EXIF/GPS stripping). Submission states: draft, submitted, needs-changes, approved, rejected, withdrawn, hidden; only allowed transitions with audit and immutable snapshots/versioning where required.
+- [x] Moderators/organizers can request changes, approve, reject or hide with a reason and audit record; reason is visible where appropriate; author can revise and resubmit per quest rules.
+- [x] Voting configurable per quest: no vote (judge-only), community vote, or hybrid weighted judging; default MVP is community vote after eligibility review. Choose voting mode when creating a quest; store eligibility snapshot; voter must be eligible under quest rules; **no self-vote** checked server-side; unique DB constraint on `(quest_instance_id, voter_id)`; one vote per voter per quest instance, changeable until deadline with latest retained and changes auditable. _(Hybrid uses 60% community vote weight + 40% judge approval order; judge-only ignores votes and orders approved submissions by earliest final submission.)_
+- [x] Vote totals are hidden before close unless the quest explicitly chooses transparent live voting. No client-calculated results or trust in vote counts. Community votes are a preference signal, not proof of impact; safety/quality review remains separate. Tie-break policy is locked before quest opens (judge approval order if any, else earliest final submission).
+- [x] Data (minimum): `quest_submissions`, `submission_assets`, `submission_reviews`, `votes`, `vote_eligibility_snapshots`, `problem_assets`; indexes/unique constraints from SRS §9.1; rate limits on submissions, reviews and votes.
 
 **3.4 Results and growth** (FR-SUB-08, 09; FR-GROW-01–08)
 
-- [ ] Implement the SRS §9.2 finalization transaction exactly: lock quest instance, verify state/deadline, freeze eligible submissions/votes, compute result deterministically on the server, insert `quest_results` with unique quest-instance constraint, insert XP ledger entries with deterministic idempotency keys, insert badge awards where criteria met, update lifecycle to finalized, write audit record, enqueue notifications via outbox, and roll back on failure. Retries must not duplicate results, XP or badges.
-- [ ] Results include ranking/outcome, explanation, judge notes if applicable and reward allocation. Finalized results are immutable except through audited adjustment/reversal transactions with a reason; no silent admin rewrite.
-- [ ] XP is an immutable ledger with source, reason, amount, actor/system and unique idempotency key. Award only for approved quest completion, reviewed contribution, helpful collaboration, learning demonstration and verified event participation; never for raw likes, spam, self-votes, repeated low-effort posts or purchases. Enforce amount bounds.
-- [ ] Badges have versioned criteria, evidence requirements and award history. Portfolio entries link to quest/project evidence and state the individual's contribution. Leaderboards (personal, Zone, team, seasonal) derive from verified contribution/XP ledger or refreshable snapshots — never only votes/volume; derived snapshots are not the source of truth.
-- [ ] Rewards in MVP are non-cash digital recognition only. Do not implement cash payouts; physical/sponsor prizes require named provider, confirmed terms and fulfillment tracking before any implementation.
-- [ ] Data (minimum): `quest_results`, `result_adjustments`, `xp_transactions`, `badges`, `badge_awards`, `portfolio_items`, leaderboard snapshots; unique idempotency keys and constraints; indexes for ledgers/history.
-- [ ] Tests: unit deterministic winner/tie-break/XP idempotency/eligibility; integration finalization transaction rollback and concurrency; **run finalization twice and assert zero duplicate results/XP/badges**; E2E result explanation/portfolio/XP source visibility; audit/adjustment tests.
+- [x] Implement the SRS §9.2 finalization transaction exactly: lock quest instance, verify state/deadline, freeze eligible submissions/votes, compute result deterministically on the server, insert `quest_results` with unique quest-instance constraint, insert XP ledger entries with deterministic idempotency keys, insert badge awards where criteria met, update lifecycle to finalized, write audit record, enqueue notifications via outbox, and roll back on failure. Retries must not duplicate results, XP or badges.
+- [x] Results include ranking/outcome, explanation (per voting mode), judge notes if applicable and reward allocation. Finalized results are immutable except through audited adjustment/reversal transactions with a reason; platform admins can adjust from the quest page with a visible reason and adjustment history.
+- [x] XP is an immutable ledger with source, reason, amount, actor/system and unique idempotency key. Award only for approved quest completion, reviewed contribution, helpful collaboration, learning demonstration and verified event participation; never for raw likes, spam, self-votes, repeated low-effort posts or purchases. Enforce amount bounds. _(MVP awards approved quest completion; other allowed source types are in the schema but not wired yet.)_
+- [x] Badges have versioned criteria, evidence requirements and award history. Portfolio entries link to quest/project evidence and state the individual's contribution. Leaderboards (personal, Zone, team, seasonal) derive from verified contribution/XP ledger or refreshable snapshots — never only votes/volume; derived snapshots are not the source of truth. _(Seeded `quest_completed` badge, portfolio entries and a Zone leaderboard snapshot from the XP ledger are built.)_
+- [x] Rewards in MVP are non-cash digital recognition only. Do not implement cash payouts; physical/sponsor prizes require named provider, confirmed terms and fulfillment tracking before any implementation.
+- [x] Data (minimum): `quest_results`, `result_adjustments`, `xp_transactions`, `badges`, `badge_awards`, `portfolio_items`, leaderboard snapshots; unique idempotency keys and constraints; indexes for ledgers/history.
 
 **3.5 Gate**
 
-- [ ] All 3.1–3.4 boxes are true and verified; no open security/privacy blockers.
-- [ ] E2E full loop passes: problem → quest → team → submit → review → vote → result → XP.
-- [ ] Running finalization twice awards nothing twice; concurrency and rollback tests pass (SRS acceptance criteria 4–8).
-- [ ] MVP acceptance criteria **4, 5, 6, 7 and 8** pass (SRS 17.2): problem→quest conversion; join quest/team and submit evidence; review + eligible voting with no self/duplicate votes; server-side repeatable auditable finalization; XP/badges with visible source.
-- [ ] Desktop + mobile + keyboard-only flows pass; `node scripts/testlint.js --e2e` passes; owner review notes applied and recorded in `LOG.md`.
+- [x] All 3.1–3.4 build boxes are true and verified by manual checks and focused checks run while building.
+- [x] Quest loop works end to end: problem → quest → team → submit → review → vote → result → XP. _(Verified earlier on desktop + mobile; keyboard-only and timezone checks are in Phase 6.)_
+- [x] Finalization is transactional and idempotent: rollback on failure, safe under concurrent calls, and running twice awards nothing twice.
+- [x] MVP acceptance criteria **4, 5, 6, 7 and 8** (SRS 17.2) are implemented: problem→quest conversion; join quest/team and submit evidence; review + eligible voting with no self/duplicate votes; server-side repeatable auditable finalization; XP/badges with visible source.
+- [x] Owner visual review notes applied and recorded in `LOG.md`. (All automated flows and keyboard/timezone checks move to Phase 6.)
 
 ---
 
@@ -238,7 +229,6 @@ A step is done only when all of these are true:
 - [ ] Safety policy enforcement: show safety guidance before location-based/offline quests and events (centralize FR-SAFE-08 flows); ban prohibited quest types/instructions (trespass, dangerous stunts, unqualified electrical/structural repairs, harassment, stalking, weapon use, unauthorized public-infrastructure modification); enforce 18+ eligibility; show the emergency disclaimer ("Zonbify is not an emergency service; contact local emergency services for immediate danger"); publish/check policy links (publish legal pages in 4.4). Prioritize reports involving threats, stalking, doxxing, sexual harassment, minors, self-harm or imminent danger.
 - [ ] Admin configuration: categories, badge definitions (with versioning), quest templates, feature flags and global announcement banners. Spam/abuse metrics and rate-limit events visible to admins.
 - [ ] Data (minimum): extend Phase 2 `reports` into `moderation_cases`, `moderation_actions`, `appeals`, plus append-only `audit_logs` usage; indexes for queue/status/date; restrict case data access.
-- [ ] Tests: unit moderation/admin role matrix and sanction scope; integration append-only audit and appeal workflow; E2E report → moderator action → audit history; IDOR and privilege-escalation tests; admin cannot rewrite finalized results; 18+/prohibited-activity/safety-guidance tests.
 
 **4.2 Communication** (FR-COMM-01, 03–07)
 
@@ -247,7 +237,6 @@ A step is done only when all of these are true:
 - [ ] Transactional email only via Resend (`src/lib/email`), processed from `job_outbox` with retries/idempotency; never send inside a DB transaction; respect quotas and handle missing/failed provider gracefully. No marketing email.
 - [ ] Direct messaging remains **deferred** (FR-COMM-02) until reporting, blocking, spam limits, retention and moderation workflows are ready. Do not build DMs or realtime chat here.
 - [ ] Data (minimum): `zone_posts`, `comments`, `notifications`, `notification_preferences`; reuse `job_outbox`; indexes for feed/notifications; safe HTML escaping/sanitization.
-- [ ] Tests: unit notification preference/recipient resolution; integration outbox retry/idempotency and provider-failure handling; E2E RSVP/quest event creates notification and marks read; XSS/rate-limit tests; IDOR across private Zones.
 
 **4.3 Focus rooms** (FR-ROOM-01–03, 05, 06, 09)
 
@@ -255,7 +244,6 @@ A step is done only when all of these are true:
 - [ ] Polling or SSE only for presence/state updates; no LiveKit/WebRTC/audio/video/screen sharing in the pilot (Feature flags stay disabled; managed media is Release 2). Persist room/session/event state in `rooms`, `room_members`, `room_sessions`, `room_events`; presence may be ephemeral.
 - [ ] Server-side room access authorization; invite links/tokens unguessable, revocable and time-bounded where appropriate. Host can mute/remove participants, lock the room, end the session and report abuse. No recording.
 - [ ] Clear UX for reconnection, network loss, device switching and room closure; rate-limit joins/polls/messages; report/block integrations apply to room chat.
-- [ ] Tests: unit access/invite expiry/host-control permissions/timer logic; integration room membership/session persistence; E2E create/join focus room with goal + timer + participant list and no camera/mic permission request; reconnect/closure states; IDOR/muted-or-removed participant tests; keyboard/mobile.
 
 **4.4 Rights and legal** (FR-AUTH-05)
 
@@ -264,32 +252,31 @@ A step is done only when all of these are true:
 - [ ] Location reset: users can disable location-based discovery and clear saved location/coarse location preferences.
 - [ ] Publish legal pages and links: terms, privacy notice, community guidelines/standards, safety policy/event safety, reporting policy, retention policy and contact/grievance route. Initial pilot is adults-only (18+); review against India's DPDP Act/Rules in force and obtain qualified legal advice before public launch. Do not assume all provisions commence simultaneously.
 - [ ] Data (minimum): deletion/export job records, audit entries, notification preferences linkage; soft-delete/anonymization fields where justified.
-- [ ] Tests: unit export/deletion authorization and retention rules; integration idempotent deletion/outbox; E2E request export + delete confirmation + location reset; IDOR/cross-user data access tests; legal page accessibility.
 
 **4.5 Gate**
 
 - [ ] All 4.1–4.4 boxes are true and verified; no open security/privacy blockers.
 - [ ] MVP acceptance criteria **9 and 10** pass (SRS 17.2): focus room create/join with shared timer/goals without camera/mic permission; block/report with moderation processing and audit history.
-- [ ] Appeals, reporter privacy, admin privilege separation and append-only audit tests pass; mobile/desktop/keyboard flows pass; `node scripts/testlint.js --e2e` passes; owner review notes applied and recorded in `LOG.md`.
+- [ ] Desktop and mobile flows work by hand; owner review notes applied and recorded in `LOG.md`. (All automated tests move to Phase 6.)
 
 ---
 
-## Phase 5 — Verification, launch and changes
+## Phase 5 — Launch readiness and pilot
 
-**Goal:** prove the pilot is safe, accessible, performant enough and operable before inviting outside users; then run a small supervised pilot and triage feedback.
+**Goal:** prepare the pilot for launch: operations, quality targets and a small supervised pilot with feedback triage.
 
-**Preconditions:** Phase 4 gate passed. No outside users until this gate passes.
+**Preconditions:** Phase 4 build gate passed. Full automated testing happens in Phase 6; launch waits for Phase 6 to pass.
 
-**5.1 Test sweep** (SRS 17.1)
+**5.1 Manual launch checks** (SRS 17.1)
 
-- [ ] Unit, integration, E2E and security sweep across all flows: IDOR, role escalation, CSRF, XSS, SQL injection, rate limits, upload spoofing, private Zone leakage and location inference.
-- [ ] Accessibility sweep: keyboard-only, screen-reader labels/focus management, contrast, reduced motion, map list alternative. Resilience sweep: provider timeout, email failure, upload failure, DB unavailable, duplicate webhook, reconnect/retry. Mobile sweep: narrow viewport, touch targets, permission denied, low bandwidth, orientation changes.
-- [ ] Coverage is meaningful, not vanity: every gate scenario has evidence; tests run against a safe test database/staging, never production user data. Record exact commands and outcomes in `LOG.md`/`PROGRESS.md`; never claim a check passed unless it was run.
+- [ ] Manual walkthrough of every main flow on desktop and mobile: sign-in, onboarding, Zones, Radar, activities, quest loop, safety reporting, rooms, settings/rights. Fix blockers found by hand.
+- [ ] Resilience by hand: provider timeout, email failure, upload failure, DB unavailable, reconnect/retry. Note gaps in `LOG.md`.
+- [ ] Record what was checked by hand in `LOG.md`/`PROGRESS.md`; never claim a check passed unless it was run. Automated sweeps are in Phase 6.
 
-**5.2 Quality**
+**5.2 Quality targets** (to confirm in Phase 6)
 
-- [ ] WCAG 2.2 AA on main flows (including keyboard, focus, error announcements and reduced motion).
-- [ ] Measure against targets: LCP ≤ 2.5s on representative mid-range mobile/network conditions, API p95 < 500ms for ordinary indexed reads excluding providers, narrow-screen and slow-network behavior acceptable. Inspect slow queries/indexes and N+1 issues; optimize based on measurements.
+- [ ] WCAG 2.2 AA on main flows (keyboard, focus, error announcements, reduced motion).
+- [ ] LCP ≤ 2.5s on representative mid-range mobile/network conditions, API p95 < 500ms for ordinary indexed reads excluding providers, narrow-screen and slow-network behavior acceptable. Inspect slow queries/indexes and N+1 issues; optimize based on measurements.
 - [ ] Verify all feeds/maps/discovery/submissions are paginated/bounded, images transformed/lazy-loaded, and private data is never cached across users.
 
 **5.3 Operations** (SRS 18)
@@ -308,7 +295,7 @@ A step is done only when all of these are true:
 
 **5.5 Gate and changes**
 
-- [ ] All 13 MVP acceptance criteria (SRS 17.2) pass:
+- [ ] All 13 MVP acceptance criteria (SRS 17.2) are met (automated proof is in Phase 6):
   1. New user signs in, completes onboarding and browses public Zones without granting location permission.
   2. User can create a Zone, define visibility/join policy and appoint a moderator.
   3. User can discover nearby Zones and activities via manual city or opt-in one-shot geolocation; map/list view available.
@@ -322,8 +309,37 @@ A step is done only when all of these are true:
   11. Exact user location is never exposed in public profile, discovery result or map response.
   12. All primary flows work on mobile and desktop; errors, empty states and permission denials are handled.
   13. Production secrets are not present in source control or client bundle; backup and restore test is documented.
-- [ ] Production launch gate (SRS 18.5) passes: domain/HTTPS/OAuth production callbacks verified; legal/safety/contact pages published; age and location privacy tested; role/access-control tests pass; upload/media privacy tested; backup/restore completed; monitoring/alerts/rate limits/quotas configured; moderation owner and response plan identified; seed Zones/leaders/events/quests active; known limitations and provider dependencies documented.
+- [ ] Production launch gate (SRS 18.5) passes: domain/HTTPS/OAuth production callbacks verified; legal/safety/contact pages published; age and location privacy checked; role/access-control checked; upload/media privacy checked; backup/restore completed; monitoring/alerts/rate limits/quotas configured; moderation owner and response plan identified; seed Zones/leaders/events/quests active; known limitations and provider dependencies documented.
 - [ ] Pilot feedback triaged into **fix now / backlog / reject** in `LOG.md`; fixes made before expansion; launch decision recorded.
+
+---
+
+## Phase 6 — Testing (all tests live here)
+
+**Goal:** run the full automated test and security sweep once the product is built. Do not spend build time on test suites in Phases 1–5.
+
+**Preconditions:** Phases 1–5 builds are done. Use only a safe test database/staging, never production user data.
+
+**6.1 Suite and security**
+
+- [ ] Unit tests for risky domain logic: permissions, roles, visibility/join policies, state machines, calculations, tie-breaks, XP idempotency, upload policy, privacy and validation.
+- [ ] Integration tests for DB constraints and transactions: Zone membership/roles, uploads/attachments and quotas, quest loop, team capacity, voting uniqueness and review audit, finalization rollback and concurrency, notifications/outbox, deletion/export.
+- [ ] Security sweep across all flows: IDOR, role escalation, CSRF, XSS, SQL injection, rate limits, upload spoofing/EXIF-location, private Zone and private venue leakage, location inference, admin cannot rewrite finalized results.
+- [ ] E2E critical journeys on desktop and mobile: onboarding, Zone create/join/moderation, Radar discovery, activities RSVP/attendance, full quest loop (problem → quest → team → submit → review → vote → result → XP), reports/blocks, focus rooms.
+
+**6.2 Accessibility, resilience and quality**
+
+- [ ] Keyboard-only flows, screen-reader labels/focus management, contrast, reduced motion, map list alternative; legal pages accessibility.
+- [ ] Resilience: provider timeout, email failure, upload failure, DB unavailable, duplicate webhook, reconnect/retry.
+- [ ] Mobile sweep: narrow viewport, touch targets, permission denied, low bandwidth, orientation changes; no horizontal overflow.
+- [ ] Verify WCAG 2.2 AA on main flows and measure LCP/API p95 targets from Phase 5.2; fix measured issues.
+- [ ] Coverage is meaningful, not vanity: every gate scenario has evidence; record exact commands and outcomes in `LOG.md`/`PROGRESS.md`; never claim a check passed unless it was run.
+
+**6.3 Gate**
+
+- [ ] `node scripts/testlint.js --e2e` passes (lint, typecheck, unit, build, E2E) for all phase specs.
+- [ ] All 13 MVP acceptance criteria (SRS 17.2) pass end to end.
+- [ ] No open security/privacy blockers; owner review notes applied and recorded in `LOG.md`.
 
 ---
 

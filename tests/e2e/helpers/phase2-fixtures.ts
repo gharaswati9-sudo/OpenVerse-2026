@@ -29,7 +29,10 @@ export function appBaseUrl(): string {
 export async function openAs(
   browser: Browser,
   user: SeededUser,
-  options: { geolocation?: { latitude: number; longitude: number } } = {},
+  options: {
+    geolocation?: { latitude: number; longitude: number };
+    timezoneId?: string;
+  } = {},
 ): Promise<{ context: BrowserContext; page: import("@playwright/test").Page }> {
   return newSignedInPage(browser, appBaseUrl(), user, options);
 }

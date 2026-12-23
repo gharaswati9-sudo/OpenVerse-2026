@@ -17,7 +17,9 @@ import {
   ALLOWED_FORMATS_PARAM,
   EAGER_STRIP_TRANSFORMATION,
   folderForUpload,
+  parentTypeForPurpose,
   publicIdForAsset,
+  purposeRequiresParent,
   quotaBlockReason,
   validateCompletedAsset,
   validateUploadIntent,
@@ -268,6 +270,54 @@ describe("upload policy", () => {
         height: 9000,
       }).ok,
     ).toBe(false);
+  });
+
+  it("defines attachment and evidence policies with purpose-specific folders", () => {
+    expect(UPLOAD_POLICIES.problem_attachment.maxBytes).toBe(5 * 1024 * 1024);
+    expect(UPLOAD_POLICIES.submission_evidence.maxBytes).toBe(8 * 1024 * 1024);
+    expect(parentTypeForPurpose("zone_cover")).toBe("zone");
+    expect(parentTypeForPurpose("problem_attachment")).toBe("problem");
+    expect(parentTypeForPurpose("submission_evidence")).toBe("submission");
+    expect(purposeRequiresParent("zone_cover")).toBe(false);
+    expect(purposeRequiresParent("problem_attachment")).toBe(true);
+    expect(purposeRequiresParent("submission_evidence")).toBe(true);
+    expect(folderForUpload("problem_attachment", "prob-1")).toBe(
+      "zonbify/problems/prob-1/attachments",
+    );
+    expect(folderForUpload("submission_evidence", "sub-1")).toBe(
+      "zonbify/submissions/sub-1/evidence",
+    );
+    expect(
+      validateUploadIntent({
+        purpose: "problem_attachment",
+        mimeType: "image/jpeg",
+        sizeBytes: 1024 * 1024,
+        width: 400,
+        height: 300,
+      }).ok,
+    ).toBe(true);
+    expect(
+      validateUploadIntent({
+        purpose: "problem_attachment",
+        mimeType: "image/jpeg",
+        sizeBytes: 1024 * 1024,
+        width: 199,
+        height: 300,
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateUploadIntent({
+        purpose: "submission_evidence",
+        mimeType: "image/gif",
+        sizeBytes: 1024 * 1024,
+        width: 640,
+        height: 480,
+      }).ok,
+    ).toBe(false);
+    expect(quotaBlockReason({ pending: 0, daily: 0, total: 0 }, "problem_attachment")).toBeNull();
+    expect(quotaBlockReason({ pending: 0, daily: 25, total: 0 }, "submission_evidence")).toContain(
+      "Daily",
+    );
   });
 
   it("generates opaque server-chosen IDs and folders", () => {
