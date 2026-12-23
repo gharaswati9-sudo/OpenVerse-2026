@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, MapPin, Plus, Users } from "lucide-react";
+import { CalendarDays, MapPin, MessageCircle, Plus, Users } from "lucide-react";
 import { ActivityCard } from "@/components/activities/ActivityCard";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -49,13 +49,24 @@ export default async function ZonePage({ params }: ZonePageProps) {
           <h1>{zone.name}</h1>
           <p className="lead">{zone.purpose}</p>
         </div>
-        <div className="zone-tags">
-          <Badge tone="pink">{zone.category}</Badge>
-          <Badge tone="lilac">{ZONE_VISIBILITY_LABELS[zone.visibility]}</Badge>
-          <Badge tone="sun">{ZONE_JOIN_POLICY_LABELS[zone.joinPolicy]}</Badge>
-          <Badge tone="ink">{ZONE_SCOPE_LABELS[zone.scope]}</Badge>
-          {zone.viewerRole ? <Badge tone="brand">{ZONE_ROLE_LABELS[zone.viewerRole]}</Badge> : null}
-          {zone.archived ? <Badge tone="danger">Archived</Badge> : null}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+          <div className="zone-tags">
+            <Badge tone="pink">{zone.category}</Badge>
+            <Badge tone="lilac">{ZONE_VISIBILITY_LABELS[zone.visibility]}</Badge>
+            <Badge tone="sun">{ZONE_JOIN_POLICY_LABELS[zone.joinPolicy]}</Badge>
+            <Badge tone="ink">{ZONE_SCOPE_LABELS[zone.scope]}</Badge>
+            {zone.viewerRole ? (
+              <Badge tone="brand">{ZONE_ROLE_LABELS[zone.viewerRole]}</Badge>
+            ) : null}
+            {zone.archived ? <Badge tone="danger">Archived</Badge> : null}
+          </div>
+          <Link
+            href={`/zones/${zone.slug}/discussions`}
+            className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+          >
+            <MessageCircle size={15} aria-hidden="true" />
+            Discussions
+          </Link>
         </div>
       </div>
 

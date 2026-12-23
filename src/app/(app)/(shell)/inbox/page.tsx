@@ -1,34 +1,36 @@
 import type { Metadata } from "next";
-import { PhasePlaceholder } from "@/components/states/PlannedCard";
+import { InboxClient } from "@/components/communication/InboxClient";
+import { requireOnboardedSession } from "@/lib/session";
+import * as communicationService from "@/modules/communication/service";
 
 export const metadata: Metadata = {
   title: "Inbox",
 };
 
-export default function InboxPage() {
+export default async function InboxPage() {
+  const session = await requireOnboardedSession();
+  const [list, preferences] = await Promise.all([
+    communicationService.listNotifications(session.userId, { filter: "all", limit: 20 }),
+    communicationService.getNotificationPreferences(session.userId),
+  ]);
+
   return (
-    <PhasePlaceholder
-      phase={4}
-      title="Inbox"
-      description="Notifications for updates, mentions and moderation outcomes arrive in Phase 4."
-      cards={[
-        {
-          icon: "🔔",
-          title: "Persisted notifications",
-          description:
-            "In-app notifications that stay in one place, with email delivered from an outbox.",
-        },
-        {
-          icon: "⚙️",
-          title: "Notification preferences",
-          description: "Choose what you get notified about and turn categories off.",
-        },
-        {
-          icon: "📰",
-          title: "Zone activity",
-          description: "Zone posts and comments appear here once communication ships.",
-        },
-      ]}
-    />
+    <div className="community-layout">
+      <div className="community-head">
+        <div>
+          <h1>Inbox</h1>
+          <p className="lead">
+            Updates from your Zones, events, quests and moderation outcomes stay here until you
+            clear them.
+          </p>
+        </div>
+      </div>
+      <InboxClient
+        initialNotifications={list.items}
+        initialNextCursor={list.nextCursor}
+        initialUnreadCount={list.unreadCount}
+        initialPreferences={preferences}
+      />
+    </div>
   );
 }

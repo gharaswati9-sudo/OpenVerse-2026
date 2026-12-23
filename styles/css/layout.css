@@ -471,3 +471,36 @@
   margin: 10px 0 0;
   color: var(--mute);
 }
+
+.global-announcements {
+  display: grid;
+  gap: 8px;
+  max-width: 1120px;
+  margin: 18px auto 0;
+  padding: 0 24px;
+}
+
+.global-announcement {
+  border: var(--border-width) solid var(--ink);
+  border-radius: 16px;
+  padding: 10px 16px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--sun);
+  box-shadow: var(--shadow-offset);
+}
+
+.global-announcement.tone-info {
+  background: var(--lilac);
+  color: var(--ink);
+}
+
+.global-announcement.tone-warning {
+  background: var(--coral);
+  color: var(--on-brand);
+}
+
+.global-announcement.tone-success {
+  background: var(--success-soft);
+  color: var(--success);
+}

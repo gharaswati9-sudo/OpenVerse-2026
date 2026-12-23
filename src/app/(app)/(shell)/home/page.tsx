@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Settings, UserRound } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Bell, Compass, Gamepad2, Settings, Target, UserRound, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { PlannedCard } from "@/components/states/PlannedCard";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ErrorState } from "@/components/states/ErrorState";
+import { FeedList } from "@/components/communication/FeedList";
 import { cn } from "@/lib/utils";
 import { requireOnboardedSession } from "@/lib/session";
+import * as communicationService from "@/modules/communication/service";
 import { getOwnProfile } from "@/modules/users/service";
-import { SKILL_LEVEL_LABELS } from "@/modules/users/schema";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -32,156 +32,135 @@ export default async function HomePage() {
 
   const { user, interests, skills } = profile;
   const displayName = user.displayName ?? user.name ?? "there";
+  const [feed, unread] = await Promise.all([
+    communicationService.listFeed(session.userId, { limit: 20 }).catch(() => null),
+    communicationService
+      .listNotifications(session.userId, { filter: "unread", limit: 1 })
+      .catch(() => null),
+  ]);
+  const unreadCount = unread?.unreadCount ?? 0;
 
   return (
-    <div>
-      <section className="home-hero">
-        <div className="home-welcome">
-          <Badge tone="sun">Phase 1 · Foundation</Badge>
-          <h1>Hey {displayName.split(" ")[0]}, your Zone starts here</h1>
+    <div className="comm-home">
+      <section className="comm-home-hero">
+        <div className="comm-home-hero-text">
+          <Badge tone="pink">Your feed</Badge>
+          <h1>Welcome back, {displayName.split(" ")[0]}</h1>
           <p className="lead">
-            Your profile is ready. Zones, Radar, activities and quests are being built next, and you
-            will show up as soon as they open.
+            Announcements, activities, quests and milestones from your Zones, all in one place.
           </p>
           <div className="row">
-            <Link href="/profile" className={cn(buttonVariants({ variant: "primary" }))}>
-              <UserRound size={17} aria-hidden="true" />
-              View profile
+            <Link href="/zones" className={cn(buttonVariants({ variant: "primary" }))}>
+              <Compass size={17} aria-hidden="true" />
+              Explore Zones
             </Link>
-            <Link href="/settings" className={cn(buttonVariants({ variant: "default" }))}>
-              <Settings size={17} aria-hidden="true" />
-              Privacy and settings
+            <Link href="/inbox" className={cn(buttonVariants({ variant: "default" }))}>
+              <Bell size={17} aria-hidden="true" />
+              Inbox
+              {unreadCount > 0 ? <Badge tone="sun">{unreadCount} unread</Badge> : null}
             </Link>
           </div>
         </div>
-        <div className="home-mascot">
-          <Image
-            src="/brand/mascot/zonbify-crew-800.png"
-            alt="The Zonbify crew hanging out"
-            width={240}
-            height={240}
-            priority
-          />
-        </div>
       </section>
 
-      <div className="grid">
-        <Card>
-          <Badge tone="pink">Your profile</Badge>
-          <h2 className="card-title">@{user.username}</h2>
-          <p>{user.bio ?? "Add a short bio so people know what you care about."}</p>
-          <div className="stat-grid">
-            <div className="stat">
-              <strong>{interests.length}</strong>
-              <span>Interests</span>
-            </div>
-            <div className="stat">
-              <strong>{skills.length}</strong>
-              <span>Skills</span>
-            </div>
-            <div className="stat">
-              <strong>{user.links.length}</strong>
-              <span>Links</span>
-            </div>
+      <div className="comm-home-grid">
+        <section className="comm-home-feed" aria-labelledby="activity-feed">
+          <div className="home-section-head">
+            <h2 id="activity-feed">Activity feed</h2>
+            <Link href="/zones" className="link-plain">
+              Browse Zones
+            </Link>
           </div>
-          <Link href="/profile" className="link-plain">
-            Edit profile
-          </Link>
-        </Card>
+          {feed ? (
+            <FeedList initialItems={feed.items} initialCursor={feed.nextCursor} />
+          ) : (
+            <ErrorState
+              title="The feed is taking a break"
+              description="We could not load your activity feed right now. Refresh the page to try again."
+              showRetry={false}
+            />
+          )}
+        </section>
 
-        <Card>
-          <Badge tone="lilac">Visibility</Badge>
-          <h2 className="card-title">You control what shows</h2>
-          <p>
-            Each profile field has its own visibility. Your city or area is private by default, and
-            your exact location is never stored on your profile.
-          </p>
-          <Link href="/settings" className="link-plain">
-            Review privacy settings
-          </Link>
-        </Card>
-      </div>
-
-      <section className="home-section" aria-labelledby="coming-next">
-        <div className="home-section-head">
-          <h2 id="coming-next">What comes next</h2>
-          <Badge tone="sun">Planned work</Badge>
-        </div>
-        <div className="grid">
-          <PlannedCard
-            phase={2}
-            icon="🧭"
-            title="Zone Radar and activities"
-            description="Find public Zones near you or online, RSVP to activities and join communities with clear roles."
-            detail="Private Zones and venue details stay protected by design."
-          />
-          <PlannedCard
-            phase={3}
-            icon="🏁"
-            title="Quests, teams and proof"
-            description="Turn problems into quests, team up, submit evidence and earn XP from real contributions."
-            detail="One vote per person, no self-voting."
-          />
-          <PlannedCard
-            phase={4}
-            icon="⏱️"
-            title="Focus rooms and communication"
-            description="Shared focus timers, goals, Zone updates and a moderation queue with an audit trail."
-            detail="No camera or microphone required."
-          />
-        </div>
-      </section>
-
-      <section className="home-section" aria-labelledby="skills-preview">
-        <div className="home-section-head">
-          <h2 id="skills-preview">Your skills</h2>
-          <Link href="/profile" className="link-plain">
-            Manage skills
-          </Link>
-        </div>
-        {skills.length === 0 ? (
-          <EmptyState
-            title="No skills added yet"
-            description="Add what you are learning or good at. Self-reported levels help teams welcome beginners."
-            action={{ href: "/profile", label: "Add skills" }}
-          />
-        ) : (
+        <aside className="comm-home-aside" aria-label="Profile and shortcuts">
           <Card>
-            <ul className="skill-list">
-              {skills.map((skill) => (
-                <li key={skill.name} className="skill-row">
-                  <span>{skill.name}</span>
-                  <Badge tone="lilac">{SKILL_LEVEL_LABELS[skill.level]}</Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
-      </section>
-
-      <section className="home-section" aria-labelledby="phase-later">
-        <div className="home-section-head">
-          <h2 id="phase-later">Later releases</h2>
-        </div>
-        <Card>
-          <ul className="phase-list">
-            <li>
-              <span>Skill Paths and mentor review</span>
-              <Badge tone="lilac">Planned after Phase 5</Badge>
-            </li>
-            <li>
-              <span>Live audio and video rooms</span>
-              <Badge tone="lilac">Planned after Phase 5</Badge>
-            </li>
-          </ul>
-          <div className="row" style={{ marginTop: 14 }}>
-            <Link href="/quests" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
-              See the roadmap preview
-              <ArrowRight size={15} aria-hidden="true" />
+            <Badge tone="lilac">Your profile</Badge>
+            <h2 className="card-title">@{user.username}</h2>
+            <p>{user.bio ?? "Add a short bio so people know what you care about."}</p>
+            <div className="stat-grid">
+              <div className="stat">
+                <strong>{interests.length}</strong>
+                <span>Interests</span>
+              </div>
+              <div className="stat">
+                <strong>{skills.length}</strong>
+                <span>Skills</span>
+              </div>
+              <div className="stat">
+                <strong>{user.links.length}</strong>
+                <span>Links</span>
+              </div>
+            </div>
+            <Link href="/profile" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+              <UserRound size={15} aria-hidden="true" />
+              Edit profile
             </Link>
-          </div>
-        </Card>
-      </section>
+          </Card>
+
+          <Card>
+            <h2 className="card-title">Quick links</h2>
+            <nav aria-label="Quick links">
+              <ul className="comm-quick-links">
+                <li>
+                  <Link href="/zones" className="comm-quick-link">
+                    <Users size={17} aria-hidden="true" />
+                    <span>
+                      <strong>Zones</strong>
+                      <small>Communities and discussions</small>
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/quests" className="comm-quick-link">
+                    <Target size={17} aria-hidden="true" />
+                    <span>
+                      <strong>Quests</strong>
+                      <small>Teams, evidence and XP</small>
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/games" className="comm-quick-link">
+                    <Gamepad2 size={17} aria-hidden="true" />
+                    <span>
+                      <strong>Games</strong>
+                      <small>Low-pressure community play</small>
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/inbox" className="comm-quick-link">
+                    <Bell size={17} aria-hidden="true" />
+                    <span>
+                      <strong>Inbox</strong>
+                      <small>Notifications and preferences</small>
+                    </span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/settings" className="comm-quick-link">
+                    <Settings size={17} aria-hidden="true" />
+                    <span>
+                      <strong>Privacy and settings</strong>
+                      <small>Control what you share</small>
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </Card>
+        </aside>
+      </div>
     </div>
   );
 }

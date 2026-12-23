@@ -8,10 +8,20 @@ interface AppShellProps {
   name: string;
   username: string;
   image?: string | null;
+  platformRole?: "member" | "moderator" | "admin";
   initialCollapsed: boolean;
+  announcements?: Array<{ id: string; body: string; tone: "info" | "warning" | "success" }>;
 }
 
-export function AppShell({ children, name, username, image, initialCollapsed }: AppShellProps) {
+export function AppShell({
+  children,
+  name,
+  username,
+  image,
+  platformRole,
+  initialCollapsed,
+  announcements = [],
+}: AppShellProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
 
   function toggleSidebar() {
@@ -28,11 +38,21 @@ export function AppShell({ children, name, username, image, initialCollapsed }: 
         name={name}
         username={username}
         image={image}
+        platformRole={platformRole}
         collapsed={collapsed}
         onToggle={toggleSidebar}
       />
       <MobileTopBar />
       <main id="main-content" className="app-main">
+        {announcements.length > 0 ? (
+          <div className="global-announcements" role="status" aria-label="Platform announcements">
+            {announcements.map((item) => (
+              <div key={item.id} className={`global-announcement tone-${item.tone}`}>
+                {item.body}
+              </div>
+            ))}
+          </div>
+        ) : null}
         <div className="app-page">{children}</div>
       </main>
       <MobileBottomNav />
