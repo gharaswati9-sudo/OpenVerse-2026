@@ -281,7 +281,7 @@ A step is done only when all of these are true:
 
 - [ ] Web Content Accessibility Guidelines 2.2 Level Double-A on main flows (keyboard, focus, error announcements, reduced motion).
 - [ ] Largest Contentful Paint of 2.5 seconds or less on representative mid-range mobile/network conditions, Application Programming Interface 95th-percentile response time under 500 milliseconds for ordinary indexed reads excluding providers, narrow-screen and slow-network behavior acceptable. Inspect slow queries/indexes and N+1 issues; optimize based on measurements.
-- [ ] Verify all feeds/maps/discovery/submissions are paginated/bounded, images transformed/lazy-loaded, and private data is never cached across users.
+- [x] Verify all feeds/maps/discovery/submissions are paginated/bounded, images transformed/lazy-loaded, and private data is never cached across users. Code verified 2026-12-23: cursor pagination or explicit row caps on list queries; transformed Cloudinary URLs; lazy-loaded list/gallery images or sized Next Image; `Cache-Control: private, no-store` on shared API, health and cron responses.
 
 **5.3 Operations** (Software Requirements Specification 18)
 

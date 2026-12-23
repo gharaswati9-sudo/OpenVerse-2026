@@ -29,8 +29,8 @@ Rules for every agent/model/provider:
 
 ## Current focus
 
-- Phase: 4 — Trust, communication, quest games (complete)
-- Current task: code-quality, modularization and engineering-process improvement pass on branch `code-quality-improve`; Phase 5 is not started until this branch is reviewed and merged.
+- Phase: 5 — Launch readiness and pilot (in progress)
+- Current task: Phase 5 implementation/documentation slice complete (observability, health check, private response caching, operations runbook, smoke check); owner-only manual, external-account, backup, pilot and gate checks remain open. Next action: owner performs section 8 of `docs/OPERATIONS.md` and records evidence here.
 
 ## Phase 1 — Foundation
 
@@ -146,7 +146,43 @@ Rules for every agent/model/provider:
 - [x] Full loop E2E passes on chromium-desktop + chromium-mobile; `node scripts/testlint.js --e2e` passes (lint, typecheck, 150 unit, build, 28 E2E)
 - [ ] Open: keyboard-only pass, owner review, the 3.1–3.4 open items above
 
+## Phase 5 — Launch readiness and pilot
+
+### 5.1 Manual launch checks
+
+- [ ] Manual walkthrough of every main flow on desktop and mobile (sign-in, onboarding, Zones, Radar, activities, quest loop, safety reporting, quest games, settings/rights). Owner manual action; walkthrough not yet performed. Fix blockers found by hand.
+- [ ] Resilience by hand (provider timeout, email failure, upload failure, database unavailable, reconnect/retry). Owner manual action; not yet performed.
+- [ ] Record what was checked by hand in `LOG.md`/`PROGRESS.md`. Pending the two owner walkthroughs above; automated checks are not a substitute.
+
+### 5.2 Quality targets
+
+- [ ] WCAG 2.2 AA on main flows (keyboard, focus, error announcements, reduced motion). Code prerequisites exist (skip link, focus-visible styles, reduced-motion rules, equal map list) but full audit/measurement is pending Phase 6 and owner review.
+- [ ] LCP ≤ 2.5s and API p95 < 500ms on representative conditions. Requires staging/production measurement; static audit found bounded queries and indexes, but no measurements were taken.
+- [x] Verify all feeds/maps/discovery/submissions are paginated/bounded, images transformed/lazy-loaded, and private data is never cached across users. Verified 2026-12-23: list queries across feeds, discovery, quests/submissions, activities, teams, zones, safety/admin use cursor pagination or explicit `LIMIT` caps; Cloudinary delivery URLs apply transform params; list/gallery images use lazy loading or sized Next Image (Zone detail cover is the above-the-fold hero; upload preview is local); shared API responses (`ok`/`errorResponse`/`route`), health and cron routes send `Cache-Control: private, no-store`. See `docs/OPERATIONS.md`.
+
+### 5.3 Operations
+
+- [ ] Separate production secrets/environment from local/preview; OAuth callbacks, database branch/project, Cloudinary folders and test data isolated; secrets absent from source/logs/client bundle. Code/docs implemented (structured log redaction, `NEXT_PUBLIC_*` limited to app URL/MapTiler/Sentry DSN, `.env` gitignored, runbook table); owner/Vercel/Neon/Google/Cloudinary configuration and verification pending.
+- [ ] Database backup/snapshot configured and restore tested to a separate database with documented RPO/RTO. Procedure, proposed RPO (<=24h daily snapshot or <=15m with PITR) and RTO (<=4h best effort) documented in `docs/OPERATIONS.md` section 3; owner Neon backup/restore test pending.
+- [ ] Monitoring/error tracking, structured logging without sensitive data, health check, quota alerts and cost ceilings documented; rate limits/feature flags verified in production config. Code/docs implemented: JSON logs (`src/lib/observability/`), Sentry wiring with PII/data collection disabled and scrubbing, DB-backed `/api/v1/health` returning 200/503, admin health flags, quota/cost table; owner must configure Sentry DSN/alerts/uptime monitor and verify production flags and rate limits.
+- [ ] Rollback plan for every migration/deployment; backward-compatible migrations; incident runbook and moderation/support response owner. Rollback rules and incident runbook documented in `docs/OPERATIONS.md` sections 4 and 6; owner must name the moderation/support response owner, review migration compatibility for the launch release and record approval.
+- [ ] CI/CD: required checks pass before deploy; preview isolated; post-deploy smoke test login, profile, Zone discovery, quest read, report action and health endpoint. CI already runs lint, typecheck, unit tests and build; `scripts/smoke-check.mjs` (`npm run smoke -- <url>`) checks health, public pages and signed-out redirects. Owner must enable required checks/branch protection, verify preview isolation and run authenticated manual smoke checks after deploy.
+
+### 5.4 Pilot
+
+- [ ] Seed 3–5 Zones with real leaders, activities and quests; distinguish seeded/demo content; seed only demo/staging as appropriate. Owner/business content and accounts required.
+- [ ] Invite 30–50 people; name moderation/support owner and response workflow; use public/approved venues and group activities for early offline pilots. Owner action.
+- [ ] Track weekly active contributors, report response, retention and north-star metrics; set up feedback channel and weekly review. Owner action.
+
+### 5.5 Gate and changes
+
+- [ ] All 13 MVP acceptance criteria met with Phase 6 automated proof. Pending Phase 6 and owner verification.
+- [ ] Production launch gate passes (domain/HTTPS/OAuth callbacks, legal/safety/contact pages, age/location privacy, role/access control, upload/media privacy, backup/restore, monitoring/alerts/rate limits/quotas, moderation owner/response plan, seeded active Zones/leaders/events/quests, known limitations). Owner launch decision and external-account checks required.
+- [ ] Pilot feedback triaged into fix now / backlog / reject in `LOG.md`; fixes made before expansion; launch decision recorded. Pending pilot.
+
 ## Session notes
+
+- 2026-12-23 (Phase 5 readiness slice): Implemented and documented the safely executable Phase 5 work; only PHASES 5.2 third bullet ticked. Code: structured JSON server logs with field/value redaction (`src/lib/observability/`), all server `console.*` calls replaced, optional Sentry error tracking (`src/instrumentation.ts`, `src/instrumentation-client.ts`, `src/lib/observability/sentry.ts`, `src/app/error.tsx`, `src/app/global-error.tsx`) with PII/data collection disabled, event scrubbing, runtime channel injection disabled and no session replay; `/api/v1/health` now pings Postgres (3s timeout) and returns 200 `ok` or 503 `degraded` with no-store; admin health Sentry flag accepts either DSN and lists map tile/cron flags; shared API `ok`/`errorResponse`/`route` responses send `Cache-Control: private, no-store`; outbox cron route reuses the shared wrapper and structured logging; public env parsing only reads `NODE_ENV` and `NEXT_PUBLIC_SENTRY_DSN`. Docs: added `docs/OPERATIONS.md` (environment/secret isolation table, monitoring/Sentry, quota alerts and zero-cost ceilings, backup/restore procedure + proposed RPO <=24h (<=15m with PITR) and RTO <=4h best effort, migration/deployment rollback, CI/CD smoke, incident runbook, known limitations, owner checklist) and linked from README/SECURITY_PRIVACY/get_env. Smoke: `scripts/smoke-check.mjs` + `npm run smoke -- <url>` checks health, public/legal pages and signed-out redirects. Verified: `node scripts/testlint.js` PASS (lint, typecheck, 13 test files/159 unit tests incl. new observability redaction tests, production build of 82 static/dynamic routes); final production build served locally on port 3100 with `npm run smoke -- http://localhost:3100` 16/16 PASS, health HTTP 200 `{status:"ok",checks:{database:"ok"}}` with `cache-control: private, no-store`, clean server startup. Not verified: Playwright E2E, live-DB integration tests, browser Sentry delivery, owner manual walkthrough/resilience, WCAG/LCP/p95 measurements, any external account/backup/pilot/launch gate. Next action: owner works through `docs/OPERATIONS.md` section 8 (manual desktop+mobile walkthrough/resilience, measurements, separate preview/production secrets and OAuth callbacks, Neon backup + restore test, Sentry/uptime/quota alerts, moderation/support owner, pilot seeding/invites/metrics) and records evidence here; do not start Phase 6 work in this Phase 5 pass.
 
 - 2026-12-23: Code-quality pass on branch `code-quality-improve` (one final commit; not merged). Split the 7 files over 1,000 lines into cohesive implementation modules behind unchanged public facades: moderation service/repository (2,117 and 1,363 lines), games service/repository (1,296 and 1,060), quests service/repository (1,782 and 1,279), and `AdminConfigManager.tsx` (1,044). No API, schema, auth, business-behavior, CSS or dependency changes. Verified: `node scripts/testlint.js` PASS (lint, typecheck, 152 unit tests, production build of 83 routes). Not verified: Playwright E2E and live-database integration in this pass. Next action: owner reviews the diff and approves merging `code-quality-improve` into `v1`; Phase 5 has not been started.
 
