@@ -21,12 +21,13 @@ This repo holds the plan, rules and config for building Zonbify. **It contains n
 
 ## Map
 
-| File                   | What it is                                                       |
-| ---------------------- | ---------------------------------------------------------------- |
-| `AGENTS.md`            | Rules every agent follows (start here)                           |
-| `PHASES.md`            | The build plan                                                   |
-| `PROGRESS.md`          | Where the build currently stands                                 |
-| `SKILLS.md`, `skills/` | How to do recurring tasks                                        |
-| `DESIGN.md`            | Brand, colours, type, UX rules                                   |
-| `docs/`                | Architecture, behaviour, data/API, security, decisions, full SRS |
-| `public/brand/`        | Logo variants, icons, social images                              |
+| File                   | What it is                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `AGENTS.md`            | Rules every agent follows (start here)                                       |
+| `PHASES.md`            | The build plan                                                               |
+| `PROGRESS.md`          | Where the build currently stands                                             |
+| `SKILLS.md`, `skills/` | How to do recurring tasks                                                    |
+| `DESIGN.md`            | Brand, colours, type, UX rules                                               |
+| `docs/`                | Architecture, behaviour, data/API, security, operations, decisions, full SRS |
+| `docs/OPERATIONS.md`   | Launch/operations runbook: secrets, backups, monitoring, rollback, incidents |
+| `public/brand/`        | Logo variants, icons, social images                                          |

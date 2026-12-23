@@ -20,7 +20,7 @@ In production (e.g. Vercel) add the same names in the project's Environment Vari
 | `GEOCODING_PROVIDER` / `GEOCODING_API_KEY` | Phase 2 | **Geoapify free tier** (owner choice, free plan): set `GEOCODING_PROVIDER=geoapify` (also the code default) and your Geoapify API key. Free plan includes 3,000 credits/day; use manual city selection as fallback. |
 | `REALTIME_PROVIDER` / `REALTIME_APP_ID` / `REALTIME_API_KEY` / `REALTIME_API_SECRET` | later release | Not needed for the pilot; feature-flagged off. Owner chose **Ably free tier**: `REALTIME_PROVIDER=ably`, app ID → `REALTIME_APP_ID`, key name (`appId.keyId`) → `REALTIME_API_KEY`, key secret → `REALTIME_API_SECRET`. Keep these server-only (never `NEXT_PUBLIC_*`). |
 | `LIVEKIT_URL` / `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | later release | LiveKit Cloud free tier (build plan) → Project Settings → Keys. Feature-flagged off in pilot. |
-| `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | Phase 1/ops optional | Sentry free developer plan → Project Settings → Client Keys (DSN). One DSN can fill both local values. |
+| `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | ops optional | Sentry free developer plan → Project Settings → Client Keys (DSN). One DSN can fill both local values. Server uses `SENTRY_DSN`, browser uses `NEXT_PUBLIC_SENTRY_DSN`; leave empty to disable. See `docs/OPERATIONS.md`. |
 | `CRON_SECRET` | ops / outbox | Generate locally: `openssl rand -hex 32`. Free. |
 | `WEBHOOK_SIGNING_SECRET` | Phase 4 | Generate locally: `openssl rand -hex 32`. Free. |
 | `RATE_LIMIT_BACKEND_URL` | optional | Leave empty: pilot rate limits use Postgres (`rate_limits` table). Only needed if moving to an external store later. |
