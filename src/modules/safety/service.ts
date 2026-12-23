@@ -42,7 +42,7 @@ export async function submitReport(userId: string, rawInput: unknown): Promise<R
   if (!decision.allowed) {
     throw new AppError(decision.code, decision.message, decision.status);
   }
-  const report = await repository.insertReport(userId, parsed.data, null);
+  const report = await repository.insertReport(userId, parsed.data, target.label);
   if (!report) {
     throw new AppError("ALREADY_REPORTED", "You already have an open report for this.", 409);
   }

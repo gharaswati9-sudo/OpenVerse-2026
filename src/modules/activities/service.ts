@@ -20,6 +20,7 @@ import {
   venueRevealHint,
   type VenueVisibility,
 } from "@/modules/activities/policy";
+import * as moderationRepository from "@/modules/moderation/repository";
 import * as repository from "@/modules/activities/repository";
 import type { ActivityParticipantRow, ActivityRow } from "@/modules/activities/repository";
 import {
@@ -483,6 +484,13 @@ export async function rsvpActivity(userId: string, activityId: string): Promise<
   return zonesRepository.withTransaction(async (client: PoolClient) => {
     const locked = await repository.lockActivity(client, activityId);
     if (!locked || locked.zone_deleted_at) throw new NotFoundError("Activity not found.");
+    if (await moderationRepository.isUserZoneRestricted(userId, locked.zone_id, client)) {
+      throw new AppError(
+        "ZONE_RESTRICTED",
+        "Your participation in this Zone is temporarily restricted.",
+        403,
+      );
+    }
     const isHost = locked.created_by === userId;
     const viewerRole = await repository.getViewerZoneRole(client, locked.zone_id, userId);
     const existing = await repository.getRsvpForUpdate(client, activityId, userId);

@@ -21,6 +21,7 @@ import {
 import * as repository from "@/modules/users/repository";
 import type { UserRecord } from "@/modules/users/repository";
 import { hasBlockBetween } from "@/modules/safety/repository";
+import { getAccountStanding, isDiscoveryRestricted } from "@/lib/account-status";
 
 export interface OwnProfile {
   user: UserRecord;
@@ -189,6 +190,10 @@ export async function getPublicProfile(
   // (either direction) gets the same response as a missing profile.
   if (viewerId && !isOwner && (await hasBlockBetween(viewerId, user.id))) {
     return null;
+  }
+  if (!isOwner) {
+    const standing = await getAccountStanding(user.id);
+    if (isDiscoveryRestricted(standing)) return null;
   }
 
   const [privacy, interests, skills, sharedZone] = await Promise.all([

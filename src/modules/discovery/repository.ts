@@ -752,6 +752,7 @@ export async function discoverPeopleNear(params: {
          AND p.lng_coarse BETWEEN $6 AND $7
          AND u.onboarded_at IS NOT NULL
          AND u.username IS NOT NULL
+         AND (u.discovery_restricted_until IS NULL OR u.discovery_restricted_until <= now())
          AND NOT EXISTS (
            SELECT 1 FROM blocks b
            WHERE (b.blocker_id = $1 AND b.blocked_id = p.user_id)

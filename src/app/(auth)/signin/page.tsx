@@ -7,6 +7,7 @@ import { googleSignInAction } from "@/app/(auth)/signin/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { googleAuthConfigured } from "@/lib/env";
 import { getAppSession } from "@/lib/session";
+import { getAccountStanding, isActivelySuspended } from "@/lib/account-status";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -28,6 +29,8 @@ interface SignInPageProps {
 export default async function SignInPage({ searchParams }: SignInPageProps) {
   const session = await getAppSession();
   if (session) {
+    const standing = await getAccountStanding(session.userId);
+    if (isActivelySuspended(standing)) redirect("/suspended");
     redirect(session.onboardedAt && session.username ? "/home" : "/onboarding");
   }
   const params = await searchParams;

@@ -38,6 +38,7 @@ import {
   type ZoneRole,
   type ZoneVisibility,
 } from "@/modules/zones/policy";
+import * as moderationRepository from "@/modules/moderation/repository";
 import * as repository from "@/modules/zones/repository";
 import type {
   ZoneInviteRecord,
@@ -658,6 +659,13 @@ export async function joinZone(
     );
     const hasPending = pendingResult.rows.length > 0;
     if (existing) return { status: "already_member" as const };
+    if (await moderationRepository.isUserZoneRestricted(userId, zone.id, client)) {
+      throw new AppError(
+        "ZONE_RESTRICTED",
+        "Your participation in this Zone is temporarily restricted.",
+        403,
+      );
+    }
 
     // Private Zones are invisible to non-members: only invite links grant access.
     if (zone.visibility === "private") throw new NotFoundError("Zone not found.");
@@ -771,9 +779,19 @@ export async function decideJoinRequest(
   if (!canManageJoinRequests(role)) {
     throw new AppError("FORBIDDEN", "You cannot manage join requests for this Zone.", 403);
   }
-  const result = await repository.withTransaction(async (client) =>
-    repository.decideJoinRequest(client, requestId, row.id, actorId, parsed.data.decision),
-  );
+  const result = await repository.withTransaction(async (client) => {
+    if (
+      parsed.data.decision === "approve" &&
+      (await moderationRepository.isJoinRequestUserRestricted(client, requestId, row.id))
+    ) {
+      throw new AppError(
+        "ZONE_RESTRICTED",
+        "That member's Zone participation is temporarily restricted.",
+        409,
+      );
+    }
+    return repository.decideJoinRequest(client, requestId, row.id, actorId, parsed.data.decision);
+  });
   return { requestId: result.requestId, status: result.status };
 }
 
@@ -1118,6 +1136,13 @@ export async function acceptInvite(
     if (existing) {
       await repository.markInviteAccepted(client, invite.id, viewerId);
       return { slug: zone.slug, role: existing.role };
+    }
+    if (await moderationRepository.isUserZoneRestricted(viewerId, zone.id, client)) {
+      throw new AppError(
+        "ZONE_RESTRICTED",
+        "Your participation in this Zone is temporarily restricted.",
+        403,
+      );
     }
     const role: ZoneRole = invite.role;
     await repository.upsertMembership(client, zone.id, viewerId, role);

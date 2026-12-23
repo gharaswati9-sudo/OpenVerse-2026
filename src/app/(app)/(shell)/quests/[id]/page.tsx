@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireOnboardedSession } from "@/lib/session";
 import { QuestDetailClient } from "@/components/quests/QuestDetailClient";
+import { SafetyNotice } from "@/components/safety/SafetyNotice";
 import * as questsService from "@/modules/quests/service";
 import { getStorageConfig } from "@/lib/storage";
 
@@ -22,6 +23,7 @@ export default async function QuestDetailPage({ params }: QuestPageProps) {
 
   return (
     <div className="page quest-page">
+      {detail.format !== "online" ? <SafetyNotice /> : null}
       <QuestDetailClient
         detail={detail}
         viewerId={session.userId}

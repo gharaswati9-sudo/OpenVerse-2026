@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Clock, ExternalLink, MapPin, ShieldCheck, Users } from "lucide-react";
 import { ActivityActions } from "@/components/activities/ActivityActions";
 import { capacityLabel, formatActivityTime } from "@/components/activities/ActivityCard";
+import { SafetyNotice } from "@/components/safety/SafetyNotice";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -166,6 +167,7 @@ export default async function ActivityPage({ params }: ActivityPageProps) {
           <Card>
             <div className="detail-section">
               <h2>Safety notes</h2>
+              {activity.format !== "online" ? <SafetyNotice /> : null}
               <p style={{ whiteSpace: "pre-line", margin: 0 }}>{activity.safetyNotes}</p>
               {activity.format !== "online" ? (
                 <p className="field-hint" style={{ margin: 0 }}>

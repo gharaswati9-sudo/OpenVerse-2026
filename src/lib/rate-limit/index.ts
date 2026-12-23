@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { query } from "@/lib/db";
 import { evaluateRateLimit, type RateLimitResult } from "@/lib/rate-limit/policy";
 
@@ -24,11 +25,20 @@ export async function consumeRateLimit(
   if (!row) {
     throw new Error("Rate limit query returned no row");
   }
-  return evaluateRateLimit(
+  const evaluation = evaluateRateLimit(
     Number(row.count),
     limit,
     new Date(row.window_start).getTime(),
     windowSeconds,
     Date.now(),
   );
+  if (!evaluation.allowed) {
+    const policyKey = key.split(":")[0]?.slice(0, 80) || "unknown";
+    const subjectHash = createHash("sha256").update(key).digest("hex").slice(0, 32);
+    void query("INSERT INTO rate_limit_events (policy_key, subject_hash) VALUES ($1, $2)", [
+      policyKey,
+      subjectHash,
+    ]).catch(() => undefined);
+  }
+  return evaluation;
 }

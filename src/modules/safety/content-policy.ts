@@ -91,6 +91,16 @@ export function screenTextForProhibitedContent(text: string): ProhibitedRule | n
   return null;
 }
 
+/**
+ * Centralized FR-SAFE-09 screening entrypoint. Returns the matched prohibited
+ * instruction rule (trespass, dangerous stunts, unqualified electrical or
+ * structural repairs, harassment/stalking, weapon use, unauthorized public
+ * infrastructure modification) or null when the text is allowed.
+ */
+export function findProhibitedInstructions(text: string): ProhibitedRule | null {
+  return screenTextForProhibitedContent(text);
+}
+
 export type ScreenableField = string | string[] | null | undefined;
 
 export interface ContentScreeningFailure {

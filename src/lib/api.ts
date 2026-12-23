@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { AppError, RateLimitedError, UnauthorizedError } from "@/lib/errors";
 import { getAppSession, type AppSession } from "@/lib/session";
+import { getAccountStanding, isAccountDeleted, isActivelySuspended } from "@/lib/account-status";
 
 export type RouteContext<P = Record<string, string>> = { params: Promise<P> };
 
@@ -96,6 +97,11 @@ export function assertSameOrigin(request: Request): void {
 export async function requireApiUser(): Promise<AppSession> {
   const session = await getAppSession();
   if (!session) throw new UnauthorizedError();
+  const standing = await getAccountStanding(session.userId);
+  if (isAccountDeleted(standing)) throw new UnauthorizedError();
+  if (isActivelySuspended(standing)) {
+    throw new AppError("ACCOUNT_SUSPENDED", "Your account is temporarily suspended.", 403);
+  }
   if (!session.onboardedAt || !session.username) {
     throw new AppError("ONBOARDING_REQUIRED", "Finish onboarding first.", 403);
   }

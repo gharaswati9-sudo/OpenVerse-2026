@@ -1,6 +1,16 @@
 // Pure safety policy helpers (no DB, no network).
 
-export const REPORT_TARGET_TYPES = ["user", "zone", "activity", "problem"] as const;
+export const REPORT_TARGET_TYPES = [
+  "user",
+  "zone",
+  "activity",
+  "problem",
+  "post",
+  "comment",
+  "quest",
+  "submission",
+  "game_event",
+] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
 export const REPORT_REASONS = [
@@ -56,6 +66,18 @@ export function canSubmitReport(input: ReportPolicyInput): SafetyDecision {
 
 export function canBlockUser(blockerId: string, blockedId: string): boolean {
   return blockerId !== blockedId;
+}
+
+export type ModerationCasePriority = "low" | "normal" | "high" | "urgent";
+
+/**
+ * Report intake triage priority: threats/safety are urgent, harassment/hate/
+ * impersonation are high, everything else starts normal.
+ */
+export function priorityForReportReason(reason: ReportReason): ModerationCasePriority {
+  if (reason === "safety") return "urgent";
+  if (reason === "harassment" || reason === "hate" || reason === "impersonation") return "high";
+  return "normal";
 }
 
 /** True when either user has blocked the other. */

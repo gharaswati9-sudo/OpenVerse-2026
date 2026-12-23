@@ -30,6 +30,17 @@ export const RATE_LIMIT_POLICIES = {
   submissionReview: { limit: 60, windowSeconds: 3_600 },
   voteCast: { limit: 60, windowSeconds: 3_600 },
   questFinalize: { limit: 20, windowSeconds: 3_600 },
+  postCreate: { limit: 20, windowSeconds: 3_600 },
+  commentCreate: { limit: 60, windowSeconds: 3_600 },
+  moderationAction: { limit: 120, windowSeconds: 3_600 },
+  appealCreate: { limit: 10, windowSeconds: 86_400 },
+  adminConfig: { limit: 60, windowSeconds: 3_600 },
+  gameEventCreate: { limit: 20, windowSeconds: 86_400 },
+  gameSessionCreate: { limit: 60, windowSeconds: 3_600 },
+  gameScoreSubmit: { limit: 120, windowSeconds: 3_600 },
+  exportRequest: { limit: 3, windowSeconds: 86_400 },
+  deletionRequest: { limit: 3, windowSeconds: 86_400 },
+  notificationToggle: { limit: 120, windowSeconds: 3_600 },
 } as const;
 
 export type RateLimitPolicyName = keyof typeof RATE_LIMIT_POLICIES;

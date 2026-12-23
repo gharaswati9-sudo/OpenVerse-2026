@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { auth } from "@/auth";
+import { getAccountStanding, isAccountDeleted, isActivelySuspended } from "@/lib/account-status";
 
 export interface AppSession {
   userId: string;
@@ -38,6 +39,9 @@ export const getAppSession = cache(async (): Promise<AppSession | null> => {
 export async function requireSession(): Promise<AppSession> {
   const session = await getAppSession();
   if (!session) redirect("/signin");
+  const standing = await getAccountStanding(session.userId);
+  if (isAccountDeleted(standing)) redirect("/signin");
+  if (isActivelySuspended(standing)) redirect("/suspended");
   return session;
 }
 

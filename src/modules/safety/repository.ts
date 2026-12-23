@@ -1,8 +1,13 @@
 import "server-only";
 import type { PoolClient } from "pg";
-import { query } from "@/lib/db";
+import { query, withTransaction } from "@/lib/db";
 import type { CreateMuteInput, CreateReportInput } from "@/modules/safety/schema";
-import type { ReportReason, ReportTargetType } from "@/modules/safety/policy";
+import {
+  priorityForReportReason,
+  type ReportReason,
+  type ReportTargetType,
+} from "@/modules/safety/policy";
+import { writeAudit } from "@/modules/shared/events";
 
 export interface ReportRecord {
   id: string;
@@ -35,6 +40,7 @@ export interface MuteRecord {
 export interface ReportTargetInfo {
   visible: boolean;
   ownerId: string | null;
+  label: string | null;
 }
 
 function toIso(value: Date | string): string {
@@ -105,19 +111,21 @@ export async function resolveReportTarget(
   targetType: ReportTargetType,
   targetId: string,
 ): Promise<ReportTargetInfo> {
+  const notVisible: ReportTargetInfo = { visible: false, ownerId: null, label: null };
   if (targetType === "user") {
-    const result = await query<{ id: string }>(
-      "SELECT id FROM users WHERE id = $1 AND onboarded_at IS NOT NULL",
+    const result = await query<{ id: string; label: string | null }>(
+      `SELECT id, COALESCE(NULLIF(display_name, ''), username) AS label
+       FROM users WHERE id = $1 AND onboarded_at IS NOT NULL AND deleted_at IS NULL`,
       [targetId],
     );
     const target = result.rows[0];
-    if (!target) return { visible: false, ownerId: null };
+    if (!target) return notVisible;
     const blocked = await hasBlockBetween(viewerId, target.id);
-    return { visible: !blocked, ownerId: target.id };
+    return { visible: !blocked, ownerId: target.id, label: target.label };
   }
   if (targetType === "zone") {
-    const result = await query<{ owner_id: string }>(
-      `SELECT z.owner_id
+    const result = await query<{ owner_id: string; name: string }>(
+      `SELECT z.owner_id, z.name
        FROM zones z
        WHERE z.id = $1 AND z.deleted_at IS NULL
          AND (
@@ -127,13 +135,13 @@ export async function resolveReportTarget(
       [targetId, viewerId],
     );
     const zone = result.rows[0];
-    if (!zone) return { visible: false, ownerId: null };
+    if (!zone) return notVisible;
     const blocked = await hasBlockBetween(viewerId, zone.owner_id);
-    return { visible: !blocked, ownerId: zone.owner_id };
+    return { visible: !blocked, ownerId: zone.owner_id, label: zone.name };
   }
   if (targetType === "problem") {
-    const result = await query<{ created_by: string }>(
-      `SELECT p.created_by
+    const result = await query<{ created_by: string; title: string }>(
+      `SELECT p.created_by, p.title
        FROM problems p
        JOIN zones z ON z.id = p.zone_id
        WHERE p.id = $1 AND z.deleted_at IS NULL
@@ -144,12 +152,105 @@ export async function resolveReportTarget(
       [targetId, viewerId],
     );
     const problem = result.rows[0];
-    if (!problem) return { visible: false, ownerId: null };
+    if (!problem) return notVisible;
     const blocked = await hasBlockBetween(viewerId, problem.created_by);
-    return { visible: !blocked, ownerId: problem.created_by };
+    return { visible: !blocked, ownerId: problem.created_by, label: problem.title };
   }
-  const result = await query<{ created_by: string }>(
-    `SELECT a.created_by
+  if (targetType === "post") {
+    const result = await query<{ author_id: string; title: string }>(
+      `SELECT p.author_id, p.title
+       FROM zone_posts p
+       JOIN zones z ON z.id = p.zone_id
+       WHERE p.id = $1 AND z.deleted_at IS NULL
+         AND (
+           z.visibility IN ('public', 'unlisted')
+           OR EXISTS (SELECT 1 FROM zone_members zm WHERE zm.zone_id = z.id AND zm.user_id = $2)
+         )`,
+      [targetId, viewerId],
+    );
+    const post = result.rows[0];
+    if (!post) return notVisible;
+    const blocked = await hasBlockBetween(viewerId, post.author_id);
+    return { visible: !blocked, ownerId: post.author_id, label: post.title };
+  }
+  if (targetType === "comment") {
+    const result = await query<{ author_id: string; label: string }>(
+      `SELECT c.author_id, LEFT(c.body, 120) AS label
+       FROM comments c
+       JOIN zone_posts p ON p.id = c.post_id
+       JOIN zones z ON z.id = p.zone_id
+       WHERE c.id = $1 AND z.deleted_at IS NULL
+         AND (
+           z.visibility IN ('public', 'unlisted')
+           OR EXISTS (SELECT 1 FROM zone_members zm WHERE zm.zone_id = z.id AND zm.user_id = $2)
+         )`,
+      [targetId, viewerId],
+    );
+    const comment = result.rows[0];
+    if (!comment) return notVisible;
+    const blocked = await hasBlockBetween(viewerId, comment.author_id);
+    return { visible: !blocked, ownerId: comment.author_id, label: comment.label };
+  }
+  if (targetType === "quest") {
+    const result = await query<{ created_by: string; title: string }>(
+      `SELECT q.created_by, q.title
+       FROM quest_instances q
+       JOIN zones z ON z.id = q.zone_id
+       WHERE q.id = $1 AND z.deleted_at IS NULL
+         AND (
+           z.visibility IN ('public', 'unlisted')
+           OR EXISTS (SELECT 1 FROM zone_members zm WHERE zm.zone_id = z.id AND zm.user_id = $2)
+         )`,
+      [targetId, viewerId],
+    );
+    const quest = result.rows[0];
+    if (!quest) return notVisible;
+    const blocked = await hasBlockBetween(viewerId, quest.created_by);
+    return { visible: !blocked, ownerId: quest.created_by, label: quest.title };
+  }
+  if (targetType === "submission") {
+    const result = await query<{ author_id: string; title: string }>(
+      `SELECT s.author_id, s.title
+       FROM quest_submissions s
+       JOIN quest_instances q ON q.id = s.quest_instance_id
+       JOIN zones z ON z.id = q.zone_id
+       WHERE s.id = $1 AND z.deleted_at IS NULL
+         AND (
+           z.visibility IN ('public', 'unlisted')
+           OR EXISTS (SELECT 1 FROM zone_members zm WHERE zm.zone_id = z.id AND zm.user_id = $2)
+         )`,
+      [targetId, viewerId],
+    );
+    const submission = result.rows[0];
+    if (!submission) return notVisible;
+    const blocked = await hasBlockBetween(viewerId, submission.author_id);
+    return { visible: !blocked, ownerId: submission.author_id, label: submission.title };
+  }
+  if (targetType === "game_event") {
+    const result = await query<{ created_by: string | null; title: string }>(
+      `SELECT e.created_by, e.title
+       FROM game_events e
+       LEFT JOIN zones z ON z.id = e.zone_id
+       WHERE e.id = $1
+         AND (
+           e.zone_id IS NULL
+           OR (
+             z.deleted_at IS NULL
+             AND (
+               z.visibility IN ('public', 'unlisted')
+               OR EXISTS (SELECT 1 FROM zone_members zm WHERE zm.zone_id = z.id AND zm.user_id = $2)
+             )
+           )
+         )`,
+      [targetId, viewerId],
+    );
+    const event = result.rows[0];
+    if (!event) return notVisible;
+    const blocked = event.created_by ? await hasBlockBetween(viewerId, event.created_by) : false;
+    return { visible: !blocked, ownerId: event.created_by, label: event.title };
+  }
+  const result = await query<{ created_by: string; title: string }>(
+    `SELECT a.created_by, a.title
      FROM activities a
      JOIN zones z ON z.id = a.zone_id
      WHERE a.id = $1 AND z.deleted_at IS NULL
@@ -160,9 +261,9 @@ export async function resolveReportTarget(
     [targetId, viewerId],
   );
   const activity = result.rows[0];
-  if (!activity) return { visible: false, ownerId: null };
+  if (!activity) return notVisible;
   const blocked = await hasBlockBetween(viewerId, activity.created_by);
-  return { visible: !blocked, ownerId: activity.created_by };
+  return { visible: !blocked, ownerId: activity.created_by, label: activity.title };
 }
 
 export async function insertReport(
@@ -170,39 +271,60 @@ export async function insertReport(
   input: CreateReportInput,
   targetLabel: string | null,
 ): Promise<ReportRecord | null> {
-  const result = await query<{
-    id: string;
-    target_type: ReportTargetType;
-    target_id: string;
-    reason: ReportReason;
-    details: string | null;
-    status: "open" | "reviewed" | "dismissed";
-    created_at: Date | string;
-  }>(
-    `INSERT INTO reports (reporter_id, target_type, target_id, target_label, reason, details)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (reporter_id, target_type, target_id) WHERE status = 'open' DO NOTHING
-     RETURNING id, target_type, target_id, reason, details, status, created_at`,
-    [
-      reporterId,
-      input.targetType,
-      input.targetId,
-      targetLabel,
-      input.reason,
-      input.details ?? null,
-    ],
-  );
-  const row = result.rows[0];
-  if (!row) return null;
-  return {
-    id: row.id,
-    targetType: row.target_type,
-    targetId: row.target_id,
-    reason: row.reason,
-    details: row.details,
-    status: row.status,
-    createdAt: toIso(row.created_at),
-  };
+  return withTransaction(async (client) => {
+    const result = await client.query<{
+      id: string;
+      target_type: ReportTargetType;
+      target_id: string;
+      reason: ReportReason;
+      details: string | null;
+      status: "open" | "reviewed" | "dismissed";
+      created_at: Date | string;
+    }>(
+      `INSERT INTO reports (reporter_id, target_type, target_id, target_label, reason, details)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (reporter_id, target_type, target_id) WHERE status = 'open' DO NOTHING
+       RETURNING id, target_type, target_id, reason, details, status, created_at`,
+      [
+        reporterId,
+        input.targetType,
+        input.targetId,
+        targetLabel,
+        input.reason,
+        input.details ?? null,
+      ],
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    const caseRow = await client.query<{ id: string }>(
+      `INSERT INTO moderation_cases (report_id, target_type, target_id, priority)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (report_id) DO NOTHING
+       RETURNING id`,
+      [row.id, row.target_type, row.target_id, priorityForReportReason(row.reason)],
+    );
+    await writeAudit(client, {
+      actorUserId: reporterId,
+      action: "report.created",
+      entityType: "report",
+      entityId: row.id,
+      metadata: {
+        targetType: row.target_type,
+        targetId: row.target_id,
+        reason: row.reason,
+        caseId: caseRow.rows[0]?.id ?? null,
+      },
+    });
+    return {
+      id: row.id,
+      targetType: row.target_type,
+      targetId: row.target_id,
+      reason: row.reason,
+      details: row.details,
+      status: row.status,
+      createdAt: toIso(row.created_at),
+    };
+  });
 }
 
 export async function listOwnReports(userId: string): Promise<ReportRecord[]> {
