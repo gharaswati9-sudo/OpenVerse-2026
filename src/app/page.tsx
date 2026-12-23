@@ -55,7 +55,7 @@ const RELEASES = [
   {
     tag: "Release 1 · planned",
     title: "Core pilot",
-    text: "Zones, Radar, activities, quests, teams, voting, XP, moderation and focus rooms.",
+    text: "Zones, Radar, activities, quests, teams, voting, XP, moderation and quest games.",
     current: false,
   },
   {
@@ -181,27 +181,27 @@ export default function MarketingPage() {
           </div>
         </section>
 
-        <section id="rooms" className="public-section" aria-labelledby="rooms-title">
+        <section id="games" className="public-section" aria-labelledby="games-title">
           <div className="wrap hero">
             <div>
-              <h2 id="rooms-title">Focus together in Zone Rooms</h2>
+              <h2 id="games-title">Play and learn with quest games</h2>
               <p className="lead">
-                Start with a shared timer, goals and a participant list. Audio, video and screen
-                sharing are planned for a later release, never always-on.
+                Take on short skill-building quest games with clear rules, friendly competition and
+                a focus on learning together. Camera and microphone are never required.
               </p>
               <Link href="/signin" className={cn(buttonVariants({ variant: "default" }))}>
-                Get ready for your first room
+                Explore quest games
               </Link>
             </div>
             <Card className="planned-card">
               <div className="planned-icon" aria-hidden="true">
-                ⏱️
+                🎮
               </div>
-              <Badge tone="sun">Planned in Phase 4</Badge>
-              <h3>Shared focus timer</h3>
+              <Badge tone="sun">Pilot feature</Badge>
+              <h3>Quest games</h3>
               <p>
-                Rooms open after Zones and quests are live. There is no camera or microphone
-                requirement, ever.
+                Play solo or with a team to practise skills from your Zones and quests. There is no
+                camera or microphone requirement, ever.
               </p>
             </Card>
           </div>
@@ -259,7 +259,7 @@ export default function MarketingPage() {
               </details>
               <details>
                 <summary>Is it free to join a Zone?</summary>
-                <p>Yes. Basic Zones, ordinary quests and basic focus rooms will be free.</p>
+                <p>Yes. Basic Zones, ordinary quests and quest games will be free.</p>
               </details>
               <details>
                 <summary>Do I need to be an expert?</summary>
@@ -290,7 +290,7 @@ export default function MarketingPage() {
                 <ul>
                   <li>Create and join basic Zones</li>
                   <li>Join ordinary quests and activities</li>
-                  <li>Use basic focus rooms</li>
+                  <li>Play quest games</li>
                   <li>Earn XP and badges</li>
                 </ul>
               </Card>
@@ -367,7 +367,7 @@ export default function MarketingPage() {
           </div>
         </section>
       </main>
-      <footer className="public-footer">
+      <footer className="public-footer legal-footer">
         <div className="logo-sticker">
           <Image
             src="/brand/logo/zonbify-logo-600w.png"
@@ -376,6 +376,15 @@ export default function MarketingPage() {
             height={117}
           />
         </div>
+        <nav className="legal-footer-links" aria-label="Legal and safety policies">
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/guidelines">Guidelines</Link>
+          <Link href="/safety">Safety</Link>
+          <Link href="/reporting">Reporting</Link>
+          <Link href="/retention">Retention</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
         <p>© 2026 Zonbify. Create your zone. Change your world.</p>
       </footer>
     </div>

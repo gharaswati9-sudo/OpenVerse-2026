@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth-actions";
 import { PrivacyForm, UsernameForm } from "@/app/(app)/(shell)/settings/SettingsForms";
-import { PlannedCard } from "@/components/states/PlannedCard";
+import { RightsPanel } from "@/components/rights/RightsPanel";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { requireOnboardedSession } from "@/lib/session";
 import { getOwnProfile } from "@/modules/users/service";
 import * as discoveryService from "@/modules/discovery/service";
+import * as rightsService from "@/modules/rights/service";
 import * as safetyService from "@/modules/safety/service";
 import { SettingsLocation, SettingsSafetyLists } from "@/components/safety/SettingsSafety";
 
@@ -20,10 +21,11 @@ export const metadata: Metadata = {
 
 export default async function SettingsPage() {
   const session = await requireOnboardedSession();
-  const [profile, location, safety] = await Promise.all([
+  const [profile, location, safety, requests] = await Promise.all([
     getOwnProfile(session.userId),
     discoveryService.getLocationView(session.userId),
     safetyService.getSafetyOverview(session.userId),
+    rightsService.listDataRequests(session.userId),
   ]);
   if (!profile) {
     return (
@@ -40,7 +42,7 @@ export default async function SettingsPage() {
       <div className="page-head">
         <h1>Settings</h1>
         <p className="lead">
-          Manage your username, privacy and session. Data export and deletion unlock in Phase 4.
+          Manage your username, privacy, location discovery and account data rights.
         </p>
       </div>
 
@@ -95,22 +97,9 @@ export default async function SettingsPage() {
         <SettingsSafetyLists initialBlocked={safety.blocked} initialMutes={safety.mutes} />
       </Card>
 
-      <div className="grid">
-        <PlannedCard
-          phase={4}
-          icon="📦"
-          title="Export your data"
-          description="Download your profile, contributions and activity history."
-          detail="Part of the rights and legal step in Phase 4."
-        />
-        <PlannedCard
-          phase={4}
-          icon="🗑️"
-          title="Delete your account"
-          description="Request deletion with clear handling for content ownership and retention."
-          detail="Part of the rights and legal step in Phase 4."
-        />
-      </div>
+      <Card>
+        <RightsPanel initialRequests={requests} />
+      </Card>
     </div>
   );
 }
