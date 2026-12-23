@@ -12,7 +12,6 @@ import {
   PROBLEM_STATUS_LABELS,
   QUEST_STATUS_LABELS,
   canManageQuestRole,
-  compareRankableSubmissions,
   containsUnsafeInstruction,
   finalizationExplanation,
   isFinalizationReady,

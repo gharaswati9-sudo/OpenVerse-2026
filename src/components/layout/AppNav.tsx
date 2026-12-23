@@ -17,7 +17,7 @@ export const APP_NAV: ReadonlyArray<{
   { href: "/quests", label: "Quests", icon: "flag" },
   { href: "/activities", label: "Activities", icon: "event" },
   { href: "/learn", label: "Learn", icon: "school" },
-  { href: "/rooms", label: "Rooms", icon: "timer" },
+  { href: "/games", label: "Games", icon: "timer" },
   { href: "/inbox", label: "Inbox", icon: "inbox" },
   { href: "/profile", label: "Profile", icon: "person" },
   { href: "/settings", label: "Settings", icon: "settings" },
@@ -35,12 +35,17 @@ interface SideNavProps {
   name: string;
   username: string;
   image?: string | null;
+  platformRole?: "member" | "moderator" | "admin";
   collapsed: boolean;
   onToggle: () => void;
 }
 
-export function SideNav({ name, username, collapsed, onToggle }: SideNavProps) {
+export function SideNav({ name, username, platformRole, collapsed, onToggle }: SideNavProps) {
   const pathname = usePathname();
+  const navItems =
+    platformRole && platformRole !== "member"
+      ? [...APP_NAV, { href: "/admin", label: "Admin", icon: "shield" as const }]
+      : APP_NAV;
 
   return (
     <aside className="app-sidebar" aria-label="App navigation">
@@ -59,7 +64,7 @@ export function SideNav({ name, username, collapsed, onToggle }: SideNavProps) {
         <BrandMark text={!collapsed} />
       </div>
       <nav id="app-side-nav" className="side-nav" aria-label="Main">
-        {APP_NAV.map((item) => {
+        {navItems.map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <Link
