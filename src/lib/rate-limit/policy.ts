@@ -15,6 +15,21 @@ export const RATE_LIMIT_POLICIES = {
   activityRsvp: { limit: 60, windowSeconds: 3_600 },
   uploadSign: { limit: 30, windowSeconds: 3_600 },
   uploadComplete: { limit: 60, windowSeconds: 3_600 },
+  problemCreate: { limit: 20, windowSeconds: 86_400 },
+  problemComment: { limit: 60, windowSeconds: 3_600 },
+  problemSupport: { limit: 60, windowSeconds: 3_600 },
+  problemStatus: { limit: 60, windowSeconds: 3_600 },
+  questCreate: { limit: 10, windowSeconds: 86_400 },
+  questTransition: { limit: 60, windowSeconds: 3_600 },
+  questAmend: { limit: 20, windowSeconds: 86_400 },
+  questJoin: { limit: 60, windowSeconds: 3_600 },
+  teamCreate: { limit: 20, windowSeconds: 86_400 },
+  teamJoin: { limit: 60, windowSeconds: 3_600 },
+  teamInvite: { limit: 40, windowSeconds: 3_600 },
+  submissionCreate: { limit: 20, windowSeconds: 86_400 },
+  submissionReview: { limit: 60, windowSeconds: 3_600 },
+  voteCast: { limit: 60, windowSeconds: 3_600 },
+  questFinalize: { limit: 20, windowSeconds: 3_600 },
 } as const;
 
 export type RateLimitPolicyName = keyof typeof RATE_LIMIT_POLICIES;

@@ -8,7 +8,7 @@ import { Label, Select, Textarea } from "@/components/ui/input";
 import { REPORT_REASONS, REPORT_REASON_LABELS } from "@/modules/safety/policy";
 
 interface ReportFormProps {
-  targetType: "user" | "zone" | "activity";
+  targetType: "user" | "zone" | "activity" | "problem";
   targetId: string;
   /** Small inline toggle button label. */
   triggerLabel?: string;

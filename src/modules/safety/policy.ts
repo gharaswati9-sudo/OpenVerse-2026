@@ -1,6 +1,6 @@
 // Pure safety policy helpers (no DB, no network).
 
-export const REPORT_TARGET_TYPES = ["user", "zone", "activity"] as const;
+export const REPORT_TARGET_TYPES = ["user", "zone", "activity", "problem"] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
 export const REPORT_REASONS = [

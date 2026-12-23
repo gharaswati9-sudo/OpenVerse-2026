@@ -131,6 +131,23 @@ export async function resolveReportTarget(
     const blocked = await hasBlockBetween(viewerId, zone.owner_id);
     return { visible: !blocked, ownerId: zone.owner_id };
   }
+  if (targetType === "problem") {
+    const result = await query<{ created_by: string }>(
+      `SELECT p.created_by
+       FROM problems p
+       JOIN zones z ON z.id = p.zone_id
+       WHERE p.id = $1 AND z.deleted_at IS NULL
+         AND (
+           z.visibility = 'public'
+           OR EXISTS (SELECT 1 FROM zone_members zm WHERE zm.zone_id = z.id AND zm.user_id = $2)
+         )`,
+      [targetId, viewerId],
+    );
+    const problem = result.rows[0];
+    if (!problem) return { visible: false, ownerId: null };
+    const blocked = await hasBlockBetween(viewerId, problem.created_by);
+    return { visible: !blocked, ownerId: problem.created_by };
+  }
   const result = await query<{ created_by: string }>(
     `SELECT a.created_by
      FROM activities a
