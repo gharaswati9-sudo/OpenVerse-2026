@@ -1,4 +1,15 @@
 @media (max-width: 900px) {
+  .site-header.public-sidebar-collapsed,
+  .site-header.public-sidebar-collapsed ~ .public-main,
+  .site-header.public-sidebar-collapsed ~ .public-footer {
+    width: auto;
+  }
+
+  .public-collapse-btn,
+  .site-header.public-sidebar-collapsed .public-collapse-btn {
+    display: none;
+  }
+
   .site-header {
     inset: 8px 8px auto;
     width: auto;
@@ -235,6 +246,45 @@
 }
 
 @media (max-width: 420px) {
+  .site-header {
+    height: 60px;
+  }
+
+  .site-header-actions .btn-primary {
+    display: none;
+  }
+
+  .site-header-actions {
+    gap: 4px;
+  }
+
+  .site-header .side-logo {
+    max-width: 132px;
+  }
+
+  .site-header .side-logo-text {
+    font-size: 1.55rem;
+  }
+
+  .app-topbar {
+    height: 60px;
+  }
+
+  .app-topbar .side-logo-text {
+    font-size: 1.55rem;
+  }
+
+  .bottom-nav {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+  }
+
+  .bottom-nav a {
+    min-height: 48px;
+    font-size: 0.62rem;
+  }
+
   .hero-actions {
     flex-direction: column;
     align-items: stretch;

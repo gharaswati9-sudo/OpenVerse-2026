@@ -8,6 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { requireOnboardedSession } from "@/lib/session";
 import { getOwnProfile } from "@/modules/users/service";
+import { getGrowthSummary } from "@/modules/quests/service";
+import { formatUtcDateTime } from "@/lib/time";
 import { SKILL_LEVEL_LABELS } from "@/modules/users/schema";
 import { ProfileForm } from "@/app/(app)/(shell)/profile/ProfileForm";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -19,7 +21,10 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const session = await requireOnboardedSession();
-  const profile = await getOwnProfile(session.userId);
+  const [profile, growth] = await Promise.all([
+    getOwnProfile(session.userId),
+    getGrowthSummary(session.userId),
+  ]);
   if (!profile) {
     return (
       <EmptyState
@@ -129,6 +134,63 @@ export default async function ProfilePage() {
             </ul>
           </div>
         ) : null}
+      </Card>
+
+      <Card className="form-card" style={{ maxWidth: "100%" }}>
+        <div className="card-header">
+          <h2 className="card-title">Growth and contributions</h2>
+          <p className="card-desc">
+            XP, badges and portfolio entries come from verified quest results only.
+          </p>
+        </div>
+        <div className="growth-grid">
+          <div className="growth-stats">
+            <Badge tone="sun">{growth.xpTotal} XP total</Badge>
+            <Badge tone="lilac">{growth.badges.length} badges</Badge>
+            <Badge tone="success">{growth.portfolio.length} portfolio entries</Badge>
+          </div>
+          {growth.xp.length === 0 ? (
+            <p className="muted">
+              No XP yet. Complete an approved quest to earn XP with a visible source.
+            </p>
+          ) : (
+            <>
+              <p className="profile-section-label">XP history</p>
+              <ul className="growth-list" aria-label="XP history">
+                {growth.xp.map((entry) => (
+                  <li key={entry.id}>
+                    +{entry.amount} XP — {entry.reason} (source: {entry.sourceType}) ·{" "}
+                    {formatUtcDateTime(entry.createdAt)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {growth.badges.length > 0 ? (
+            <>
+              <p className="profile-section-label">Badges</p>
+              <ul className="growth-list" aria-label="Badges">
+                {growth.badges.map((badge) => (
+                  <li key={`${badge.key}-${badge.awardedAt}`}>
+                    {badge.name}: {badge.description}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {growth.portfolio.length > 0 ? (
+            <>
+              <p className="profile-section-label">Portfolio</p>
+              <ul className="growth-list" aria-label="Portfolio entries">
+                {growth.portfolio.map((entry) => (
+                  <li key={entry.id}>
+                    {entry.title} — {entry.individualContribution}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
       </Card>
 
       <Card className="form-card" style={{ maxWidth: "100%" }}>

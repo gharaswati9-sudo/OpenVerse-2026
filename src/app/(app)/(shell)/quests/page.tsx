@@ -1,35 +1,41 @@
 import type { Metadata } from "next";
-import { PhasePlaceholder } from "@/components/states/PlannedCard";
+import { requireOnboardedSession } from "@/lib/session";
+import {
+  QuestLoopClient,
+  type QuestItem,
+  type QuestProblemItem,
+  type QuestZoneOption,
+} from "@/components/quests/QuestLoopClient";
+import * as questsService from "@/modules/quests/service";
+import { getStorageConfig } from "@/lib/storage";
 
 export const metadata: Metadata = {
   title: "Quests",
 };
 
-export default function QuestsPage() {
+export default async function QuestsPage() {
+  const session = await requireOnboardedSession();
+  const [problemList, questList, zones] = await Promise.all([
+    questsService.listProblems(session.userId),
+    questsService.listQuests(session.userId),
+    questsService.listZoneOptions(session.userId),
+  ]);
+
   return (
-    <PhasePlaceholder
-      phase={3}
-      title="Quests"
-      description="Turn real problems into structured quests with teams, evidence, review and fair voting. This page will open in Phase 3."
-      cards={[
-        {
-          icon: "💡",
-          title: "Problem board",
-          description:
-            "Submit, refine and support problems; leaders convert suitable ones into quests.",
-        },
-        {
-          icon: "🤝",
-          title: "Quests and teams",
-          description: "One-time quests with a clear lifecycle, locked rules and manual teams.",
-        },
-        {
-          icon: "🏆",
-          title: "Submissions and XP",
-          description:
-            "Evidence review, one vote per voter, auditable results and XP with a source.",
-        },
-      ]}
-    />
+    <div className="page quest-page">
+      <header className="page-head">
+        <h1>Quests</h1>
+        <p className="lead">
+          Turn community problems into one-time challenges, form teams, submit evidence, and review
+          the result.
+        </p>
+      </header>
+      <QuestLoopClient
+        zones={zones as QuestZoneOption[]}
+        problems={problemList.items as QuestProblemItem[]}
+        quests={questList.items as unknown as QuestItem[]}
+        uploadsEnabled={getStorageConfig() !== null}
+      />
+    </div>
   );
 }

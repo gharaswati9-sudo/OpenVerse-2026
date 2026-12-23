@@ -1,0 +1,373 @@
+.quest-loop {
+  display: grid;
+  gap: 18px;
+}
+
+.quest-tabs {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(140px, auto);
+  gap: 6px;
+  width: fit-content;
+  padding: 6px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.quest-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.quest-tabs button[aria-selected="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.quest-grid,
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.quest-card,
+.problem-card,
+.quest-form {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.quest-card h2,
+.problem-card h2,
+.quest-form h2 {
+  margin: 0;
+}
+
+.quest-card p,
+.problem-card p {
+  margin: 0;
+  color: var(--mute);
+}
+
+.quest-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quest-status {
+  width: fit-content;
+  padding: 5px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  font-size: 0.75rem;
+  font-weight: 850;
+  text-transform: capitalize;
+}
+
+.quest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quest-meta span {
+  padding: 5px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.quest-deadlines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.quest-deadlines div {
+  min-width: 0;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.quest-deadlines dt {
+  color: var(--mute);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.quest-deadlines dd {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.quest-submit-form {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--ink);
+}
+
+.quest-submit-form label,
+.quest-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.empty-card {
+  text-align: center;
+  justify-items: center;
+  padding: 32px 20px;
+}
+
+.quest-section,
+.quest-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.quest-section-head {
+  display: grid;
+  gap: 6px;
+}
+
+.quest-section-head h2,
+.quest-form h2,
+.quest-form h3,
+.quest-card h3 {
+  margin: 0;
+}
+
+.quest-form {
+  padding: 20px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-offset);
+}
+
+.quest-form label,
+.quest-inline-form label,
+.quest-comment-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.quest-form input,
+.quest-form select,
+.quest-form textarea,
+.quest-inline-form input,
+.quest-inline-form select,
+.quest-inline-form textarea,
+.quest-comment-form input,
+.quest-comment-form select,
+.quest-comment-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.quest-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quest-inline-form,
+.quest-comment-form {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--ink);
+}
+
+.quest-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.quest-facts div {
+  padding: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.quest-facts dt {
+  color: var(--mute);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.quest-facts dd {
+  margin: 3px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.quest-comment-list,
+.quest-member-list,
+.quest-ranking {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest-comment-list li {
+  padding: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.quest-comment-list p {
+  margin: 4px 0 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.quest-history summary {
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.quest-history ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.quest-back-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quest-title-link {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.quest-notices ul {
+  margin: 8px 0 0;
+}
+
+.quest-submission-list {
+  display: grid;
+  gap: 16px;
+}
+
+.quest-detail > .card,
+.quest-detail > .quest-form {
+  min-width: 0;
+}
+
+.growth-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.growth-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.growth-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.growth-list li {
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .quest-tabs {
+    width: 100%;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .quest-form {
+    padding: 14px;
+  }
+
+  .quest-deadlines {
+    grid-template-columns: 1fr;
+  }
+}
+
+.evidence-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.evidence-gallery a {
+  display: block;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.evidence-gallery img {
+  display: block;
+  width: 140px;
+  height: 100px;
+  object-fit: cover;
+}
+
+.evidence-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.evidence-upload .field-hint {
+  margin: 0;
+}

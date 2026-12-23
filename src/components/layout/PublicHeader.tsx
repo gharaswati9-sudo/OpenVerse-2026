@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/layout/BrandMark";
@@ -25,6 +25,20 @@ export function PublicHeader() {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const open = openPath === pathname;
+  const collapsed = useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("zb-public-sidebar-change", notify);
+      return () => window.removeEventListener("zb-public-sidebar-change", notify);
+    },
+    () => document.cookie.split("; ").includes("zb_public_sidebar=1"),
+    () => false,
+  );
+
+  function toggleSidebar() {
+    const next = !collapsed;
+    document.cookie = `zb_public_sidebar=${next ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
+    window.dispatchEvent(new Event("zb-public-sidebar-change"));
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -53,7 +67,10 @@ export function PublicHeader() {
   }, [open]);
 
   return (
-    <header ref={headerRef} className="site-header">
+    <header
+      ref={headerRef}
+      className={collapsed ? "site-header public-sidebar-collapsed" : "site-header"}
+    >
       <BrandMark />
       <nav id="public-nav" className={open ? "side-nav open" : "side-nav"} aria-label="Main">
         {PUBLIC_LINKS.map((link) => (
@@ -72,6 +89,16 @@ export function PublicHeader() {
         <Link href="/signin" className={cn(buttonVariants({ variant: "primary", size: "sm" }))}>
           Join the pilot
         </Link>
+        <button
+          type="button"
+          className="side-collapse-btn public-collapse-btn"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          aria-expanded={!collapsed}
+          title={collapsed ? "Expand navigation" : "Collapse navigation"}
+        >
+          <MaterialIcon name={collapsed ? "chevron_right" : "chevron_left"} size={18} />
+        </button>
         <button
           type="button"
           className="btn btn-ghost btn-sm btn-icon site-menu-toggle"
