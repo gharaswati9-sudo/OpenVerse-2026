@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { env } from "@/lib/env";
+import { logEvent } from "@/lib/observability";
 
 export interface TransactionalEmailInput {
   to: string;
@@ -33,7 +34,7 @@ export async function sendTransactionalEmail(
   const apiKey = env.RESEND_API_KEY;
   const from = env.EMAIL_FROM;
   if (!apiKey || !from) {
-    console.warn("[email] transactional email skipped: provider not configured");
+    logEvent("warn", "email.skipped_not_configured");
     return { status: "skipped" };
   }
   if (!input.to || !input.subject || (!input.text && !input.html)) {
@@ -56,12 +57,16 @@ export async function sendTransactionalEmail(
       const message = response.error?.message
         ? response.error.message.replace(/\s+/g, " ").trim().slice(0, 500)
         : "Email provider rejected the request.";
-      console.warn("[email] transactional email failed");
+      logEvent("warn", "email.provider_rejected", {
+        providerCode: response.error?.name ?? "unknown",
+      });
       return { status: "failed", error: message };
     }
     return { status: "sent", providerId: response.data.id };
   } catch (error) {
-    console.error("[email] transactional email request error");
+    logEvent("error", "email.request_failed", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
     return { status: "failed", error: safeErrorMessage(error) };
   }
 }

@@ -3,8 +3,12 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 import { AppError, RateLimitedError, UnauthorizedError } from "@/lib/errors";
+import { logEvent } from "@/lib/observability";
+import { captureServerException } from "@/lib/observability/sentry";
 import { getAppSession, type AppSession } from "@/lib/session";
 import { getAccountStanding, isAccountDeleted, isActivelySuspended } from "@/lib/account-status";
+
+const PRIVATE_NO_STORE = "private, no-store";
 
 export type RouteContext<P = Record<string, string>> = { params: Promise<P> };
 
@@ -21,7 +25,10 @@ export function ok<T>(
     { data, nextCursor: options.nextCursor ?? null },
     {
       status: options.status ?? 200,
-      headers: options.requestId ? { "x-request-id": options.requestId } : undefined,
+      headers: {
+        "Cache-Control": PRIVATE_NO_STORE,
+        ...(options.requestId ? { "x-request-id": options.requestId } : {}),
+      },
     },
   );
 }
@@ -32,7 +39,11 @@ export function errorResponse(error: unknown, requestId: string = randomUUID()):
       { error: { code: error.code, message: error.message, requestId } },
       {
         status: 429,
-        headers: { "Retry-After": String(error.retryAfterSeconds), "x-request-id": requestId },
+        headers: {
+          "Retry-After": String(error.retryAfterSeconds),
+          "Cache-Control": PRIVATE_NO_STORE,
+          "x-request-id": requestId,
+        },
       },
     );
   }
@@ -45,14 +56,19 @@ export function errorResponse(error: unknown, requestId: string = randomUUID()):
     if (error.fieldErrors) body.fieldErrors = error.fieldErrors;
     return NextResponse.json(
       { error: body },
-      { status: error.status, headers: { "x-request-id": requestId } },
+      {
+        status: error.status,
+        headers: { "Cache-Control": PRIVATE_NO_STORE, "x-request-id": requestId },
+      },
     );
   }
   const code =
     typeof error === "object" && error !== null && "code" in error
       ? String((error as { code?: unknown }).code ?? "unknown")
       : "unknown";
-  console.error(`[api] unhandled error code=${code} request=${requestId}`);
+  const errorName = error instanceof Error ? error.name : "unknown";
+  logEvent("error", "api.unhandled_error", { code, errorName, requestId });
+  captureServerException(error, { requestId, code, event: "api.unhandled_error" });
   return NextResponse.json(
     {
       error: {
@@ -61,7 +77,10 @@ export function errorResponse(error: unknown, requestId: string = randomUUID()):
         requestId,
       },
     },
-    { status: 500, headers: { "x-request-id": requestId } },
+    {
+      status: 500,
+      headers: { "Cache-Control": PRIVATE_NO_STORE, "x-request-id": requestId },
+    },
   );
 }
 
@@ -132,6 +151,9 @@ export function route<P = Record<string, string>>(handler: Handler<P>) {
       assertSameOrigin(request);
       const response = await handler(request, context, requestId);
       if (!response.headers.has("x-request-id")) response.headers.set("x-request-id", requestId);
+      if (!response.headers.has("Cache-Control")) {
+        response.headers.set("Cache-Control", PRIVATE_NO_STORE);
+      }
       return response;
     } catch (error) {
       return errorResponse(error, requestId);

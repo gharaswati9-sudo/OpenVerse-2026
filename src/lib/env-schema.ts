@@ -56,6 +56,24 @@ export const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+export const publicEnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NEXT_PUBLIC_SENTRY_DSN: optionalText,
+});
+
+export type PublicEnv = z.infer<typeof publicEnvSchema>;
+
+export function parsePublicEnv(input: Record<string, string | undefined>): PublicEnv {
+  const result = publicEnvSchema.safeParse(input);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `${issue.path.join(".") || "env"}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid public environment configuration: ${problems}`);
+  }
+  return result.data;
+}
+
 export function parseEnv(input: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(input);
   if (!result.success) {

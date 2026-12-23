@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { withTransaction } from "@/lib/db";
 import { env } from "@/lib/env";
 import { AppError, NotFoundError, RateLimitedError } from "@/lib/errors";
+import { logEvent } from "@/lib/observability";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { RATE_LIMIT_POLICIES } from "@/lib/rate-limit/policy";
 import {
@@ -553,7 +554,7 @@ async function markDeletionFailed(
     });
   } catch (error) {
     const code = error instanceof Error ? error.name : "unknown";
-    console.error(`[rights] failed to mark deletion request failed (${code})`);
+    logEvent("error", "rights.deletion_failed", { errorName: code });
   }
 }
 

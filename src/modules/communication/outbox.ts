@@ -1,5 +1,6 @@
 import "server-only";
 import { sendTransactionalEmail } from "@/lib/email";
+import { logEvent } from "@/lib/observability";
 import { outboxEmailPayloadSchema } from "@/modules/communication/schema";
 import type { OutboxRunResult } from "@/modules/communication/types";
 import * as repository from "@/modules/communication/repository";
@@ -135,11 +136,15 @@ export async function processOutbox(
         retry,
         delaySeconds: backoffSeconds(attempts),
       });
-      console.warn(`[outbox] email job failed id=${job.id} attempt=${attempts} retry=${retry}`);
+      logEvent("warn", "outbox.email_failed", { jobId: job.id, attempts, retry });
       result.failed += 1;
     } catch (error) {
       const message = safeText(error, "Outbox job failed.");
-      console.error(`[outbox] job error id=${job.id} type=${job.type.slice(0, 60)}`);
+      logEvent("error", "outbox.job_failed", {
+        jobId: job.id,
+        jobType: job.type.slice(0, 60),
+        errorName: error instanceof Error ? error.name : "unknown",
+      });
       try {
         await repository.failOutboxAttempt({
           jobId: job.id,

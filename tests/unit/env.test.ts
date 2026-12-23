@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isGoogleAuthConfigured, parseEnv } from "@/lib/env-schema";
+import { isGoogleAuthConfigured, parseEnv, parsePublicEnv } from "@/lib/env-schema";
 
 const base = {
   AUTH_SECRET: "a".repeat(32),
@@ -62,6 +62,19 @@ describe("environment validation", () => {
     expect(() => parseEnv({ ...base, AUTH_GOOGLE_REDIRECT_URI: "not a url" })).toThrow(
       /AUTH_GOOGLE_REDIRECT_URI/,
     );
+  });
+
+  it("parses only the public monitoring env needed by the browser", () => {
+    const publicEnv = parsePublicEnv({
+      NODE_ENV: "production",
+      NEXT_PUBLIC_SENTRY_DSN: "https://public@example.ingest.sentry.io/1",
+    });
+    expect(publicEnv.NODE_ENV).toBe("production");
+    expect(publicEnv.NEXT_PUBLIC_SENTRY_DSN).toBe("https://public@example.ingest.sentry.io/1");
+    expect(parsePublicEnv({ NEXT_PUBLIC_SENTRY_DSN: "" })).toEqual({
+      NODE_ENV: "development",
+      NEXT_PUBLIC_SENTRY_DSN: undefined,
+    });
   });
 
   it("reads only the MapTiler key and Geoapify settings from env", () => {

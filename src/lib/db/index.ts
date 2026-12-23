@@ -2,6 +2,7 @@ import "server-only";
 import pg from "pg";
 import type { PoolClient, QueryResult, QueryResultRow } from "pg";
 import { env } from "@/lib/env";
+import { logEvent } from "@/lib/observability";
 import { normalizePgConnectionString } from "@/lib/db/connection";
 
 const { Pool } = pg;
@@ -20,11 +21,28 @@ export function getPool(): pg.Pool {
     });
     pool.on("error", (error) => {
       const code = (error as NodeJS.ErrnoException).code ?? error.name;
-      console.error("[db] idle client error", code);
+      logEvent("error", "db.idle_client_error", { code });
     });
     globalForDb.zonbifyPool = pool;
   }
   return globalForDb.zonbifyPool;
+}
+
+export async function pingDatabase(timeoutMs = 3000): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      query("SELECT 1"),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("db_ping_timeout")), timeoutMs);
+      }),
+    ]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function query<T extends QueryResultRow = QueryResultRow>(

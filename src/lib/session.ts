@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { auth } from "@/auth";
+import { logEvent } from "@/lib/observability";
 import { getAccountStanding, isAccountDeleted, isActivelySuspended } from "@/lib/account-status";
 
 export interface AppSession {
@@ -21,7 +22,7 @@ export const getAppSession = cache(async (): Promise<AppSession | null> => {
   } catch (error) {
     unstable_rethrow(error);
     const code = error instanceof Error ? error.name : "unknown";
-    console.error(`[session] auth lookup failed (${code})`);
+    logEvent("error", "session.auth_lookup_failed", { errorName: code });
     return null;
   }
   if (!session?.user?.id) return null;

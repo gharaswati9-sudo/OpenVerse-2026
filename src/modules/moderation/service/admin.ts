@@ -159,7 +159,9 @@ export async function getAdminHealth(actorId: string): Promise<AdminHealthResult
     ),
     resend: Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
     geocoding: Boolean(env.GEOCODING_API_KEY),
-    sentry: Boolean(env.SENTRY_DSN),
+    sentry: Boolean(env.SENTRY_DSN || env.NEXT_PUBLIC_SENTRY_DSN),
+    mapTiles: Boolean(env.NEXT_PUBLIC_MAPTILER_KEY),
+    cron: Boolean(env.CRON_SECRET),
     peopleRadar: env.FEATURE_PEOPLE_RADAR,
     realtimeChat: env.FEATURE_REALTIME_CHAT,
   };

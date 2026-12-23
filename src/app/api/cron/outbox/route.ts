@@ -1,68 +1,45 @@
 import { timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
+import { ok, route } from "@/lib/api";
 import { env } from "@/lib/env";
+import { AppError } from "@/lib/errors";
+import { logEvent } from "@/lib/observability";
 import { processOutbox } from "@/modules/communication/outbox";
 
 export const dynamic = "force-dynamic";
 
-type AuthState = "ok" | "missing" | "unauthorized";
-
-function checkCronAuth(request: Request): AuthState {
+function assertCronAuthorized(request: Request): void {
   const secret = env.CRON_SECRET;
-  if (!secret) return "missing";
+  if (!secret) {
+    throw new AppError("CRON_NOT_CONFIGURED", "The outbox worker secret is not configured.", 503);
+  }
   const authorization = request.headers.get("authorization");
   const bearer =
     authorization && authorization.toLowerCase().startsWith("bearer ")
       ? authorization.slice(7).trim()
       : null;
-  const provided = bearer ?? request.headers.get("x-cron-secret")?.trim() ?? "";
-  if (!provided) return "unauthorized";
+  const provided = bearer || request.headers.get("x-cron-secret")?.trim();
+  if (!provided) throw new AppError("UNAUTHORIZED", "Invalid cron secret.", 401);
+
   const providedBuffer = Buffer.from(provided, "utf8");
   const secretBuffer = Buffer.from(secret, "utf8");
-  if (providedBuffer.length !== secretBuffer.length) return "unauthorized";
-  return timingSafeEqual(providedBuffer, secretBuffer) ? "ok" : "unauthorized";
+  if (providedBuffer.length !== secretBuffer.length) {
+    throw new AppError("UNAUTHORIZED", "Invalid cron secret.", 401);
+  }
+  if (!timingSafeEqual(providedBuffer, secretBuffer)) {
+    throw new AppError("UNAUTHORIZED", "Invalid cron secret.", 401);
+  }
 }
 
-async function handle(request: Request): Promise<NextResponse> {
-  const auth = checkCronAuth(request);
-  if (auth === "missing") {
-    return NextResponse.json(
-      {
-        error: {
-          code: "CRON_NOT_CONFIGURED",
-          message: "The outbox worker secret is not configured.",
-        },
-      },
-      { status: 503 },
-    );
-  }
-  if (auth === "unauthorized") {
-    return NextResponse.json(
-      { error: { code: "UNAUTHORIZED", message: "Invalid cron secret." } },
-      { status: 401 },
-    );
-  }
+export const GET = route(async (request) => {
+  assertCronAuthorized(request);
   try {
-    const result = await processOutbox();
-    return NextResponse.json({ data: result, nextCursor: null });
-  } catch {
-    console.error("[cron] outbox worker failed");
-    return NextResponse.json(
-      {
-        error: {
-          code: "OUTBOX_FAILED",
-          message: "The outbox worker could not complete this run.",
-        },
-      },
-      { status: 500 },
-    );
+    return ok(await processOutbox());
+  } catch (error) {
+    logEvent("error", "cron.outbox_failed", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    throw new AppError("OUTBOX_FAILED", "The outbox worker could not complete this run.", 500);
   }
-}
+});
 
-export async function GET(request: Request): Promise<NextResponse> {
-  return handle(request);
-}
-
-export async function POST(request: Request): Promise<NextResponse> {
-  return handle(request);
-}
+export const POST = GET;
