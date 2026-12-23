@@ -2,6 +2,7 @@ import "server-only";
 import pg from "pg";
 import type { PoolClient, QueryResult, QueryResultRow } from "pg";
 import { env } from "@/lib/env";
+import { normalizePgConnectionString } from "@/lib/db/connection";
 
 const { Pool } = pg;
 
@@ -10,7 +11,7 @@ const globalForDb = globalThis as unknown as { zonbifyPool?: pg.Pool };
 export function getPool(): pg.Pool {
   if (!globalForDb.zonbifyPool) {
     const pool = new Pool({
-      connectionString: env.NEON_DATABASE_URL,
+      connectionString: normalizePgConnectionString(env.NEON_DATABASE_URL),
       max: 5,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 15_000,

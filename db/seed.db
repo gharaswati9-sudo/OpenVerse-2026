@@ -26,4 +26,9 @@ INSERT INTO skills (name, slug) VALUES
   ('Facilitation', 'facilitation')
 ON CONFLICT (name) DO NOTHING;
 
+
+INSERT INTO badges (key, name, description, version, criteria, evidence_required) VALUES
+  ('quest_completed', 'Quest finisher', 'Completed an approved quest submission with verified evidence.', 1, '{"type":"approved_submission"}'::jsonb, true)
+ON CONFLICT (key) DO NOTHING;
+
 COMMIT;
