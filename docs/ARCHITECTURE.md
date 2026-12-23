@@ -20,6 +20,7 @@ tests/          unit integration e2e
 `app → modules (service) → repository → lib/db`. `lib` never imports `modules`. Components never query the database.
 
 ## Choices
+- **Module layout:** Public `service.ts`/`repository.ts` entry files may be thin re-export facades over cohesive sibling implementation files (for example moderation, games and quests). Callers keep the existing module import paths.
 - **Providers behind adapters:** tiles, geocoding, email, storage, realtime.
 - **Side effects:** write to `job_outbox` inside the transaction; a worker delivers with retries.
 - **Time-based states:** derive quest phase from stored timestamps on read, so correctness does not depend on cron timing. Cron only drains the outbox and sends reminders; check your host plan's cron frequency.

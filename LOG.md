@@ -1,5 +1,9 @@
 # LOG.md — shared task and handoff log
 
+## 2026-12-23 — Code quality and modularization (branch `code-quality-improve`)
+
+- [x] Modularize oversized moderation, games, quests and admin configuration files with facade exports; preserve behavior, APIs, database schema, authorization and styling; verify and commit once.
+
 ## 2026-12-23 — Phase 4 re-scoped: focus rooms replaced by quest games
 
 - Owner decision: focus rooms are dropped from the pilot. Phase 4.3 is now **Quest games**: platform admins curate small single-player games (2048, tic-tac-toe, sliding puzzle, memory match) and community admins/leaders create time-bound game events for their Zones. Server-verified scores, non-cash recognition, no realtime multiplayer/chat/presence/live media.
@@ -25,8 +29,8 @@ Rules for every agent/model/provider:
 
 ## Current focus
 
-- Phase: 4 — Trust, communication, quest games
-- Current task: 4.1 Moderation and admin (in progress — building Phase 4 schema/migration foundation first, then parallel module work). Phase 4.3 is now quest games (focus rooms dropped, owner decision 2026-12-23); docs are updated and build steps use build + manual checks only, with automated tests in Phase 6.
+- Phase: 4 — Trust, communication, quest games (complete)
+- Current task: code-quality, modularization and engineering-process improvement pass on branch `code-quality-improve`; Phase 5 is not started until this branch is reviewed and merged.
 
 ## Phase 1 — Foundation
 
@@ -143,6 +147,8 @@ Rules for every agent/model/provider:
 - [ ] Open: keyboard-only pass, owner review, the 3.1–3.4 open items above
 
 ## Session notes
+
+- 2026-12-23: Code-quality pass on branch `code-quality-improve` (one final commit; not merged). Split the 7 files over 1,000 lines into cohesive implementation modules behind unchanged public facades: moderation service/repository (2,117 and 1,363 lines), games service/repository (1,296 and 1,060), quests service/repository (1,782 and 1,279), and `AdminConfigManager.tsx` (1,044). No API, schema, auth, business-behavior, CSS or dependency changes. Verified: `node scripts/testlint.js` PASS (lint, typecheck, 152 unit tests, production build of 83 routes). Not verified: Playwright E2E and live-database integration in this pass. Next action: owner reviews the diff and approves merging `code-quality-improve` into `v1`; Phase 5 has not been started.
 
 - 2026-12-23: Owner visually reviewed Phase 4 on desktop and mobile and approved gate 4.5.3 with no new notes. Gate 4.5.3 is now complete; starting the approved Phase 4 commit chain on `v1`.
 - 2026-12-23: Completed Phase 4 on `v1`. Added missing `/appeals` page, suspended-user appeal form, `SafetyNotice` on activity/quest/game-event pages, Zone-restricted post/comment blocking, game-event prohibited-content screening, server-enforced game end/submission windows, global announcement wiring + CSS, and idempotent game reminder/result notifications via `GET /api/cron/game-events`. Tick 4.1–4.4 and gate 4.5.1–4.5.2 in `PHASES.md`. Verified: `npm run lint` PASS (fixed 3 `react-hooks/set-state-in-effect` errors in game event/admin/player components); `npm run build` PASS (83 routes, TypeScript included); temporary service smoke against throwaway Postgres (DB schema applied cleanly, memory-match event session → 800 score → standings, safety report→urgent case→warn action→appeal→block→audit rows, reminder/result notification dedupe); temporary Playwright route review desktop + mobile (admin/owner/member pages, announcements, no console errors). Not verified: owner visual review/notes for gate 4.5.3, keyboard-only pass, Phase 4 automated unit/integration/E2E tests (deferred to Phase 6), runtime browser click-through of game play UI beyond route render. Migration cleanup remains: Phase 4 has only migrations 0008 (trust/communication/games/rights) and 0009 (indexes); no extra migration files found. Next action: owner reviews Phase 4 screens on desktop + mobile and records notes; then ask/approve commit chain (currently uncommitted Phase 4 code/docs/migrations).
