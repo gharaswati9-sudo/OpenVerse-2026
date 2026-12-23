@@ -24,7 +24,7 @@ In production (e.g. Vercel) add the same names in the project's Environment Vari
 | `CRON_SECRET` | ops / outbox | Generate locally: `openssl rand -hex 32`. Free. |
 | `WEBHOOK_SIGNING_SECRET` | Phase 4 | Generate locally: `openssl rand -hex 32`. Free. |
 | `RATE_LIMIT_BACKEND_URL` | optional | Leave empty: pilot rate limits use Postgres (`rate_limits` table). Only needed if moving to an external store later. |
-| `FEATURE_REALTIME_CHAT` / `FEATURE_LIVE_ROOMS` / `FEATURE_PEOPLE_RADAR` | flags | Keep `false` until the matching phase is released. |
+| `FEATURE_REALTIME_CHAT` / `FEATURE_LIVE_ROOMS` / `FEATURE_PEOPLE_RADAR` | flags | Keep `false` until the matching phase is released. `FEATURE_LIVE_ROOMS` is legacy: focus rooms are dropped (owner decision 2026-12-23); live media remains a later-release item. |
 
 ## Google OAuth (free)
 1. Go to <https://console.cloud.google.com/> and create a project (free).

@@ -7,11 +7,11 @@ Browser → Next.js → session → domain service → policy → Postgres / Clo
 ```
 ## Folders
 ```
-src/app/        (marketing) (auth) (app)/{home,radar,zones,quests,activities,learn,rooms,inbox,profile,settings}
+src/app/        (marketing) (auth) (app)/{home,radar,zones,quests,activities,learn,games,inbox,profile,settings}
                 api/{auth, v1, webhooks}
 src/components/ ui layout maps forms
 src/modules/    auth users zones discovery activities problems quests teams submissions voting
-                learning rooms messaging rewards moderation notifications
+                learning games messaging rewards moderation notifications
 src/lib/        db env auth permissions rate-limit storage email realtime observability
 db/             migrations seeds
 tests/          unit integration e2e

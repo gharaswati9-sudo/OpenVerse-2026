@@ -1,5 +1,13 @@
 # LOG.md — shared task and handoff log
 
+## 2026-12-23 — Phase 4 re-scoped: focus rooms replaced by quest games
+
+- Owner decision: focus rooms are dropped from the pilot. Phase 4.3 is now **Quest games**: platform admins curate small single-player games (2048, tic-tac-toe, sliding puzzle, memory match) and community admins/leaders create time-bound game events for their Zones. Server-verified scores, non-cash recognition, no realtime multiplayer/chat/presence/live media.
+- Updated `PHASES.md` Phase 4 (goal, preconditions, 4.3, gate criteria, cross-phase modules/routes), related Phase 5/6/backlog references, and expanded abbreviations in `PHASES.md` to full terms (no acronyms except file paths, requirement codes and environment variable names).
+- Updated relevant docs: `docs/SRS.md` (§6.11 now FR-GAME-01–10; acceptance criterion 9; data, API, stack, release and risk sections), `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/DATA_AND_API.md`, `docs/get_env.md`, `DESIGN.md`. `FEATURE_LIVE_ROOMS` is marked legacy and stays false.
+- Not done (docs-only pass): app code still has the `/rooms` placeholder route, `/rooms` in `AppNav`, focus-room marketing copy in `src/app/page.tsx` and home placeholder text; remove/replace these while building Phase 4. No build or tests were run.
+- Next action: start Phase 4.1 moderation and admin (or owner-approved commit chain for Phase 3 first).
+
 ## 2026-12-23 — Phase 3 build finish + testing policy change
 
 - Phase 3 build items added: problem attachments (`problem_attachment` purpose + `problem_assets` table, migration 0007), submission evidence uploads (`submission_evidence` purpose to `submission_assets`), per-user browser-timezone deadline display (`LocalDateTime`), per-quest voting modes (community / judge-only / hybrid with deterministic ranking), admin result adjustment UI with audit history, finalization rollback/concurrency checks.
@@ -17,8 +25,8 @@ Rules for every agent/model/provider:
 
 ## Current focus
 
-- Phase: 3 — The quest loop
-- Current task: 3.5 Gate — core loop done and verified; remaining items are noted under 3.5 (attachments/uploads, timezone display, stress tests, owner review)
+- Phase: 4 — Trust, communication, quest games
+- Current task: 4.1 Moderation and admin (in progress — building Phase 4 schema/migration foundation first, then parallel module work). Phase 4.3 is now quest games (focus rooms dropped, owner decision 2026-12-23); docs are updated and build steps use build + manual checks only, with automated tests in Phase 6.
 
 ## Phase 1 — Foundation
 
@@ -136,6 +144,8 @@ Rules for every agent/model/provider:
 
 ## Session notes
 
+- 2026-12-23: Owner visually reviewed Phase 4 on desktop and mobile and approved gate 4.5.3 with no new notes. Gate 4.5.3 is now complete; starting the approved Phase 4 commit chain on `v1`.
+- 2026-12-23: Completed Phase 4 on `v1`. Added missing `/appeals` page, suspended-user appeal form, `SafetyNotice` on activity/quest/game-event pages, Zone-restricted post/comment blocking, game-event prohibited-content screening, server-enforced game end/submission windows, global announcement wiring + CSS, and idempotent game reminder/result notifications via `GET /api/cron/game-events`. Tick 4.1–4.4 and gate 4.5.1–4.5.2 in `PHASES.md`. Verified: `npm run lint` PASS (fixed 3 `react-hooks/set-state-in-effect` errors in game event/admin/player components); `npm run build` PASS (83 routes, TypeScript included); temporary service smoke against throwaway Postgres (DB schema applied cleanly, memory-match event session → 800 score → standings, safety report→urgent case→warn action→appeal→block→audit rows, reminder/result notification dedupe); temporary Playwright route review desktop + mobile (admin/owner/member pages, announcements, no console errors). Not verified: owner visual review/notes for gate 4.5.3, keyboard-only pass, Phase 4 automated unit/integration/E2E tests (deferred to Phase 6), runtime browser click-through of game play UI beyond route render. Migration cleanup remains: Phase 4 has only migrations 0008 (trust/communication/games/rights) and 0009 (indexes); no extra migration files found. Next action: owner reviews Phase 4 screens on desktop + mobile and records notes; then ask/approve commit chain (currently uncommitted Phase 4 code/docs/migrations).
 - 2026-12-23: Completed the Phase 3 quest loop on `v1`. Reviewed the uncommitted diff (quests module, API routes, `/quests` page, schema/migrations) and filled the gaps: problem comments/report target/status API, quest transition/amend, teams invitations/transfer, submission review/withdraw, admin-only result adjustments, growth summary on profile, quest detail page and full loop UI. DB: added migration `1729000000006_phase3_report_target_and_badges.sql` (reports target `problem`, seeded `quest_completed` badge), synced `db/schema.db`/`db/indexes.db`/`db/seed.db` and Phase 3 indexes. Applied migration 6 + indexes to the throwaway Postgres test cluster at `127.0.0.1:5433/zonbify_test`. Verified: typecheck, lint, unit (12 new quests policy tests, 150 total), integration `phase3.test.ts` 3/3 (full loop, double-finalization idempotency, IDOR, rate limit) and full `node scripts/testlint.js --e2e` PASS (150 unit, build ~30s, 28 E2E incl. Phase 3 desktop + mobile). Not verified: owner visual review, keyboard-only pass, problem attachments, submission signed uploads, per-user timezone display, rollback/concurrency stress. Next action: owner review of the new quests UI, then decide commit chain; close remaining 3.5 items.
 
 - 2026-12-22: Session started on `v1`; restored `refernce.html`. Owner decisions: reference-first hybrid UI, real Google auth (no mock), gitignored `.env` placeholders (never `.env.local`), pure PostgreSQL SQL files for Neon, ask before final commit chain, keep existing skills + `react-spinners`.

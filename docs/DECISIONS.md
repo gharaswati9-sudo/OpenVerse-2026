@@ -1,7 +1,7 @@
 # Decisions
 
 ## Fixed by the SRS (§19.1)
-Responsive web first; local + global Zones; privacy-first location; persistent Zones, time-bound quests/activities; no cash payouts; focus rooms before media; managed WebRTC only; free core.
+Responsive web first; local + global Zones; privacy-first location; persistent Zones, time-bound quests/activities; no cash payouts; single-player quest games in the pilot and focus rooms dropped; managed WebRTC only; free core.
 
 ## Gaps found in the SRS — proposed answers (owner to confirm)
 | # | Issue | Proposed |
@@ -29,6 +29,7 @@ Responsive web first; local + global Zones; privacy-first location; persistent Z
 | Auth.js | `next-auth` 5 beta, pinned | npm "latest" is still v4 (checked 22 Dec 2026); review before launch. Real Google provider only; no mock sign-in. Database sessions via `@auth/pg-adapter`. |
 | TypeScript / ESLint | 6.0.x / 9.x | newer majors exist; upgrade once the Next tooling supports them |
 | Migrations | node-pg-migrate, SQL files | no ORM; SQL is mirrored in `db/migrations/` and `db/*.db` |
+| Phase 4 focus rooms → quest games | **Quest games replace focus rooms** | Owner decision 23 Dec 2026: focus rooms (FR-ROOM) are dropped from the pilot. Platform admins curate small single-player games (2048, tic-tac-toe, sliding puzzle, memory match) and community admins create game events for their Zones. Scores are server-verified, standings derive only from verified scores, rewards stay non-cash recognition; no realtime multiplayer, chat, presence or live media in the pilot. This supersedes the SRS FR-ROOM requirements (SRS §6.11 is now FR-GAME) and updates SRS acceptance criterion 9. |
 
 ## Still open
 Pilot city/campus · PostGIS on chosen Neon plan · hosting plan terms · moderation owner.

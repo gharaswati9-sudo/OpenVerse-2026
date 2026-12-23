@@ -54,7 +54,7 @@ This document consolidates the original Zonbify concept and the subsequent produ
 
 # 1. Executive summary
 
-Zonbify is a location-aware, community-powered platform where people discover Zones, meet collaborators, learn skills, join study and project rooms, participate in quests and activities, and turn ideas or local problems into demonstrable outcomes.
+Zonbify is a location-aware, community-powered platform where people discover Zones, meet collaborators, learn skills, play community quest games, participate in quests and activities, and turn ideas or local problems into demonstrable outcomes.
 
 Tagline: Create Your Zone. Change Your World.
 
@@ -63,10 +63,10 @@ Product promise: Find people and places where your interests matter; learn somet
 Zonbify is not intended to be another general-purpose social feed, a clone of Discord, or a conventional course marketplace. Its distinctive workflow connects local discovery → community → learning → team formation → quests/projects → evidence → recognition/portfolio → real-world outcomes.
 
 * Local and global Zones coexist. Local discovery uses approximate location and user-controlled visibility; global Zones are interest-based.
-* Zones are persistent communities. Activities, events, rooms and quests are time-bound or session-based objects inside or associated with a Zone.
+* Zones are persistent communities. Activities, events, quest games and quests are time-bound or session-based objects inside or associated with a Zone.
 * Members can propose problems and ideas. Authorized leaders can turn suitable proposals into structured quests or projects.
 * Users can learn through curated Skill Paths, peer help, mentoring and practical challenges—not just consume content.
-* Zone Rooms support low-cost focus sessions first; audio/video and screen sharing are added through a managed WebRTC provider in a later release.
+* Admin-curated single-player quest games and community game events provide low-cost, structured engagement. Focus rooms are dropped from the pilot; live audio/video and screen sharing are not in the pilot and would only be added later through a managed WebRTC provider (owner decision 2026-12-23).
 * XP, badges and portfolios reward demonstrated contribution, collaboration and learning—not raw posting or popularity.
 * Safety, privacy, moderation, accessibility and operational controls are first-class requirements.
 
@@ -118,11 +118,11 @@ Make it easy for people to create a meaningful community around a place, interes
 | --- | --- | --- | --- |
 | **Adjacent product/category** | **What users already get** | **Zonbify must not pretend to replace** | **Opportunity / differentiation** |
 | **Meetup / local event platforms** | Local groups, event discovery and attendance | Mature event discovery and large event inventory | Connect events to persistent Zones, skill growth, teams, quests and evidence of what participants made or changed. |
-| **Discord / community chat** | Channels, voice, video, community moderation | Mature always-on chat and voice communities | Structure collaboration around outcomes: a Zone has problem board, learning paths, quests, rooms, submissions and portfolio records. |
+| **Discord / community chat** | Channels, voice, video, community moderation | Mature always-on chat and voice communities | Structure collaboration around outcomes: a Zone has problem board, learning paths, quests, quest games, submissions and portfolio records. |
 | **Strava / activity challenges** | Activity tracking, clubs, challenge goals and leaderboards | Specialist fitness tracking and wearable integrations | Support broad creative, learning, maker, civic and problem-solving quests, not only athletic metrics. |
 | **Reddit / social feeds** | Discussion, interest discovery and user-generated posts | Massive content graph and feed scale | Make the feed secondary to actionable opportunities, project updates, event participation and proof. |
-| **Skool / learning communities** | Courses, community and gamified engagement | Mature course delivery and creator monetization | Link learning to practical skill paths, peer study rooms and real project/quest evidence. |
-| **Standalone study-room apps** | Focus timers, study presence and sessions | Specialized focus/productivity features | Connect focus sessions to Zone learning goals, team projects, mentors and applied quests. |
+| **Skool / learning communities** | Courses, community and gamified engagement | Mature course delivery and creator monetization | Link learning to practical skill paths, community quest game events and real project/quest evidence. |
+| **Casual game platforms** | Small browser games, daily puzzles and leaderboards | Specialized game catalogs and live multiplayer | Connect admin-curated single-player quest games to Zones, community events, non-cash recognition and applied quests. |
 
 Differentiation statement: Zonbify's defensible product hypothesis is not that any single feature is new. It is that local discovery, communities, skill-building, synchronous collaboration and evidence-backed real-world quests are connected in one journey. This is a hypothesis to validate with users, not a claim of being the first or only platform to do it.
 
@@ -131,7 +131,7 @@ Differentiation statement: Zonbify's defensible product hypothesis is not that a
 * Zone Radar: discover Zones, activities, quests and optionally discoverable people by approximate area, interests and skills.
 * Problem-to-Quest: a member proposes a problem; the Zone discusses it; a leader converts it into safe, measurable quests.
 * Skill-to-Quest: a member learns a skill, practices it, joins a team and demonstrates it in a real project.
-* Zone Rooms: focus, study, build and workshop spaces connected to Zones and projects.
+* Quest Games: admin-curated small single-player games that community admins attach to time-bound events for their Zones.
 * Proof of Growth: completed projects and reviewed contributions become a portfolio of demonstrated capabilities.
 * Impact Chains: related quests form a staged path from understanding a problem to testing and documenting a solution.
 
@@ -140,10 +140,10 @@ Differentiation statement: Zonbify's defensible product hypothesis is not that a
 |  |  |  |
 | --- | --- | --- |
 | **Persona** | **Needs** | **Typical journey** |
-| **New member / student** | Find welcoming people, study partners, beginner-friendly activities and practical experience | Onboard → choose interests/skills → discover local/campus Zones → join a focus room or starter quest → share evidence. |
+| **New member / student** | Find welcoming people, study partners, beginner-friendly activities and practical experience | Onboard → choose interests/skills → discover local/campus Zones → join a quest game event or starter quest → share evidence. |
 | **Creator / maker** | Find collaborators, feedback, tools and challenges | Create/join maker Zone → post an idea → form a team → build → submit project → add to portfolio. |
 | **Zone owner / leader** | Build an active community and safely organize programs | Create Zone → configure rules → appoint moderators → publish events/quests → review outcomes. |
-| **Mentor / facilitator** | Help learners and run sessions without managing a whole platform | Create a Skill Path or workshop → host a room → review work → provide feedback. |
+| **Mentor / facilitator** | Help learners and run sessions without managing a whole platform | Create a Skill Path or workshop → host a game event or session → review work → provide feedback. |
 | **Moderator** | Keep people and content safe | Review reports/queues → take proportionate action → document decisions → handle appeals. |
 | **Platform administrator** | Protect the service and resolve platform-level abuse | Review escalated reports → manage accounts/feature flags → audit privileged actions. |
 
@@ -153,13 +153,13 @@ Differentiation statement: Zonbify's defensible product hypothesis is not that a
 | --- | --- | --- |
 | **Role** | **Scope** | **Permissions** |
 | **Visitor** | Public pages | Browse public Zone previews, public activities and public profiles with limited fields; cannot interact. |
-| **Member** | Own account | Create profile; join/leave Zones; join activities/quests; submit; vote when eligible; use rooms; block/report; manage privacy. |
+| **Member** | Own account | Create profile; join/leave Zones; join activities/quests; play quest games; submit; vote when eligible; block/report; manage privacy. |
 | **Zone owner** | One Zone | Full Zone settings, appoint leaders/moderators, transfer ownership, archive/delete subject to retention and active obligations. |
-| **Zone leader** | Assigned Zone | Manage members, publish quests/events/Skill Paths, approve proposals, configure room access, review Zone-level submissions. |
+| **Zone leader** | Assigned Zone | Manage members, publish quests/events/Skill Paths, approve proposals, schedule community quest game events, review Zone-level submissions. |
 | **Zone moderator** | Assigned Zone | Moderate content/members, review reports, hide content, apply limited sanctions; cannot change billing/ownership. |
 | **Mentor / facilitator** | Assigned program or Zone | Host approved sessions, provide feedback and review evidence within assigned scope. |
 | **Platform moderator** | Platform | Handle escalated reports, suspend accounts/content, apply platform policy. |
-| **Platform administrator** | Platform | Manage system configuration and privileged access; all actions audited. |
+| **Platform administrator** | Platform | Manage system configuration, the quest game catalog and privileged access; all actions audited. |
 
 Roles are additive only where necessary and must be checked server-side for every mutation. A user can hold different roles in different Zones. A Zone owner cannot override platform-level safety enforcement.
 
@@ -170,10 +170,10 @@ Roles are additive only where necessary and must be checked server-side for ever
 |  |  |  |
 | --- | --- | --- |
 | **Destination** | **Purpose** | **Key content** |
-| **Home** | Personalized starting point | Joined Zones, next activity, active quests, room invitations, learning progress, relevant updates. |
+| **Home** | Personalized starting point | Joined Zones, next activity, active quests, game event invitations, learning progress, relevant updates. |
 | **Radar / Explore** | Discover nearby and global opportunities | Map/list toggle; Zones, activities, quests and opt-in people discovery; filters. |
 | **Zones** | Manage communities | Joined, owned and saved Zones; Zone creation. |
-| **Learn** | Build skills | Skill Paths, resources, practice quests, mentors and study rooms. |
+| **Learn** | Build skills | Skill Paths, resources, practice quests and mentors. |
 | **Inbox** | Communication | Notifications, direct messages if enabled, Zone conversations and invitations. |
 | **Profile** | Identity and progress | Bio, interests, skills, portfolio, badges, privacy, account settings. |
 
@@ -184,7 +184,7 @@ Roles are additive only where necessary and must be checked server-side for ever
 * Problem board
 * Quests and projects
 * Activities and events
-* Rooms (focus/study/build/workshop)
+* Quest games and game events
 * Learning / Skill Paths
 * Feed and announcements
 * Leaderboard and achievements
@@ -195,7 +195,7 @@ Roles are additive only where necessary and must be checked server-side for ever
 * Mobile-first responsive layouts with desktop side navigation and mobile bottom navigation.
 * Use progressive disclosure: show the next useful action, not every feature at once.
 * Every empty state explains what the user can do next (e.g., create first activity, invite members, propose a problem).
-* Use clear labels such as Zone, Quest, Activity, Room and Skill Path consistently.
+* Use clear labels such as Zone, Quest, Activity, Quest Game and Skill Path consistently.
 * Use accessible contrast, keyboard navigation, visible focus states, semantic HTML, reduced-motion support and screen-reader labels.
 * Target WCAG 2.2 AA as the accessibility baseline; test common flows with keyboard and mobile screen readers.
 * Support loading, empty, offline, permission-denied, error, retry and success states.
@@ -311,24 +311,27 @@ Roles are additive only where necessary and must be checked server-side for ever
 * FR-LEARN-07: Resource creators must identify source/license where required; Zonbify does not rehost copyrighted course content without permission.
 * FR-LEARN-08: Initial release provides curated paths and resource links, not a full course-authoring/LMS engine.
 
-## 6.11 Zone Rooms: focus, study, build and workshop
+## 6.11 Quest games and community game events
 
-* FR-ROOM-01: A room belongs to a Zone, quest, Skill Path or team and has owner, access mode, purpose, capacity and schedule.
-* FR-ROOM-02: Room modes: Focus (timer and goals), Study (peer study), Build (project collaboration), Workshop (host-led session).
-* FR-ROOM-03: Focus rooms work without camera or microphone and include shared session goal, Pomodoro timer, participant presence and optional text chat.
-* FR-ROOM-04: Live audio/video and screen sharing are a later release, powered by a managed WebRTC SFU such as LiveKit; the app does not implement its own SFU/TURN infrastructure.
-* FR-ROOM-05: Room access is authorized server-side; invite links are unguessable, revocable and time-bounded where appropriate.
-* FR-ROOM-06: Host can mute/remove participants, lock room, end session and report abuse.
-* FR-ROOM-07: Camera/microphone permissions are opt-in and visible; no recording by default.
-* FR-ROOM-08: If recording is ever introduced, explicit consent from all participants, retention policy, access control and legal review are mandatory.
-* FR-ROOM-09: Reconnection, network loss, device switching and room closure have clear UX states.
+Replaces the removed focus rooms (owner decision 2026-12-23). Focus rooms and room-scoped chat are not part of the product.
+
+* FR-GAME-01: Platform admins can add, configure, enable/disable and order small single-player quest games (for example 2048, tic-tac-toe, sliding puzzle, memory match) with rules, difficulty/config and audit history.
+* FR-GAME-02: Quest games are built in-app with vanilla web technology; no third-party game embeds, external scripts or runtime network calls are loaded.
+* FR-GAME-03: Zone admins/leaders (and platform admins) can create community game events with game, Zone/audience, eligibility, start/end window with timezone, attempt limit, score submission window, tie-break and non-cash recognition.
+* FR-GAME-04: Games are single-player only in the pilot; live multiplayer/head-to-head, chat, presence, matchmaking, paid entry and gambling are out of scope.
+* FR-GAME-05: Game access and event participation are authorized server-side; inactive games cannot be scheduled and event windows are enforced on play and score submission.
+* FR-GAME-06: Game sessions are created server-side with seed/attempt token; scores are validated server-side (recomputed from the move log where deterministic), bounded, rate-limited and idempotent. Clients never set scores, rewards or identities.
+* FR-GAME-07: Best score is unique per (game event, user) with attempt limits; standings derive only from verified scores. Admin corrections require an audited adjustment reason and never silently rewrite finalized standings.
+* FR-GAME-08: Gameplay is keyboard and touch accessible with focus-visible states, reduced-motion support, pause/restart and shared loading/empty/error/denied states; no camera, microphone or location permission prompts.
+* FR-GAME-09: Reconnection, network loss, refresh and event closure have clear UX states without corrupting an in-progress or submitted run.
+* FR-GAME-10: Game events and standings can be reported and moderated; no game lobby chat or live multiplayer exists in the pilot.
 
 ## 6.12 Feed, chat and notifications
 
 * FR-COMM-01: Activity feed prioritizes Zone announcements, events, quest milestones, submissions, project updates and learning achievements.
 * FR-COMM-02: Direct messaging is deferred until reporting, blocking, spam limits, message retention and moderation workflows are ready.
 * FR-COMM-03: Zone discussion/comments are supported in the core release with rate limits and report controls.
-* FR-COMM-04: Notifications are generated for invites, RSVP changes, quest deadlines, team activity, review requests, results, room invitations and moderation actions.
+* FR-COMM-04: Notifications are generated for invites, RSVP changes, quest deadlines, team activity, review requests, results, game event reminders/results and moderation actions.
 * FR-COMM-05: Users can configure in-app and email notification preferences.
 * FR-COMM-06: Notifications are persisted; realtime delivery is an enhancement, not the source of truth.
 * FR-COMM-07: Email is transactional only in the first release (verification if needed, invitations, reminders, security notices).
@@ -346,7 +349,7 @@ Roles are additive only where necessary and must be checked server-side for ever
 
 ## 6.14 Trust, safety and moderation
 
-* FR-SAFE-01: Users can report profiles, Zones, messages/comments, activities, quests, rooms and submissions with reason and optional evidence.
+* FR-SAFE-01: Users can report profiles, Zones, messages/comments, activities, quests, quest game events and submissions with reason and optional evidence.
 * FR-SAFE-02: Users can block another user; blocked users cannot initiate contact or see private profile/activity information where technically feasible.
 * FR-SAFE-03: Users can mute Zones and hide content categories.
 * FR-SAFE-04: Moderators can hide content, warn, remove members and temporarily restrict Zone participation within their scope.
@@ -375,31 +378,29 @@ Roles are additive only where necessary and must be checked server-side for ever
 | --- | --- | --- |
 | **Technology** | **Use in Zonbify** | **Decision** |
 | **HTTP/REST or Next.js Route Handlers** | Profiles, Zones, quests, events, submissions, votes, settings and durable mutations | Primary application API. |
-| **PostgreSQL** | Persistent source of truth for users, membership, content, messages, room state, votes and rewards | Required. |
-| **WebSocket** | Bidirectional chat, presence, typing, room state and collaboration events | Add when chat/presence ships. Do not store durable state only in process memory. |
+| **PostgreSQL** | Persistent source of truth for users, membership, content, messages, game session/score state, votes and rewards | Required. |
+| **WebSocket** | Bidirectional chat, presence, typing and collaboration events | Add when chat/presence ships. Do not store durable state only in process memory. |
 | **SSE / polling** | One-way notifications or simple live updates | Acceptable lower-complexity fallback for early releases. |
 | **WebRTC** | Live audio, video and screen sharing | Use managed SFU/provider (e.g. LiveKit) in later release. |
 | **STUN/TURN** | Connectivity traversal/relay for WebRTC | Provider-managed; do not run a custom TURN fleet initially. |
 
 ## 7.2 Recommended solo-developer approach
 
-1. Release 1: no live media. Focus rooms use database-backed sessions, timer, goals and participant list. Use normal HTTP and optional SSE/polling for simple updates.
+1. Release 1: no live media. Quest games are single-player, use normal HTTP with server-created sessions and verified score submission, and optional SSE/polling only for simple updates.
 2. Release 2: add managed realtime presence/chat provider OR a small WebSocket endpoint with durable messages in PostgreSQL and external pub/sub/Redis if cross-instance fan-out is needed.
-3. Release 2/3: add LiveKit Cloud for audio/video/screen sharing. Generate short-lived room tokens server-side only after checking user and room permissions.
-4. Never put provider API secrets in browser code. Never trust a client-supplied room name, role or participant identity without server verification.
+3. Release 2/3: if live audio/video is ever introduced, add LiveKit Cloud and generate short-lived media session tokens server-side only after checking user and session permissions. The app does not implement its own SFU/TURN infrastructure.
+4. Never put provider API secrets in browser code. Never trust a client-supplied session name, role or participant identity without server verification.
 5. Build reconnect and replay: clients reconnect with last event/message cursor; missed messages are fetched from durable storage.
-6. Set quotas, room capacity, per-user connection limits and provider usage alerts before public enablement.
+6. Set quotas, session capacity, per-user connection limits and provider usage alerts before public enablement.
 
-Vercel's current documentation states that WebSockets are supported on Functions with Fluid compute, but connections are pinned to an instance, can close at function duration limits, and shared room/presence state must live outside process memory. This makes managed realtime or a carefully designed external pub/sub layer preferable for a solo developer. See the Vercel WebSockets documentation in References.
+Vercel's current documentation states that WebSockets are supported on Functions with Fluid compute, but connections are pinned to an instance, can close at function duration limits, and shared session/presence state must live outside process memory. This makes managed realtime or a carefully designed external pub/sub layer preferable for a solo developer. See the Vercel WebSockets documentation in References.
 
-## 7.3 Room event model
+## 7.3 Realtime event model
 
-* room.joined, room.left, room.presence.changed
-* chat.message.created, chat.message.edited, chat.message.deleted
-* room.timer.started, room.timer.paused, room.timer.completed
-* room.host.changed, room.locked, room.ended
+* chat.message.created, chat.message.edited, chat.message.deleted (later release)
+* game.event.started, game.event.ended, game.score.verified, game.standings.updated
 * quest.submission.created, quest.review.updated, quest.result.finalized
-* All events carry event\_id, room\_id/resource\_id, actor\_id, created\_at, schema\_version and authorization context; clients must treat events as hints and re-fetch authoritative state when needed.
+* All events carry event\_id, resource\_id, actor\_id, created\_at, schema\_version and authorization context; clients must treat events as hints and re-fetch authoritative state when needed.
 
 # 8. System architecture and technology stack
 
@@ -420,7 +421,7 @@ Use a modular monolith in one Next.js App Router repository. Keep domain modules
 | **Maps** | Leaflet + OpenStreetMap-compatible tile provider | Map UI. Do not assume OSM Foundation public tile servers are an unlimited production tile API. |
 | **Geocoding** | Provider adapter; manual city selection fallback | Do not make public Nominatim a high-volume autocomplete backend; comply with policy or use a suitable provider. |
 | **Email** | Resend or equivalent transactional email provider | Invitations, reminders, security and account emails; queue/retry and respect quotas. |
-| **Realtime** | Managed realtime provider initially; Vercel WebSockets + external pub/sub only if needed | Presence/chat/room events; durable state remains in PostgreSQL. |
+| **Realtime** | Managed realtime provider initially; Vercel WebSockets + external pub/sub only if needed | Presence/chat events; durable state remains in PostgreSQL. |
 | **Audio/video** | LiveKit Cloud or equivalent managed WebRTC SFU | Later release; provider usage costs must be monitored. |
 | **Hosting** | Vercel for Next.js | Preview deployments and production deployment; environment separation. |
 | **Monitoring** | Provider logs + Sentry or equivalent error tracking | Errors, performance, abuse and quota alerts; avoid logging sensitive data. |
@@ -442,7 +443,7 @@ src/
  quests/
  activities/
  learn/
- rooms/
+ games/
  inbox/
  profile/
  settings/
@@ -467,7 +468,7 @@ src/
  submissions/
  voting/
  learning/
- rooms/
+ games/
  messaging/
  rewards/
  moderation/
@@ -509,7 +510,7 @@ The following is a logical schema baseline. Exact column types, indexes, constra
 | **Submissions** | quest\_submissions, submission\_assets, submission\_reviews | Submission belongs to quest and participant/team; immutable submission snapshots/versioning. |
 | **Voting** | votes, vote\_eligibility\_snapshots, quest\_results, result\_adjustments | Unique voter per quest; no self-vote server check; finalized result immutable except audited adjustment. |
 | **Learning** | skill\_paths, skill\_path\_steps, learning\_resources, user\_path\_progress, mentor\_sessions, skill\_reviews | Evidence-backed badge; content source/licensing metadata. |
-| **Rooms** | rooms, room\_members, room\_sessions, room\_events | Room state persisted; short-lived presence can be ephemeral; room access checked server-side. |
+| **Quest games** | games, game\_events, game\_sessions, game\_scores | Admin-curated single-player games; verified scores only in standings; unique best score per event/user; event access checked server-side. |
 | **Communication** | zone\_posts, comments, messages (later), message\_reports | Message retention, moderation and blocking requirements before direct messaging. |
 | **Growth** | xp\_transactions, badges, badge\_awards, portfolio\_items, leaderboard\_snapshots | XP ledger immutable; unique idempotency key for each award. |
 | **Safety** | reports, moderation\_cases, moderation\_actions, blocks, mutes, appeals, audit\_logs | Audit logs append-only; restrict access to reporter and case data. |
@@ -517,8 +518,8 @@ The following is a logical schema baseline. Exact column types, indexes, constra
 
 ## 9.1 Critical constraints and indexes
 
-* Unique: users.username; (zone\_id,user\_id) membership; (activity\_id,user\_id) RSVP; (quest\_id,user\_id) participation where rules require; (quest\_id,voter\_id) vote; XP idempotency\_key; provider event ID for webhook deduplication.
-* Check constraints: capacity >= 0; start\_at < end\_at; submission\_deadline <= review/vote windows as defined; XP amount within configured bounds; visibility enum valid.
+* Unique: users.username; (zone\_id,user\_id) membership; (activity\_id,user\_id) RSVP; (quest\_id,user\_id) participation where rules require; (quest\_id,voter\_id) vote; (game\_event\_id,user\_id) best game score; XP idempotency\_key; provider event ID for webhook deduplication.
+* Check constraints: capacity >= 0; start\_at < end\_at; submission\_deadline <= review/vote windows as defined; game scores within configured bounds; XP amount within configured bounds; visibility enum valid.
 * Foreign keys should prevent orphaned membership, votes, submissions and reward records. Define deletion policy explicitly.
 * Spatial indexes for geography/geometry columns; B-tree indexes for status/date/foreign keys; partial indexes for active/public discovery.
 * Pagination must be cursor-based for feeds, messages and discovery results; avoid unbounded queries.
@@ -555,7 +556,7 @@ Use versioned route handlers under `/api/v1`. All write endpoints require authen
 | **Submissions** | POST /api/v1/quests/{id}/submissions; PATCH /api/v1/submissions/{id}; POST /review | Evidence and review. |
 | **Voting** | POST /api/v1/quests/{id}/votes; DELETE /api/v1/quests/{id}/votes/{submissionId} | Eligible voting; no client-calculated results. |
 | **Learning** | GET/POST /api/v1/skill-paths; POST /api/v1/paths/{id}/progress; POST /api/v1/skill-reviews | Skill paths and evidence. |
-| **Rooms** | POST /api/v1/rooms; POST /api/v1/rooms/{id}/join-token; POST /api/v1/rooms/{id}/end | Room creation and provider token issuance. |
+| **Quest games** | GET/POST /api/v1/games (admin); GET/POST /api/v1/game-events; POST /api/v1/game-events/{id}/sessions; POST /api/v1/game-sessions/{id}/score | Admin game catalog, community game events, play sessions and verified score submission. |
 | **Reports** | POST /api/v1/reports; GET /api/v1/moderation/queue; POST /api/v1/moderation/cases/{id}/action | Trust and safety workflows. |
 | **Notifications** | GET /api/v1/notifications; POST /api/v1/notifications/{id}/read; PATCH /api/v1/notification-preferences | In-app notification lifecycle. |
 | **Uploads** | POST /api/v1/uploads/signature; POST /api/v1/uploads/complete | Secure signed media uploads and asset association. |
@@ -566,7 +567,7 @@ Use versioned route handlers under `/api/v1`. All write endpoints require authen
 * Use HTTP status codes correctly; 401 unauthenticated, 403 unauthorized, 404 unavailable/not visible, 409 conflict, 422 validation failure, 429 rate limited.
 * Use cursor pagination with stable sort keys.
 * Use idempotency keys for actions that can be retried (votes, result finalization, payments if ever introduced, webhook processing).
-* Never trust user\_id, role, Zone ID access, room ID or reward values supplied by client without server-side verification.
+* Never trust user\_id, role, Zone ID access, game session ID, score or reward values supplied by client without server-side verification.
 * Publish OpenAPI specification once route set stabilizes; keep API versioning and migrations backward compatible.
 
 # 11. External APIs, services and free-tier strategy
@@ -649,7 +650,7 @@ CRON\_SECRET=
 WEBHOOK\_SIGNING\_SECRET=
 RATE\_LIMIT\_BACKEND\_URL=
 FEATURE\_REALTIME\_CHAT=false
-FEATURE\_LIVE\_ROOMS=false
+FEATURE\_LIVE\_ROOMS=false # legacy; focus rooms dropped, live media is later release
 FEATURE\_PEOPLE\_RADAR=false
 
 Rules: only variables prefixed `NEXT\_PUBLIC\_` are bundled for browser use. Never prefix database URLs, OAuth secrets, Cloudinary API secret, email keys, LiveKit secret or webhook secrets with `NEXT\_PUBLIC\_`. Maintain separate development, preview and production values. Validate env at startup with Zod and fail fast when a required production variable is missing.
@@ -664,17 +665,17 @@ Rules: only variables prefixed `NEXT\_PUBLIC\_` are bundled for browser use. Nev
 6. Configure transactional email domain and DNS records; use verified sender.
 7. Configure monitoring project and scrub PII from event payloads.
 8. Only when enabling realtime: configure provider, authorized origins, token endpoint and quotas.
-9. Only when enabling video: configure LiveKit project, webhook signature verification and server-generated short-lived room tokens.
+9. Only when enabling video (later release): configure LiveKit project, webhook signature verification and server-generated short-lived media session tokens.
 
 # 12. Security, privacy and legal requirements
 
 ## 12.1 Security baseline
 
 * HTTPS everywhere; secure cookies; strict session configuration; rotate secrets on compromise.
-* Server-side authorization for every read/write involving private Zones, members, submissions, room access, messages and moderation.
+* Server-side authorization for every read/write involving private Zones, members, submissions, game event/session access, messages and moderation.
 * Use parameterized SQL through `pg`; never concatenate untrusted SQL fragments.
 * Validate every request with Zod on the server; client validation is usability only.
-* Apply rate limits to login/callback flows, username changes, Zone creation, invites, comments, reports, votes, uploads, geocoding and room token issuance.
+* Apply rate limits to login/callback flows, username changes, Zone creation, invites, comments, reports, votes, uploads, geocoding, game sessions and game score submissions.
 * CSRF protection for state-changing cookie-authenticated requests; safe CORS policy; validate Origin where appropriate.
 * Use CSP, HSTS, frame protections, MIME sniffing protections, Referrer-Policy and restrictive Permissions-Policy.
 * Protect against XSS: escape user content, sanitize any allowed rich text, disallow arbitrary HTML and dangerous embeds.
@@ -756,7 +757,7 @@ The initial product recommendation is adults-only (18+) to reduce child-safety c
 
 # 14. Monetization and business model
 
-The core community experience should remain free: create/join basic Zones, discover opportunities, join ordinary quests, use basic focus rooms, submit work, vote under rules and earn XP/badges. Revenue should come from optional organizational value and services, never from selling competitive advantage.
+The core community experience should remain free: create/join basic Zones, discover opportunities, join ordinary quests, play community quest games, submit work, vote under rules and earn XP/badges. Revenue should come from optional organizational value and services, never from selling competitive advantage.
 
 |  |  |  |  |
 | --- | --- | --- | --- |
@@ -765,7 +766,7 @@ The core community experience should remain free: create/join basic Zones, disco
 | **Organization plans** | Institutions and companies | Managed private Zones, SSO later, admin controls, reporting and program dashboards | Clear data ownership, privacy terms and export capability. |
 | **Sponsored quests** | Companies, foundations, local institutions | Prize funding, challenge sponsorship, materials or project grants | Sponsor disclosure; no hidden influence over votes; sponsor cannot buy winner status. |
 | **Workshops and mentorship** | Learners or institutions | Paid expert-led sessions, workshops and mentor services | Transparent price, cancellation/refund terms, revenue-share terms and quality controls. |
-| **Premium individual plan (later)** | Power users | Advanced portfolio customization, private room features or personal analytics | No pay-to-win, no voting boosts, no XP purchase, no hidden ranking advantage. |
+| **Premium individual plan (later)** | Power users | Advanced portfolio customization, private game event features or personal analytics | No pay-to-win, no voting boosts, no XP purchase, no hidden ranking advantage. |
 | **Recruiting / opportunity partnerships (later)** | Employers and organizations | Opt-in access to portfolios or challenge programs | Explicit user consent; no sale of private profile/location data. |
 
 ## 14.1 Free-first policy
@@ -794,7 +795,7 @@ Weekly Active Contributors (WAC): unique users who complete a meaningful action 
 | **Activation** | New users joining a relevant Zone or first activity within 7 days | Whether onboarding and discovery produce a useful first action. |
 | **Contribution** | Joined quest → valid submission conversion | Whether quests are clear and achievable. |
 | **Retention** | Users who complete a second meaningful action without personal reminder | Whether the product creates repeat value. |
-| **Community health** | Active Zones with at least one event/quest/room per week | Whether Zones are alive, not empty directories. |
+| **Community health** | Active Zones with at least one event/quest/game event per week | Whether Zones are alive, not empty directories. |
 | **Learning** | Skill Path step completion and reviewed evidence | Whether learning produces demonstrable progress. |
 | **Collaboration** | Team quests with contributions from 2+ members | Whether people actually work together. |
 | **Safety** | Report volume, response time, repeat offender rate, appeal overturn rate | Whether safety operations are effective and fair. |
@@ -821,14 +822,14 @@ Pilot targets are hypotheses, not promises: launch with 3–5 seeded Zones, 30�
 * Individual/team quests, manual teams, submissions, evidence review and community voting.
 * XP ledger, badges, basic portfolio and leaderboards.
 * Basic notifications, report/block/mute, moderation queue and admin tools.
-* Focus rooms with shared timer/goals and participant list; no live media.
+* Admin-curated single-player quest games and community game events with server-verified scores; no live media.
 * Terms, privacy, safety policy, deletion/export path, backup and restore runbook.
 
 ## Release 2 — Learning and realtime collaboration
 
 * Skill Paths, curated resources, practice quests and mentor reviews.
 * Zone discussion improvements and managed realtime presence/chat.
-* Study/Build rooms with text chat, session history and room moderation.
+* Multiplayer/head-to-head quest games, game chat and seasonal game championships (single-player quest game events remain the pilot scope).
 * Optional LiveKit audio/video/screen sharing behind feature flag and usage limits.
 * Email reminders, waitlists and recurring quest instances.
 
@@ -873,7 +874,7 @@ Pilot targets are hypotheses, not promises: launch with 3–5 seeded Zones, 30�
 6. A moderator can review a submission; eligible members can vote without self-voting or duplicate votes.
 7. Quest finalization is server-side, repeatable without duplicate results/XP, and generates an auditable result.
 8. A user can earn XP and badges from defined actions and see the source in activity history.
-9. A member can create/join a focus room with shared timer/goals without camera/microphone permission.
+9. A member can play an admin-added single-player quest game in a community game event, with a server-verified score and event standings.
 10. A user can block/report another user and moderators can process a report with audit history.
 11. Exact user location is never exposed in public profile, discovery result or map response.
 12. All primary flows work on mobile and desktop; errors, empty states and permission denials are handled.
@@ -935,12 +936,12 @@ Pilot targets are hypotheses, not promises: launch with 3–5 seeded Zones, 30�
 | --- | --- | --- |
 | **Risk / assumption** | **Impact** | **Mitigation / decision** |
 | **Cold-start problem: no Zones or activities nearby** | Users see an empty app and leave | Start in one campus/city; seed 3–5 active Zones, leaders and weekly schedule before public launch. |
-| **Feature sprawl** | Solo developer cannot ship or maintain all modules | Release gates; focus rooms first; defer video, DMs, AI, payments and advanced matching. |
+| **Feature sprawl** | Solo developer cannot ship or maintain all modules | Release gates; single-player quest games first; defer live multiplayer, video, DMs, AI, payments and advanced matching. |
 | **Location misuse or stalking** | Physical safety and privacy harm | Approximate location, opt-in people visibility, no live tracking, block/report and venue access rules. |
 | **Abusive or unsafe quests** | Users may be encouraged into dangerous activity | Quest safety rules, pre-publication review, report flow and prohibited activity taxonomy. |
 | **Vote manipulation / popularity bias** | Unfair results and loss of trust | Eligibility snapshot, no self-vote, unique DB constraints, hidden totals option, deterministic tie-breaks and judge review. |
 | **Free-tier limits or provider changes** | Unexpected outage or cost | Provider adapters, quota alerts, feature flags, budget ceilings and upgrade plan. |
-| **WebRTC complexity/cost** | High solo-dev operations burden | Managed SFU; focus rooms without media first; concurrency caps. |
+| **WebRTC complexity/cost** | High solo-dev operations burden | Managed SFU; live media out of the pilot; concurrency caps. |
 | **Copyright and unsafe uploads** | Legal and security exposure | Allowed types, upload validation, user reporting, takedown process and source licensing. |
 | **Weak differentiation** | Users choose established products | Validate the complete learn→collaborate→do→prove journey; don't compete as a generic chat or event app. |
 | **Privacy-law change or non-compliance** | Regulatory and trust risk | Legal review against current India DPDP commencement timeline and other applicable laws. |
@@ -954,7 +955,7 @@ Pilot targets are hypotheses, not promises: launch with 3–5 seeded Zones, 30�
 * Community-created problems can become leader-approved quests.
 * Individual and team participation are supported.
 * Digital XP/badges are the default rewards; no automated cash payouts in MVP.
-* Focus rooms launch before live audio/video.
+* Single-player quest games are in the pilot; focus rooms are dropped and live audio/video is deferred to a later release.
 * WebRTC is managed by a provider if/when introduced; no custom SFU.
 * Core platform is free to create and join during the pilot; monetization is optional and non-pay-to-win.
 
@@ -982,7 +983,8 @@ Pilot targets are hypotheses, not promises: launch with 3–5 seeded Zones, 30�
 | **Activity** | A scheduled online, offline or hybrid event/meetup. |
 | **Team** | A group of members collaborating on a quest or project. |
 | **Submission** | A participant's evidence or deliverable for a specific quest. |
-| **Zone Room** | A live or scheduled collaboration space for focus, study, build or workshop. |
+| **Quest game** | A small admin-added single-player casual game (for example 2048, tic-tac-toe or a puzzle) played inside a community event. |
+| **Game event** | A time-bound event created by a community admin around a quest game, with eligibility, attempt limits and verified-score standings. |
 | **Skill Path** | A structured learning journey with resources, practice and demonstrated outcomes. |
 | **XP** | Non-cash progression points recorded in an auditable ledger. |
 | **Badge** | An achievement with explicit criteria and evidence. |
