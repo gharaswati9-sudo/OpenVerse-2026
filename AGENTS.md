@@ -34,6 +34,7 @@ Next.js App Router, TypeScript (strict), **vanilla CSS** under `styles/css/` (no
 - Put non-mandatory tool configs under `configs/` (vitest, playwright, commitlint, lint-staged, etc.) and point to them from `package.json` scripts and husky hooks.
 - Keep only framework-required files at the root (`package.json`, `next.config.ts`, `tsconfig.json`, dotfiles, and the planning docs). Do not dump new configs, scripts or notes in the root.
 - Keep module public entry files (`src/modules/<module>/{service,repository}.ts`) as thin facades when splitting large implementations; put cohesive implementation files in sibling folders and preserve existing public exports and import paths.
+- Code quality: oversized modules (>1,000 lines) should be split into cohesive sibling files behind unchanged facade exports; avoid mechanical splits without clear responsibility boundaries.
 
 ## Verification pace (manual checks only)
 
