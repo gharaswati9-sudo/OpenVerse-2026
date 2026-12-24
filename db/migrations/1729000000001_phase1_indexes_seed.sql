@@ -1,4 +1,4 @@
--- Migration 2: Phase 1 indexes and reference skills (mirrors db/indexes.db + db/seed.db)
+-- Migration 2: Phase 1 indexes and reference skills (mirrors the split files under db/indexes/ and db/seeds/)
 
 BEGIN;
 

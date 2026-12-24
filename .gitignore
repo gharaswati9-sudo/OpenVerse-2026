@@ -11,3 +11,4 @@ playwright-report/
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+db/reset.db

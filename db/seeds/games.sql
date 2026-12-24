@@ -1,41 +1,5 @@
--- Zonbify Phase 1 seed (run after schema.db and indexes.db)
--- Safe to re-run: inserts reference skills only, no fake users.
-
-BEGIN;
-
-INSERT INTO skills (name, slug) VALUES
-  ('Web development', 'web-development'),
-  ('JavaScript', 'javascript'),
-  ('TypeScript', 'typescript'),
-  ('Python', 'python'),
-  ('UI design', 'ui-design'),
-  ('Graphic design', 'graphic-design'),
-  ('Public speaking', 'public-speaking'),
-  ('Project management', 'project-management'),
-  ('Community organizing', 'community-organizing'),
-  ('Photography', 'photography'),
-  ('Video editing', 'video-editing'),
-  ('Data analysis', 'data-analysis'),
-  ('Writing', 'writing'),
-  ('Marketing', 'marketing'),
-  ('Event planning', 'event-planning'),
-  ('Sustainability', 'sustainability'),
-  ('Electronics', 'electronics'),
-  ('3D printing', '3d-printing'),
-  ('Fundraising', 'fundraising'),
-  ('Facilitation', 'facilitation')
-ON CONFLICT (name) DO NOTHING;
-
-
-INSERT INTO badges (key, name, description, version, criteria, evidence_required) VALUES
-  ('quest_completed', 'Quest finisher', 'Completed an approved quest submission with verified evidence.', 1, '{"type":"approved_submission"}'::jsonb, true)
-ON CONFLICT (key) DO NOTHING;
-
-COMMIT;
-
--- ---------------------------------------------------------------------------
--- Phase 4 seed: curated quest games and default feature flags
--- ---------------------------------------------------------------------------
+-- Zonbify seed: curated quest games.
+-- Part of the split Zonbify database scripts. Run files in order; see db/README.md.
 
 BEGIN;
 
@@ -85,10 +49,5 @@ INSERT INTO games (slug, name, description, rules, game_type, difficulty, config
     4
   )
 ON CONFLICT (slug) DO NOTHING;
-
-INSERT INTO feature_flags (key, enabled, description) VALUES
-  ('quest_games', true, 'Community quest game events and in-app single-player games.'),
-  ('email_notifications', true, 'Transactional email delivery from the job outbox when RESEND_API_KEY is configured.')
-ON CONFLICT (key) DO NOTHING;
 
 COMMIT;

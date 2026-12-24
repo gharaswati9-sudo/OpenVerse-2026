@@ -169,8 +169,8 @@ Restore test procedure (owner, on a separate database/branch):
 
 ## 4. Migrations, deployment and rollback
 
-Existing SQL migrations are in `db/migrations/` and mirrored in `db/schema.db`,
-`db/indexes.db` and `db/seed.db`.
+Existing SQL migrations are in `db/migrations/`. Fresh-install scripts are split
+under `db/schema/`, `db/indexes/` and `db/seeds/`; see `db/README.md`.
 
 - **Migration rule:** additive schema first (add nullable columns/tables/indexes
   safely), deploy compatible code, then remove old columns/data in a later
@@ -187,7 +187,7 @@ Existing SQL migrations are in `db/migrations/` and mirrored in `db/schema.db`,
   on production without explicit approval.
 - Each migration should be reviewed for: transaction wrapper, `IF NOT EXISTS`
   idempotency, indexes for new query paths, foreign keys/deletion policy,
-  rollback approach and mirrored updates in `db/*.db`.
+  rollback approach and matching updates in the split `db/schema/`, `db/indexes/` and `db/seeds/` files.
 
 ## 5. CI/CD and post-deploy smoke
 

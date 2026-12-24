@@ -44,11 +44,11 @@ In production (e.g. Vercel) add the same names in the project's Environment Vari
    - Copy the **Pooled connection** string → `NEON_DATABASE_URL` (app runtime).
    - Copy the **Direct connection** string (toggle "Pooled connection" off) → `NEON_DATABASE_URL_UNPOOLED` (migrations/SQL).
 4. Optional test database: in Neon, **Branches → Create branch** named `test`; copy its direct URL → `TEST_DATABASE_URL`.
-5. Run the Phase 1 SQL files in the Neon SQL Editor **in order**:
-   1. `db/schema.db`
-   2. `db/indexes.db`
-   3. `db/seed.db`
-   (They are plain SQL; the `.db` extension is just a filename. Or use `npm run migrate:up` with `.env` loaded.)
+5. Apply the schema SQL files in the Neon SQL Editor **in order**:
+   1. every file in `db/schema/` in filename order (`001`–`019`, then `090`–`093`)
+   2. every file in `db/indexes/`
+   3. every file in `db/seeds/`
+   (They are plain SQL. Or use `npm run migrate:up` with `.env` loaded. See `db/README.md`.)
 6. URL format: `postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require`.
 
 ## MapTiler (free tiles)

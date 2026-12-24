@@ -89,7 +89,7 @@ Next.js App Router, TypeScript (strict), **vanilla CSS** under `styles/css/` (no
 - Do **not** build anything belonging to Phases 2–5 while in Phase 1. Keep code modular and leave room for next phases.
 - Anything that belongs to a later phase renders a shared `PlannedCard` saying **"Planned in Phase N"** (N = 2, 3, 4 or 5; use "Planned after Phase 5" for Release 2 learning features).
 - Loading states use the shared `LoadingState` component with the centered Diamond pixel loader (`src/components/states/Diamond.tsx`); `react-spinners` remains installed for later use.
-- Real DB scripts for Neon live in `db/schema.db`, `db/indexes.db`, `db/seed.db` (SQL content, run manually in Neon in that order) and are mirrored under `db/migrations/`.
+- Real DB scripts for Neon live in `db/schema/`, `db/indexes/` and `db/seeds/` (SQL content, run in filename order and then directory order) and historical upgrades live under `db/migrations/`. See `db/README.md`. `db/reset.db` is local-only and gitignored; never point it at Neon or production.
 
 ## Following PHASES.md
 

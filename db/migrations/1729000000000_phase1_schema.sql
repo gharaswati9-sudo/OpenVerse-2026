@@ -1,4 +1,4 @@
--- Migration 1: Phase 1 schema (mirrors db/schema.db)
+-- Migration 1: Phase 1 schema (mirrors the split files under db/schema/)
 
 BEGIN;
 
