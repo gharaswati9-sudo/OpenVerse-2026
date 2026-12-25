@@ -20,8 +20,7 @@
     "smoke": "node scripts/smoke-check.mjs",
     "migrate:new": "node-pg-migrate create --migrations-dir db/migrations --migration-file-language sql",
     "migrate:up": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir db/migrations --database-url-var NEON_DATABASE_URL_UNPOOLED",
-    "migrate:down": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down --migrations-dir db/migrations --database-url-var NEON_DATABASE_URL_UNPOOLED",
-    "prepare": "husky"
+    "migrate:down": "node --env-file=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js down --migrations-dir db/migrations --database-url-var NEON_DATABASE_URL_UNPOOLED"
   },
   "dependencies": {
     "@auth/pg-adapter": "^1.11.3",
