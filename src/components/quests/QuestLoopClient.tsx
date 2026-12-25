@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FormErrorSummary } from "@/components/forms/FormErrorSummary";
 import { MaterialIcon } from "@/components/layout/MaterialIcon";
 import { ReportForm } from "@/components/safety/ReportForm";
-import { apiRequest, firstFieldError, type ApiResult } from "@/lib/client-api";
+import { apiRequest, type ApiResult } from "@/lib/client-api";
 import { formatUtcDateTime } from "@/lib/time";
 import { EvidenceUpload } from "@/components/uploads/EvidenceUpload";
 
@@ -81,6 +82,7 @@ interface QuestLoopClientProps {
   problems: QuestProblemItem[];
   quests: QuestItem[];
   uploadsEnabled: boolean;
+  initialZoneId?: string | null;
 }
 
 const PROBLEM_STATUS_OPTIONS = [
@@ -107,7 +109,13 @@ function toIsoOrUndefined(value: FormDataEntryValue | null): string | undefined 
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-export function QuestLoopClient({ zones, problems, quests, uploadsEnabled }: QuestLoopClientProps) {
+export function QuestLoopClient({
+  zones,
+  problems,
+  quests,
+  uploadsEnabled,
+  initialZoneId,
+}: QuestLoopClientProps) {
   const router = useRouter();
   const [active, setActive] = useState<"problems" | "quests">("problems");
   const [busy, setBusy] = useState(false);
@@ -130,7 +138,7 @@ export function QuestLoopClient({ zones, problems, quests, uploadsEnabled }: Que
     const result = await work();
     setBusy(false);
     if (!result.ok) {
-      notify(firstFieldError(result, "reason") ?? result.message, "error");
+      notify(result.message, "error");
       return false;
     }
     notify(successText);
@@ -240,15 +248,10 @@ export function QuestLoopClient({ zones, problems, quests, uploadsEnabled }: Que
         </button>
       </div>
 
-      {message ? (
-        <div
-          className={
-            message.tone === "error"
-              ? "form-status form-status-error"
-              : "form-status form-status-info"
-          }
-          role={message.tone === "error" ? "alert" : "status"}
-        >
+      {message?.tone === "error" ? (
+        <FormErrorSummary title="Could not complete that action" message={message.text} />
+      ) : message ? (
+        <div className="form-status form-status-info" role="status">
           {message.text}
         </div>
       ) : null}
@@ -493,7 +496,7 @@ export function QuestLoopClient({ zones, problems, quests, uploadsEnabled }: Que
               <fieldset className="quest-form-grid" disabled={busy}>
                 <label>
                   Zone
-                  <select name="zoneId" required>
+                  <select name="zoneId" required defaultValue={initialZoneId ?? undefined}>
                     {managedZones.map((zone) => (
                       <option key={zone.id} value={zone.id}>
                         {zone.name}
@@ -685,40 +688,34 @@ export function QuestLoopClient({ zones, problems, quests, uploadsEnabled }: Que
               <p>Post a problem, then an authorized Zone leader can convert it into a quest.</p>
             </div>
           ) : (
-            <div className="quest-grid">
+            <div className="quest-list">
               {quests.map((quest) => (
-                <article className="card quest-card" key={quest.id}>
-                  <div className="quest-card-head">
-                    <span className="quest-status">{quest.statusLabel}</span>
+                <Link href={`/quests/${quest.id}`} className="quest-row" key={quest.id}>
+                  <span className="quest-status">{quest.statusLabel}</span>
+                  <div className="quest-row-main">
+                    <h2>{quest.title}</h2>
+                    <p>{quest.goal}</p>
+                    <div className="quest-meta">
+                      <span>{quest.questType}</span>
+                      <span>{quest.format}</span>
+                      <span>{quest.mode}</span>
+                      <span>{quest.participantCount} joined</span>
+                      <span>{quest.submissionCount} submissions</span>
+                    </div>
+                  </div>
+                  <div className="quest-row-side">
                     <span className="muted">{quest.zoneName}</span>
+                    <span className="muted">
+                      Submit by {formatUtcDateTime(quest.submissionDeadline)}
+                    </span>
+                    <span className="muted">
+                      Vote closes {formatUtcDateTime(quest.votingDeadline)}
+                    </span>
+                    <span className="quest-row-cta" aria-hidden="true">
+                      Open quest →
+                    </span>
                   </div>
-                  <h2>
-                    <Link href={`/quests/${quest.id}`} className="quest-title-link">
-                      {quest.title}
-                    </Link>
-                  </h2>
-                  <p>{quest.goal}</p>
-                  <div className="quest-meta">
-                    <span>{quest.questType}</span>
-                    <span>{quest.format}</span>
-                    <span>{quest.mode}</span>
-                    <span>{quest.participantCount} joined</span>
-                    <span>{quest.submissionCount} submissions</span>
-                  </div>
-                  <dl className="quest-deadlines">
-                    <div>
-                      <dt>Submit by</dt>
-                      <dd>{formatUtcDateTime(quest.submissionDeadline)}</dd>
-                    </div>
-                    <div>
-                      <dt>Vote closes</dt>
-                      <dd>{formatUtcDateTime(quest.votingDeadline)}</dd>
-                    </div>
-                  </dl>
-                  <Link href={`/quests/${quest.id}`} className="btn btn-primary btn-sm">
-                    Open quest
-                  </Link>
-                </article>
+                </Link>
               ))}
             </div>
           )}

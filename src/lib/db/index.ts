@@ -1,4 +1,5 @@
 import "server-only";
+import net from "node:net";
 import pg from "pg";
 import type { PoolClient, QueryResult, QueryResultRow } from "pg";
 import { env } from "@/lib/env";
@@ -7,23 +8,60 @@ import { normalizePgConnectionString } from "@/lib/db/connection";
 
 const { Pool } = pg;
 
-const globalForDb = globalThis as unknown as { zonbifyPool?: pg.Pool };
+// Every new pg connection pays TCP + TLS + SCRAM round-trips against the
+// remote pooler. Node's happy-eyeballs autoSelectFamily races multiple
+// addresses with a 250ms attempt timeout, which is shorter than a typical
+// cross-region RTT, so it retries addresses and delays connect by ~0.5-1s.
+if (typeof net.setDefaultAutoSelectFamily === "function") {
+  net.setDefaultAutoSelectFamily(false);
+}
+
+const globalForDb = globalThis as unknown as {
+  zonbifyPool?: pg.Pool;
+  zonbifyPoolWarmed?: boolean;
+};
+
+const POOL_MAX = 12;
+const WARM_CONNECTIONS = 8;
+
+function warmPool(pool: pg.Pool) {
+  for (let index = 0; index < WARM_CONNECTIONS; index += 1) {
+    void pool
+      .connect()
+      .then((client) => client.release())
+      .catch(() => undefined);
+  }
+}
 
 export function getPool(): pg.Pool {
   if (!globalForDb.zonbifyPool) {
     const pool = new Pool({
       connectionString: normalizePgConnectionString(env.NEON_DATABASE_URL),
-      max: 5,
-      idleTimeoutMillis: 10_000,
+      max: POOL_MAX,
+      min: WARM_CONNECTIONS,
+      idleTimeoutMillis: 0,
       connectionTimeoutMillis: 15_000,
       keepAlive: true,
-      keepAliveInitialDelayMillis: 5_000,
+      keepAliveInitialDelayMillis: 1_000,
     });
     pool.on("error", (error) => {
       const code = (error as NodeJS.ErrnoException).code ?? error.name;
-      logEvent("error", "db.idle_client_error", { code });
+      logEvent("info", "db.pool_idle_client_error", { code });
     });
     globalForDb.zonbifyPool = pool;
+  } else {
+    const options = globalForDb.zonbifyPool.options as {
+      max?: number;
+      min?: number;
+      idleTimeoutMillis?: number | null;
+    };
+    options.max = POOL_MAX;
+    options.min = WARM_CONNECTIONS;
+    options.idleTimeoutMillis = 0;
+  }
+  if (process.env.NODE_ENV === "development" && !globalForDb.zonbifyPoolWarmed) {
+    globalForDb.zonbifyPoolWarmed = true;
+    warmPool(globalForDb.zonbifyPool);
   }
   return globalForDb.zonbifyPool;
 }

@@ -36,7 +36,9 @@ import {
 } from "@/modules/discovery/schema";
 import type {
   DiscoveryActivityItem,
+  DiscoveryMapPoints,
   DiscoveryPageData,
+  DiscoveryQuestItem,
   DiscoveryResult,
   DiscoveryZoneItem,
   LocationSearchResult,
@@ -49,6 +51,8 @@ import * as zonesRepository from "@/modules/zones/repository";
 import { toZoneSummary } from "@/modules/zones/service";
 import { ACCESSIBILITY_KEYS } from "@/modules/activities/policy";
 import { isUniqueViolation } from "@/modules/shared/events";
+import { toQuestSummary } from "@/modules/quests/service/mappers";
+import type { QuestRow } from "@/modules/quests/repository";
 
 const GEOCODE_TTL_DAYS = 30;
 
@@ -420,6 +424,25 @@ export interface DiscoveryOutcome {
   pref: LocationPreferenceRecord;
 }
 
+function toDiscoveryQuest(
+  row: QuestRow & {
+    area_label: string | null;
+    lat_coarse: string | number | null;
+    lng_coarse: string | number | null;
+  },
+  distanceBand: DiscoveryQuestItem["distanceBand"],
+): DiscoveryQuestItem {
+  const lat = row.lat_coarse === null ? null : Number(row.lat_coarse);
+  const lng = row.lng_coarse === null ? null : Number(row.lng_coarse);
+  return {
+    ...toQuestSummary(row),
+    areaLabel: row.area_label,
+    latCoarse: lat !== null && Number.isFinite(lat) ? lat : null,
+    lngCoarse: lng !== null && Number.isFinite(lng) ? lng : null,
+    distanceBand,
+  };
+}
+
 async function runDiscovery(
   viewerId: string,
   pref: LocationPreferenceRecord,
@@ -440,10 +463,10 @@ async function runDiscovery(
 
   const wantsZones = kind === "all" || kind === "zones";
   const wantsActivities = kind === "all" || kind === "activities";
+  const wantsQuests = kind === "all" || kind === "quests";
 
-  // ---- Zones -------------------------------------------------------------
-  let zonesResult: DiscoveryResult["zones"] = null;
-  if (wantsZones) {
+  const loadZones = async (): Promise<DiscoveryResult["zones"]> => {
+    if (!wantsZones) return null;
     if (anchor.mode === "area" && anchor.point && anchor.box) {
       const decoded = decodeCursor(parsed.cursor);
       const cursor =
@@ -463,7 +486,7 @@ async function runDiscovery(
       const rows = await repository.discoverZonesNear(filters);
       const hasMore = rows.length > limit;
       const page = hasMore ? rows.slice(0, limit) : rows;
-      const items = await Promise.all(
+      const items: DiscoveryZoneItem[] = await Promise.all(
         page.map(async (row): Promise<DiscoveryZoneItem> => {
           const record = await zonesRepository.mapZoneRow(row);
           return {
@@ -473,46 +496,44 @@ async function runDiscovery(
         }),
       );
       const last = page[page.length - 1];
-      zonesResult = {
+      return {
         items,
         nextCursor:
           hasMore && last ? encodeCursor({ d: Number(last.distance_km), id: last.id }) : null,
       };
-    } else {
-      const decoded = decodeCursor(parsed.cursor);
-      const cursor =
-        decoded && typeof decoded.c === "string" && cursorUuid(decoded.id)
-          ? { createdAt: decoded.c, id: decoded.id as string }
-          : null;
-      const rows = await repository.discoverZonesGlobal({
-        viewerId,
-        category,
-        q: parsed.q,
-        cursor,
-        limit: limit + 1,
-      });
-      const hasMore = rows.length > limit;
-      const page = hasMore ? rows.slice(0, limit) : rows;
-      const items = await Promise.all(
-        page.map(async (row): Promise<DiscoveryZoneItem> => {
-          const record = await zonesRepository.mapZoneRow(row);
-          return { ...toZoneSummary(record), distanceBand: null };
-        }),
-      );
-      const last = page[page.length - 1];
-      zonesResult = {
-        items,
-        nextCursor:
-          hasMore && last
-            ? encodeCursor({ c: new Date(last.created_at).toISOString(), id: last.id })
-            : null,
-      };
     }
-  }
+    const decoded = decodeCursor(parsed.cursor);
+    const cursor =
+      decoded && typeof decoded.c === "string" && cursorUuid(decoded.id)
+        ? { createdAt: decoded.c, id: decoded.id as string }
+        : null;
+    const rows = await repository.discoverZonesGlobal({
+      viewerId,
+      category,
+      q: parsed.q,
+      cursor,
+      limit: limit + 1,
+    });
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const items: DiscoveryZoneItem[] = await Promise.all(
+      page.map(async (row): Promise<DiscoveryZoneItem> => {
+        const record = await zonesRepository.mapZoneRow(row);
+        return { ...toZoneSummary(record), distanceBand: null };
+      }),
+    );
+    const last = page[page.length - 1];
+    return {
+      items,
+      nextCursor:
+        hasMore && last
+          ? encodeCursor({ c: new Date(last.created_at).toISOString(), id: last.id })
+          : null,
+    };
+  };
 
-  // ---- Activities --------------------------------------------------------
-  let activitiesResult: DiscoveryResult["activities"] = null;
-  if (wantsActivities) {
+  const loadActivities = async (): Promise<DiscoveryResult["activities"]> => {
+    if (!wantsActivities) return null;
     const onlineOnly = parsed.mode === "online";
     const useNear = anchor.mode === "area" && anchor.point && anchor.box && !onlineOnly;
     const decoded = decodeCursor(parsed.cursor);
@@ -542,39 +563,87 @@ async function runDiscovery(
         distanceBand: bandForOrder(Number(row.band_order ?? 0)),
       }));
       const last = page[page.length - 1];
-      activitiesResult = {
+      return {
         items,
         nextCursor:
           hasMore && last ? encodeCursor({ d: Number(last.distance_km), id: last.id }) : null,
       };
-    } else {
+    }
+    filters.cursor =
+      decoded && typeof decoded.s === "string" && cursorUuid(decoded.id)
+        ? { startAt: decoded.s, id: decoded.id as string }
+        : null;
+    const rows = onlineOnly
+      ? await repository.discoverOnlineActivities(filters)
+      : await repository.discoverActivitiesByTime(filters);
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const items: DiscoveryActivityItem[] = page.map((row) => ({
+      ...activitySummaryFromRow(row, viewerId),
+      distanceBand: null,
+    }));
+    const last = page[page.length - 1];
+    return {
+      items,
+      nextCursor:
+        hasMore && last
+          ? encodeCursor({ s: new Date(last.start_at).toISOString(), id: last.id })
+          : null,
+    };
+  };
+
+  const loadQuests = async (): Promise<DiscoveryResult["quests"]> => {
+    if (!wantsQuests) return null;
+    const filters: repository.QuestDiscoveryFilters = {
+      viewerId,
+      point: anchor.point,
+      radiusKm: anchor.radiusKm,
+      box: anchor.box,
+      category,
+      mode: parsed.mode,
+      q: parsed.q,
+      cursor: null,
+      limit: limit + 1,
+    };
+    const decoded = decodeCursor(parsed.cursor);
+    if (anchor.mode === "area" && anchor.point && anchor.box) {
       filters.cursor =
-        decoded && typeof decoded.s === "string" && cursorUuid(decoded.id)
-          ? { startAt: decoded.s, id: decoded.id as string }
+        decoded && typeof decoded.d === "number" && cursorUuid(decoded.id)
+          ? { distanceKm: decoded.d, id: decoded.id as string }
           : null;
-      const rows = onlineOnly
-        ? await repository.discoverOnlineActivities(filters)
-        : await repository.discoverActivitiesByTime(filters);
+      const rows = await repository.discoverQuestsNear(filters);
       const hasMore = rows.length > limit;
       const page = hasMore ? rows.slice(0, limit) : rows;
-      const items: DiscoveryActivityItem[] = page.map((row) => ({
-        ...activitySummaryFromRow(row, viewerId),
-        distanceBand: null,
-      }));
+      const items = page.map((row) =>
+        toDiscoveryQuest(row, bandForOrder(Number(row.band_order ?? 0))),
+      );
       const last = page[page.length - 1];
-      activitiesResult = {
+      return {
         items,
         nextCursor:
-          hasMore && last
-            ? encodeCursor({ s: new Date(last.start_at).toISOString(), id: last.id })
-            : null,
+          hasMore && last ? encodeCursor({ d: Number(last.distance_km), id: last.id }) : null,
       };
     }
-  }
+    filters.cursor =
+      decoded && typeof decoded.s === "string" && cursorUuid(decoded.id)
+        ? { startAt: decoded.s, id: decoded.id as string }
+        : null;
+    const rows = await repository.discoverQuestsGlobal(filters);
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const items = page.map((row) => toDiscoveryQuest(row, null));
+    const last = page[page.length - 1];
+    return {
+      items,
+      nextCursor:
+        hasMore && last
+          ? encodeCursor({ s: new Date(last.submission_deadline).toISOString(), id: last.id })
+          : null,
+    };
+  };
 
-  // ---- People layer (flag + explicit opt-in only) ------------------------
-  let people: PeopleLayerItem[] | null = null;
-  if (flags && anchor.mode === "area" && anchor.point && anchor.box) {
+  const loadPeople = async (): Promise<PeopleLayerItem[] | null> => {
+    if (!(flags && anchor.mode === "area" && anchor.point && anchor.box)) return null;
     const rows = await repository.discoverPeopleNear({
       viewerId,
       point: anchor.point,
@@ -582,14 +651,21 @@ async function runDiscovery(
       radiusKm: anchor.radiusKm,
       limit: 24,
     });
-    people = rows.map((row) => ({
+    return rows.map((row) => ({
       username: row.username ?? "",
       displayName: row.display_name ?? row.username ?? "Zonbify member",
       image: row.image,
       areaLabel: row.area_label ?? row.city_label,
       distanceBand: bandForOrder(row.band_order),
     }));
-  }
+  };
+
+  const [zonesResult, activitiesResult, questsResult, people] = await Promise.all([
+    loadZones(),
+    loadActivities(),
+    loadQuests(),
+    loadPeople(),
+  ]);
 
   return {
     pref,
@@ -614,6 +690,7 @@ async function runDiscovery(
       },
       zones: zonesResult,
       activities: activitiesResult,
+      quests: questsResult,
       people,
       peopleLayerEnabled: flags,
     },
@@ -627,8 +704,10 @@ async function runDiscovery(
 export async function discover(viewerId: string, rawQuery: unknown): Promise<DiscoveryResult> {
   const parsed = discoveryQuerySchema.safeParse(rawQuery);
   if (!parsed.success) throw invalidInput(parsed.error);
-  await enforceRateLimit(`discovery:query:${viewerId}`, RATE_LIMIT_POLICIES.discoveryQuery);
-  const pref = await repository.getLocationPreference(viewerId);
+  const [, pref] = await Promise.all([
+    enforceRateLimit(`discovery:query:${viewerId}`, RATE_LIMIT_POLICIES.discoveryQuery),
+    repository.getLocationPreference(viewerId),
+  ]);
   const outcome = await runDiscovery(
     viewerId,
     pref,
@@ -636,6 +715,26 @@ export async function discover(viewerId: string, rawQuery: unknown): Promise<Dis
     parsed.data,
   );
   return outcome.result;
+}
+
+export async function getRadarMapPoints(viewerId: string): Promise<DiscoveryMapPoints> {
+  const [zoneRows, activityRows, questRows] = await Promise.all([
+    repository.listRadarMapZones(viewerId),
+    repository.listRadarMapActivities(viewerId),
+    repository.listRadarMapQuests(viewerId),
+  ]);
+  const zones: DiscoveryZoneItem[] = await Promise.all(
+    zoneRows.map(async (row) => ({
+      ...toZoneSummary(await zonesRepository.mapZoneRow(row)),
+      distanceBand: null,
+    })),
+  );
+  const activities: DiscoveryActivityItem[] = activityRows.map((row) => ({
+    ...activitySummaryFromRow(row, viewerId),
+    distanceBand: null,
+  }));
+  const quests: DiscoveryQuestItem[] = questRows.map((row) => toDiscoveryQuest(row, null));
+  return { zones, activities, quests };
 }
 
 /** Server component load for /radar: location + saved places + first page. */
@@ -646,7 +745,7 @@ export async function getRadarPageData(
   const parsed = discoveryQuerySchema.safeParse(rawQuery);
   if (!parsed.success) throw invalidInput(parsed.error);
   const pref = await repository.getLocationPreference(viewerId);
-  const [outcome, savedPlaces] = await Promise.all([
+  const [outcome, savedPlaces, mapPoints] = await Promise.all([
     runDiscovery(
       viewerId,
       pref,
@@ -654,10 +753,12 @@ export async function getRadarPageData(
       parsed.data,
     ),
     repository.listSavedPlaces(viewerId),
+    getRadarMapPoints(viewerId),
   ]);
   return {
     location: toLocationView(pref),
     savedPlaces: savedPlaces.map((place) => ({ ...place })),
     result: outcome.result,
+    mapPoints,
   };
 }

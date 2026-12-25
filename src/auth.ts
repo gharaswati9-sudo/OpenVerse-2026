@@ -1,8 +1,8 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import PostgresAdapter from "@auth/pg-adapter";
 import { env, googleAuthConfigured } from "@/lib/env";
 import { getPool } from "@/lib/db";
+import { createAuthAdapter } from "@/lib/auth-adapter";
 
 const googleRedirectProxyUrl = env.AUTH_GOOGLE_REDIRECT_URI?.replace(
   /\/api\/auth\/callback\/google\/?$/,
@@ -23,7 +23,7 @@ const providers = googleAuthConfigured
   : [];
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PostgresAdapter(getPool()),
+  adapter: createAuthAdapter(getPool()),
   session: {
     strategy: "database",
     maxAge: 60 * 60 * 24 * 30,
@@ -38,10 +38,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     session({ session, user }) {
       if (session.user) {
+        const account = user as typeof user & {
+          suspended_until?: Date | string | null;
+          deleted_at?: Date | string | null;
+          anonymized_at?: Date | string | null;
+          discovery_restricted_until?: Date | string | null;
+        };
+        const now = Date.now();
+        const activeUntil = (value: Date | string | null | undefined) =>
+          Boolean(value && new Date(value).getTime() > now);
         session.user.id = user.id;
         session.user.username = user.username ?? null;
         session.user.onboardedAt = user.onboarded_at ?? null;
         session.user.platformRole = user.platform_role ?? "member";
+        session.user.accountState = {
+          suspended: activeUntil(account.suspended_until),
+          deleted: Boolean(account.deleted_at || account.anonymized_at),
+          discoveryRestricted: activeUntil(account.discovery_restricted_until),
+        };
       }
       return session;
     },

@@ -116,10 +116,17 @@ export function assertSameOrigin(request: Request): void {
 export async function requireApiUser(): Promise<AppSession> {
   const session = await getAppSession();
   if (!session) throw new UnauthorizedError();
-  const standing = await getAccountStanding(session.userId);
-  if (isAccountDeleted(standing)) throw new UnauthorizedError();
-  if (isActivelySuspended(standing)) {
-    throw new AppError("ACCOUNT_SUSPENDED", "Your account is temporarily suspended.", 403);
+  if (session.accountState) {
+    if (session.accountState.deleted) throw new UnauthorizedError();
+    if (session.accountState.suspended) {
+      throw new AppError("ACCOUNT_SUSPENDED", "Your account is temporarily suspended.", 403);
+    }
+  } else {
+    const standing = await getAccountStanding(session.userId);
+    if (isAccountDeleted(standing)) throw new UnauthorizedError();
+    if (isActivelySuspended(standing)) {
+      throw new AppError("ACCOUNT_SUSPENDED", "Your account is temporarily suspended.", 403);
+    }
   }
   if (!session.onboardedAt || !session.username) {
     throw new AppError("ONBOARDING_REQUIRED", "Finish onboarding first.", 403);

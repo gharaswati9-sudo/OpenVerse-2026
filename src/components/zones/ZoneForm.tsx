@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
+import { FormErrorSummary } from "@/components/forms/FormErrorSummary";
 import { CityPicker, type CitySelection } from "@/components/maps/CityPicker";
 import { CoverUpload, type UploadedCover } from "@/components/uploads/CoverUpload";
 import { Button } from "@/components/ui/button";
@@ -128,17 +129,19 @@ export function ZoneForm({ initial }: ZoneFormProps) {
           }
         : {
             ...(cover?.assetId ? { coverAssetId: cover.assetId } : {}),
-            location: isOnline
-              ? { isOnline: true }
+            ...(isOnline
+              ? { location: { isOnline: true } }
               : city
                 ? {
-                    isOnline: false,
-                    areaLabel: city.areaLabel,
-                    countryCode: city.countryCode ?? undefined,
-                    lat: city.latCoarse,
-                    lng: city.lngCoarse,
+                    location: {
+                      isOnline: false,
+                      areaLabel: city.areaLabel,
+                      countryCode: city.countryCode ?? undefined,
+                      lat: city.latCoarse,
+                      lng: city.lngCoarse,
+                    },
                   }
-                : { isOnline: false },
+                : {}),
           }),
     };
     const result =
@@ -168,12 +171,7 @@ export function ZoneForm({ initial }: ZoneFormProps) {
         void submit();
       }}
     >
-      {failure ? (
-        <div className="state-box state-denied" role="alert">
-          <h3>We could not save this Zone</h3>
-          <p>{failure.message}</p>
-        </div>
-      ) : null}
+      <FormErrorSummary title="We could not save this Zone" failure={failure} />
 
       <div className="field">
         <Label htmlFor="zone-name">Zone name</Label>

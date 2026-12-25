@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus } from "lucide-react";
 import { apiRequest, firstFieldError } from "@/lib/client-api";
+import { uploadFileToProvider, type SignedUploadData } from "@/lib/uploads/client";
 import { Button } from "@/components/ui/button";
 
 interface EvidenceUploadProps {
@@ -11,20 +12,6 @@ interface EvidenceUploadProps {
   parentId: string;
   label: string;
   maxMb?: number;
-}
-
-interface SignedUpload {
-  assetId: string;
-  cloudName: string;
-  apiKey: string;
-  timestamp: number;
-  signature: string;
-  folder: string;
-  publicId: string;
-  uploadUrl: string;
-  eager: string;
-  allowedFormats: string;
-  maxBytes: number;
 }
 
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
@@ -76,7 +63,7 @@ export function EvidenceUpload({ purpose, parentId, label, maxMb = 5 }: Evidence
         setMessage("Could not read that image. Try another file.");
         return;
       }
-      const signed = await apiRequest<SignedUpload>("/api/v1/uploads/signature", {
+      const signed = await apiRequest<SignedUploadData>("/api/v1/uploads/signature", {
         method: "POST",
         body: {
           purpose,
@@ -92,24 +79,9 @@ export function EvidenceUpload({ purpose, parentId, label, maxMb = 5 }: Evidence
         return;
       }
       const data = signed.data;
-      const form = new FormData();
-      form.append("file", file);
-      form.append("api_key", data.apiKey);
-      form.append("timestamp", String(data.timestamp));
-      form.append("signature", data.signature);
-      form.append("folder", data.folder);
-      form.append("public_id", data.publicId);
-      form.append("eager", data.eager);
-      form.append("allowed_formats", data.allowedFormats);
-      let uploadResponse: Response;
-      try {
-        uploadResponse = await fetch(data.uploadUrl, { method: "POST", body: form });
-      } catch {
-        setMessage("Upload failed. Check your connection and try again.");
-        return;
-      }
-      if (!uploadResponse.ok) {
-        setMessage("The image service rejected that upload. Try another image.");
+      const provider = await uploadFileToProvider(data, file);
+      if (!provider.ok) {
+        setMessage(provider.message);
         return;
       }
       const completed = await apiRequest("/api/v1/uploads/complete", {

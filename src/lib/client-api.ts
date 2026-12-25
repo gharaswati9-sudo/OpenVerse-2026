@@ -1,3 +1,5 @@
+import { readableErrorMessage } from "@/lib/form-errors";
+
 export interface ApiFailure {
   ok: false;
   status: number;
@@ -49,12 +51,13 @@ export async function apiRequest<T>(
           ).error
         : undefined;
     const retryAfter = response.headers.get("Retry-After");
+    const fieldErrors = errorRecord?.fieldErrors;
     return {
       ok: false,
       status: response.status,
       code: errorRecord?.code,
-      message: errorRecord?.message ?? "Something went wrong. Try again in a moment.",
-      fieldErrors: errorRecord?.fieldErrors,
+      message: readableErrorMessage(errorRecord?.message, fieldErrors),
+      fieldErrors,
       retryAfterSeconds: retryAfter ? Number(retryAfter) : undefined,
     };
   } catch (error) {

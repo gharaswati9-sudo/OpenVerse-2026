@@ -1,6 +1,7 @@
 import "server-only";
 export type {
   ProblemCommentView,
+  QuestCommentView,
   ProblemHistoryView,
   AssetView,
   ProblemView,
@@ -37,6 +38,7 @@ export {
   amendQuest,
   getQuestDetail,
   joinQuest,
+  addQuestComment,
 } from "./service/quests";
 export {
   createTeam,

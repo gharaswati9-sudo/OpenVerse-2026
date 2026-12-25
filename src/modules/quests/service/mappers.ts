@@ -186,6 +186,19 @@ export function toAdjustmentView(row: repository.ResultAdjustmentRow): ResultAdj
   };
 }
 
+function normalizeEvidence(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (typeof item === "string") return [item];
+    if (item && typeof item === "object") {
+      const record = item as { value?: unknown; url?: unknown };
+      if (typeof record.value === "string") return [record.value];
+      if (typeof record.url === "string") return [record.url];
+    }
+    return [];
+  });
+}
+
 export function toSubmissionView(
   row: SubmissionRow,
   viewerId: string,
@@ -201,7 +214,7 @@ export function toSubmissionView(
     title: row.title,
     textContent: row.text_content,
     projectUrl: row.project_url,
-    evidence: Array.isArray(row.evidence) ? row.evidence : [],
+    evidence: normalizeEvidence(row.evidence),
     contribution: row.contribution,
     status: row.status,
     submittedAt: toIso(row.submitted_at),

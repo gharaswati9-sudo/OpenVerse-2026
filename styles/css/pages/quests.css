@@ -38,6 +38,71 @@
   gap: 18px;
 }
 
+.quest-list {
+  display: grid;
+  gap: 12px;
+}
+
+.quest-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: inherit;
+  text-decoration: none;
+}
+
+.quest-row:hover {
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.quest-row:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.quest-row-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.quest-row-main h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.quest-row-main p {
+  margin: 0;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+
+.quest-row-side {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.quest-row-cta {
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 850;
+  font-size: 0.78rem;
+}
+
 .quest-card,
 .problem-card,
 .quest-form {
@@ -330,6 +395,16 @@
 
   .quest-form {
     padding: 14px;
+  }
+
+  .quest-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .quest-row-side {
+    justify-items: start;
+    text-align: left;
   }
 
   .quest-deadlines {

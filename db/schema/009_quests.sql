@@ -60,6 +60,17 @@ CREATE TABLE IF NOT EXISTS quest_instances (
   CONSTRAINT quest_instances_cancel_reason CHECK (cancelled_at IS NULL OR (cancelled_reason IS NOT NULL AND char_length(cancelled_reason) >= 3))
 );
 
+CREATE TABLE IF NOT EXISTS quest_comments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  quest_instance_id uuid NOT NULL REFERENCES quest_instances(id) ON DELETE CASCADE,
+  author_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body text NOT NULL,
+  status text NOT NULL DEFAULT 'published',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT quest_comments_body_len CHECK (char_length(body) BETWEEN 1 AND 2000),
+  CONSTRAINT quest_comments_status_check CHECK (status IN ('published', 'hidden', 'removed'))
+);
+
 CREATE TABLE IF NOT EXISTS problem_quest_links (
   problem_id uuid NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
   quest_instance_id uuid NOT NULL REFERENCES quest_instances(id) ON DELETE CASCADE,

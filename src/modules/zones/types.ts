@@ -74,6 +74,7 @@ export interface ZoneDetail extends ZoneSummary {
   archivedAt: string | null;
   updatedAt: string;
   viewerPendingRequest: ZonePendingRequestView | null;
+  joinRequests: ZoneJoinRequestView[];
   joinAction: JoinAction;
   viewerCanEdit: boolean;
   viewerCanModerate: boolean;

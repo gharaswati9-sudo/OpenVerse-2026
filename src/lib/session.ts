@@ -13,6 +13,11 @@ export interface AppSession {
   username: string | null;
   onboardedAt: string | null;
   platformRole: "member" | "moderator" | "admin";
+  accountState?: {
+    suspended: boolean;
+    deleted: boolean;
+    discoveryRestricted: boolean;
+  };
 }
 
 export const getAppSession = cache(async (): Promise<AppSession | null> => {
@@ -34,12 +39,18 @@ export const getAppSession = cache(async (): Promise<AppSession | null> => {
     username: session.user.username ?? null,
     onboardedAt: session.user.onboardedAt ?? null,
     platformRole: session.user.platformRole ?? "member",
+    ...(session.user.accountState ? { accountState: session.user.accountState } : {}),
   };
 });
 
 export async function requireSession(): Promise<AppSession> {
   const session = await getAppSession();
   if (!session) redirect("/signin");
+  if (session.accountState) {
+    if (session.accountState.deleted) redirect("/signin");
+    if (session.accountState.suspended) redirect("/suspended");
+    return session;
+  }
   const standing = await getAccountStanding(session.userId);
   if (isAccountDeleted(standing)) redirect("/signin");
   if (isActivelySuspended(standing)) redirect("/suspended");

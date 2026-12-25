@@ -149,13 +149,23 @@ export async function completeAsset(
   assetId: string,
   ownerUserId: string,
   info: CompletedAssetInfo,
+  providerPublicId: string,
 ): Promise<AssetRecord> {
   const result = await query<AssetRow>(
     `UPDATE uploaded_assets
-     SET status = 'completed', format = $3, bytes = $4, width = $5, height = $6, completed_at = now()
+     SET status = 'completed', provider_public_id = $7, format = $3, bytes = $4,
+         width = $5, height = $6, completed_at = now()
      WHERE id = $1 AND owner_user_id = $2 AND status = 'pending'
      RETURNING ${ASSET_COLUMNS}`,
-    [assetId, ownerUserId, info.format.toLowerCase(), info.bytes, info.width, info.height],
+    [
+      assetId,
+      ownerUserId,
+      info.format.toLowerCase(),
+      info.bytes,
+      info.width,
+      info.height,
+      providerPublicId,
+    ],
   );
   const row = result.rows[0];
   if (!row) throw new Error("Asset completion failed");

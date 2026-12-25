@@ -2,10 +2,12 @@ import "server-only";
 import { withTransaction } from "@/lib/db";
 import { AppError, NotFoundError } from "@/lib/errors";
 import { decodeCursor, encodeCursor, cursorIsoDate, cursorUuid } from "@/lib/cursor";
+import { sortByOwnZoneFirst } from "@/lib/zone-priority";
 import { zonedWallTimeToUtc } from "@/lib/time";
 import { enqueueOutbox, writeAudit } from "@/modules/shared/events";
 import { screenContentFields } from "@/modules/safety/content-policy";
 import * as repository from "@/modules/games/repository";
+import * as zonesRepository from "@/modules/zones/repository";
 import type { GameEventRow } from "@/modules/games/repository";
 import {
   canCreateEventInZone,
@@ -70,8 +72,10 @@ export async function listGameEvents(
   const hasMore = rows.length > params.limit;
   const page = hasMore ? rows.slice(0, params.limit) : rows;
   const last = page[page.length - 1];
+  const ownZoneIds = await zonesRepository.listViewerZoneIds(userId);
+  const items = sortByOwnZoneFirst(page.map(mapEventSummary), ownZoneIds);
   return {
-    items: page.map(mapEventSummary),
+    items,
     nextCursor: hasMore && last ? encodeCursor({ s: toIso(last.starts_at), id: last.id }) : null,
   };
 }
@@ -171,7 +175,7 @@ export async function createGameEvent(userId: string, raw: unknown): Promise<Gam
       fieldErrors.endLocal = ["The end time must be after the start time."];
     }
     if (submissionOpensAt.getTime() < startsAt.getTime()) {
-      fieldErrors.submissionOpensLocal = ["Submissions cannot open before the event starts."];
+      submissionOpensAt = startsAt;
     }
     if (submissionClosesAt.getTime() < submissionOpensAt.getTime()) {
       fieldErrors.submissionClosesLocal = ["Submissions must close at or after they open."];

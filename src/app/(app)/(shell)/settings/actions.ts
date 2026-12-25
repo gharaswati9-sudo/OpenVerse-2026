@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/lib/action-state";
 import { AppError } from "@/lib/errors";
+import { readableErrorMessage } from "@/lib/form-errors";
 import { getAppSession } from "@/lib/session";
 import { changeUsername, updatePrivacy } from "@/modules/users/service";
 
@@ -18,7 +19,11 @@ export async function changeUsernameAction(input: unknown): Promise<ActionState>
     return { ok: true, message: "Username updated." };
   } catch (error) {
     if (error instanceof AppError) {
-      return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
+      return {
+        ok: false,
+        message: readableErrorMessage(error.message, error.fieldErrors),
+        fieldErrors: error.fieldErrors,
+      };
     }
     throw error;
   }
@@ -37,7 +42,11 @@ export async function updatePrivacyAction(input: unknown): Promise<ActionState> 
     return { ok: true, message: "Privacy settings saved." };
   } catch (error) {
     if (error instanceof AppError) {
-      return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
+      return {
+        ok: false,
+        message: readableErrorMessage(error.message, error.fieldErrors),
+        fieldErrors: error.fieldErrors,
+      };
     }
     throw error;
   }

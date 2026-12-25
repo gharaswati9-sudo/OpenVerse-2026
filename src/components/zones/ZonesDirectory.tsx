@@ -34,7 +34,6 @@ export function ZonesDirectory({
   const [loadingMore, setLoadingMore] = useState<"mine" | "public" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const firstRun = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
   const filteredMine = useMemo(() => {
@@ -50,12 +49,14 @@ export function ZonesDirectory({
     });
   }, [mine, query, category]);
 
+  const initialKeyRef = useRef(`0:${query}:${category}`);
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
+    const key = `${reloadKey}:${query}:${category}`;
+    if (!hasFetchedRef.current && key === initialKeyRef.current) return;
     const timer = setTimeout(() => {
+      hasFetchedRef.current = true;
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;

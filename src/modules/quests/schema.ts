@@ -23,6 +23,10 @@ export const problemCommentSchema = z.object({
   body: trimmedText(1, 2000),
 });
 
+export const questCommentSchema = z.object({
+  body: trimmedText(1, 2000),
+});
+
 export const problemStatusSchema = z.object({
   status: z.enum(PROBLEM_STATUSES),
   reason: trimmedText(3, 500),

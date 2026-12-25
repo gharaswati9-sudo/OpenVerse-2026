@@ -7,6 +7,11 @@ declare module "next-auth" {
       username: string | null;
       onboardedAt: string | null;
       platformRole: "member" | "moderator" | "admin";
+      accountState?: {
+        suspended: boolean;
+        deleted: boolean;
+        discoveryRestricted: boolean;
+      };
     } & DefaultSession["user"];
   }
 }

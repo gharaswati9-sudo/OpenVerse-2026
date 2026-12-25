@@ -19,14 +19,7 @@ interface NewActivityPageProps {
 export default async function NewActivityPage({ searchParams }: NewActivityPageProps) {
   const session = await requireOnboardedSession();
   const { zone: preselect } = await searchParams;
-  const mine = await zonesService.listMyZones(session.userId, null, 20);
-  const details = await Promise.all(
-    mine.items.map((summary) => zonesService.getZoneBySlug(session.userId, summary.slug)),
-  );
-  const zones = details
-    .filter((detail): detail is NonNullable<typeof detail> => Boolean(detail))
-    .filter((detail) => detail.viewerCanCreateActivity && !detail.archived)
-    .map((detail) => ({ id: detail.id, name: detail.name, slug: detail.slug }));
+  const zones = await zonesService.listActivityHostZones(session.userId);
 
   return (
     <div className="community-layout">

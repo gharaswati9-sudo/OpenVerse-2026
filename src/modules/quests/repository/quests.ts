@@ -158,6 +158,40 @@ export async function findQuestDetailRow(
   return result.rows[0] ?? null;
 }
 
+export async function listQuestComments(questId: string) {
+  const result = await query<{
+    id: string;
+    author_id: string;
+    author_name: string | null;
+    author_username: string | null;
+    body: string;
+    created_at: Date | string;
+  }>(
+    `SELECT qc.id, qc.author_id, u.username AS author_username,
+            u.display_name AS author_name, qc.body, qc.created_at
+     FROM quest_comments qc
+     JOIN users u ON u.id = qc.author_id
+     WHERE qc.quest_instance_id = $1 AND qc.status = 'published'
+     ORDER BY qc.created_at ASC
+     LIMIT 200`,
+    [questId],
+  );
+  return result.rows;
+}
+
+export async function addQuestComment(
+  client: PoolClient,
+  input: { questId: string; authorId: string; body: string },
+) {
+  const result = await client.query<{ id: string }>(
+    `INSERT INTO quest_comments (quest_instance_id, author_id, body)
+     VALUES ($1,$2,$3)
+     RETURNING id`,
+    [input.questId, input.authorId, input.body],
+  );
+  return result.rows[0];
+}
+
 export async function listQuestParticipants(questId: string) {
   const result = await query<{
     user_id: string;

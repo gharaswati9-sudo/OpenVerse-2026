@@ -52,7 +52,7 @@ export const updateGameAdminSchema = z
   .object({
     name: z.string().trim().min(2, "Use at least 2 characters.").max(80).optional(),
     slug: slugField.optional(),
-    description: z.string().trim().min(10).max(1000).optional(),
+    description: z.string().trim().min(3).max(1000).optional(),
     rules: z.string().trim().min(10).max(5000).optional(),
     gameType: z.enum(ENGINE_GAME_TYPES).optional(),
     difficulty: z.enum(GAME_DIFFICULTIES).optional(),
@@ -73,7 +73,7 @@ export const createGameEventSchema = z.object({
   }, z.string().uuid("Pick a valid Zone.").nullable()),
   gameId: z.string().uuid("Pick a valid game."),
   title: z.string().trim().min(3, "Use at least 3 characters.").max(120),
-  description: z.string().trim().min(10, "Use at least 10 characters.").max(3000),
+  description: z.string().trim().min(3, "Use at least 3 characters.").max(3000),
   eligibility: trimmedOptional(300),
   timezone: z
     .string()

@@ -3,6 +3,7 @@ import { query } from "@/lib/db";
 import type { ActivityFormat, VenueVisibility } from "@/modules/activities/policy";
 import type { ActivityRow } from "@/modules/activities/repository";
 import type { ZoneRow } from "@/modules/zones/repository";
+import type { QuestRow } from "@/modules/quests/repository";
 import type { ZoneJoinPolicy, ZoneRole, ZoneScope, ZoneVisibility } from "@/modules/zones/policy";
 import type { LocationSource } from "@/modules/discovery/policy";
 
@@ -488,6 +489,47 @@ export async function discoverZonesGlobal(filters: {
   return result.rows;
 }
 
+/** Bounded set of public, coarse-located local Zones for the Radar map view. */
+export async function listRadarMapZones(viewerId: string, limit = 200): Promise<ZoneRow[]> {
+  const result = await query<ZoneRow>(
+    `SELECT ${ZONE_DISCOVERY_COLUMNS}
+     FROM zones z
+     JOIN users u ON u.id = z.owner_id
+     JOIN zone_locations zl ON zl.zone_id = z.id
+     LEFT JOIN uploaded_assets ua ON ua.id = z.cover_asset_id AND ua.status = 'completed'
+     WHERE ${ZONE_DISCOVERY_WHERE}
+       AND zl.is_online = false
+       AND zl.lat_coarse IS NOT NULL AND zl.lng_coarse IS NOT NULL
+       AND z.scope <> 'global'
+     ORDER BY z.created_at DESC, z.id DESC
+     LIMIT $2`,
+    [viewerId, Math.max(1, Math.min(limit, 500))],
+  );
+  return result.rows;
+}
+
+/** Bounded set of public, coarse-located local activities for the Radar map view. */
+export async function listRadarMapActivities(
+  viewerId: string,
+  limit = 200,
+): Promise<ActivityDiscoveryRow[]> {
+  const result = await query<ActivityDiscoveryRow>(
+    `SELECT ${ACTIVITY_DISCOVERY_COLUMNS}
+     FROM activities a
+     JOIN zones z ON z.id = a.zone_id
+     JOIN users hu ON hu.id = a.created_by
+     JOIN activity_locations al ON al.activity_id = a.id
+     LEFT JOIN zone_members vm ON vm.zone_id = a.zone_id AND vm.user_id = $1
+     WHERE ${ACTIVITY_DISCOVERY_WHERE}
+       AND a.format <> 'online'
+       AND al.lat_coarse IS NOT NULL AND al.lng_coarse IS NOT NULL
+     ORDER BY a.start_at ASC, a.id ASC
+     LIMIT $2`,
+    [viewerId, Math.max(1, Math.min(limit, 500))],
+  );
+  return result.rows;
+}
+
 export interface ActivityDiscoveryFilters {
   viewerId: string;
   point: { lat: number; lng: number } | null;
@@ -785,6 +827,198 @@ export async function discoverPeopleNear(params: {
     lng_coarse: Number(row.lng_coarse),
     band_order: Number(row.band_order),
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Quests near a coarse point (located by their parent Zone's coarse area)
+// ---------------------------------------------------------------------------
+
+export interface QuestDiscoveryFilters {
+  viewerId: string;
+  point: { lat: number; lng: number } | null;
+  radiusKm: number;
+  box: { minLat: number; maxLat: number; minLng: number; maxLng: number } | null;
+  category?: string;
+  mode?: "online" | "offline" | "hybrid";
+  q?: string;
+  cursor: { distanceKm: number; id: string } | { startAt: string; id: string } | null;
+  limit: number;
+}
+
+export interface QuestDiscoveryRow extends QuestRow {
+  area_label: string | null;
+  lat_coarse: string | number | null;
+  lng_coarse: string | number | null;
+  distance_km: string | number | null;
+  band_order: number | null;
+}
+
+export interface QuestMapRow extends QuestRow {
+  area_label: string | null;
+  lat_coarse: string | number | null;
+  lng_coarse: string | number | null;
+}
+
+const QUEST_DISCOVERY_COLUMNS = `
+  q.id, q.zone_id, q.created_by, z.name AS zone_name, z.slug AS zone_slug,
+  q.title, q.goal, q.brief, q.category, q.difficulty, q.format, q.mode, q.quest_type,
+  q.status, q.capacity, q.submission_deadline, q.voting_deadline, q.rewards, q.created_at,
+  zm.role AS viewer_role,
+  EXISTS (
+    SELECT 1 FROM quest_participants qp
+    WHERE qp.quest_instance_id = q.id AND qp.user_id = $1 AND qp.status = 'joined'
+  ) AS viewer_joined,
+  (SELECT COUNT(*)::int FROM quest_participants qp
+    WHERE qp.quest_instance_id = q.id AND qp.status = 'joined') AS participant_count,
+  (SELECT COUNT(*)::int FROM quest_submissions qs
+    WHERE qs.quest_instance_id = q.id AND qs.status NOT IN ('draft','withdrawn','hidden')) AS submission_count,
+  zl.area_label, zl.lat_coarse, zl.lng_coarse
+`;
+
+const QUEST_DISCOVERY_WHERE = `
+  z.deleted_at IS NULL AND z.archived_at IS NULL
+  AND (z.visibility = 'public' OR zm.user_id IS NOT NULL)
+  AND q.status IN ('scheduled', 'published', 'open', 'in_progress')
+  AND q.submission_deadline > now()
+  AND NOT EXISTS (
+    SELECT 1 FROM blocks b
+    WHERE (b.blocker_id = $1 AND b.blocked_id IN (z.owner_id, q.created_by))
+       OR (b.blocker_id IN (z.owner_id, q.created_by) AND b.blocked_id = $1)
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM mutes m
+    WHERE m.user_id = $1
+      AND ((m.target_type = 'zone' AND m.zone_id = z.id)
+        OR (m.target_type = 'category' AND lower(m.category) = lower(z.category)))
+  )
+`;
+
+function questFilterConditions(
+  filters: QuestDiscoveryFilters,
+  values: unknown[],
+  includeLocationBox: boolean,
+): string[] {
+  const conditions: string[] = [QUEST_DISCOVERY_WHERE];
+  if (filters.category) {
+    values.push(filters.category);
+    conditions.push(`lower(q.category) = lower($${values.length})`);
+  }
+  if (filters.mode) {
+    values.push(filters.mode);
+    conditions.push(`q.mode = $${values.length}`);
+  }
+  if (filters.q) {
+    values.push(`%${escapeLike(filters.q)}%`);
+    conditions.push(
+      `(q.title ILIKE $${values.length} ESCAPE '\' OR q.goal ILIKE $${values.length} ESCAPE '\' OR q.brief ILIKE $${values.length} ESCAPE '\' OR z.name ILIKE $${values.length} ESCAPE '\')`,
+    );
+  }
+  if (includeLocationBox) {
+    conditions.push("zl.lat_coarse BETWEEN $4 AND $5 AND zl.lng_coarse BETWEEN $6 AND $7");
+  }
+  return conditions;
+}
+
+/** Available quests whose Zone is near a coarse point, sorted by coarse distance. */
+export async function discoverQuestsNear(
+  filters: QuestDiscoveryFilters,
+): Promise<QuestDiscoveryRow[]> {
+  const point = filters.point;
+  const box = filters.box;
+  if (!point || !box) return [];
+  const values: unknown[] = [
+    filters.viewerId,
+    point.lat,
+    point.lng,
+    box.minLat,
+    box.maxLat,
+    box.minLng,
+    box.maxLng,
+  ];
+  const conditions = questFilterConditions(filters, values, true);
+  const outer: string[] = [];
+  values.push(filters.radiusKm);
+  outer.push(`d.distance_km <= $${values.length}::numeric`);
+  if (filters.cursor && "distanceKm" in filters.cursor) {
+    values.push(filters.cursor.distanceKm, filters.cursor.id);
+    outer.push(`(d.distance_km, d.id) > ($${values.length - 1}::numeric, $${values.length}::uuid)`);
+  }
+  values.push(filters.limit);
+  const distance = `SQRT(POWER((zl.lat_coarse::double precision - $2::double precision) * 111.0, 2) + POWER((zl.lng_coarse::double precision - $3::double precision) * 111.0 * COS(RADIANS($2::double precision)), 2))`;
+  const result = await query<QuestDiscoveryRow>(
+    `SELECT * FROM (
+       SELECT ${QUEST_DISCOVERY_COLUMNS},
+         ROUND(${distance}::numeric, 2) AS distance_km,
+         CASE
+           WHEN ${distance} < 2 THEN 0
+           WHEN ${distance} < 5 THEN 1
+           WHEN ${distance} < 10 THEN 2
+           WHEN ${distance} < 25 THEN 3
+           WHEN ${distance} < 50 THEN 4
+           ELSE 5
+         END AS band_order
+       FROM quest_instances q
+       JOIN zones z ON z.id = q.zone_id
+       JOIN zone_locations zl ON zl.zone_id = z.id
+       LEFT JOIN zone_members zm ON zm.zone_id = z.id AND zm.user_id = $1
+       WHERE ${conditions.join(" AND ")}
+         AND zl.is_online = false
+         AND zl.lat_coarse IS NOT NULL AND zl.lng_coarse IS NOT NULL
+     ) d
+     WHERE ${outer.join(" AND ")}
+     ORDER BY d.distance_km ASC, d.id ASC
+     LIMIT $${values.length}`,
+    values,
+  );
+  return result.rows;
+}
+
+/** Available quests in online/global Zones or Zones without a map pin. */
+export async function discoverQuestsGlobal(
+  filters: QuestDiscoveryFilters,
+): Promise<QuestDiscoveryRow[]> {
+  const values: unknown[] = [filters.viewerId];
+  const conditions = questFilterConditions(filters, values, false);
+  conditions.push("(zl.zone_id IS NULL OR zl.is_online = true OR z.scope = 'global')");
+  if (filters.cursor && "startAt" in filters.cursor) {
+    values.push(filters.cursor.startAt, filters.cursor.id);
+    conditions.push(
+      `(q.submission_deadline, q.id) > ($${values.length - 1}::timestamptz, $${values.length}::uuid)`,
+    );
+  }
+  values.push(filters.limit);
+  const result = await query<QuestDiscoveryRow>(
+    `SELECT ${QUEST_DISCOVERY_COLUMNS}, NULL::numeric AS distance_km, NULL::int AS band_order
+     FROM quest_instances q
+     JOIN zones z ON z.id = q.zone_id
+     LEFT JOIN zone_locations zl ON zl.zone_id = z.id
+     LEFT JOIN zone_members zm ON zm.zone_id = z.id AND zm.user_id = $1
+     WHERE ${conditions.join(" AND ")}
+     ORDER BY q.submission_deadline ASC, q.id ASC
+     LIMIT $${values.length}`,
+    values,
+  );
+  return result.rows;
+}
+
+/** Bounded set of publicly available, coarse-located quests for the Radar map. */
+export async function listRadarMapQuests(viewerId: string, limit = 200): Promise<QuestMapRow[]> {
+  const result = await query<QuestMapRow>(
+    `SELECT ${QUEST_DISCOVERY_COLUMNS}
+     FROM quest_instances q
+     JOIN zones z ON z.id = q.zone_id
+     JOIN zone_locations zl ON zl.zone_id = z.id
+     LEFT JOIN zone_members zm ON zm.zone_id = z.id AND zm.user_id = $1
+     WHERE ${QUEST_DISCOVERY_WHERE}
+       AND z.visibility = 'public'
+       AND zl.is_online = false
+       AND zl.lat_coarse IS NOT NULL AND zl.lng_coarse IS NOT NULL
+       AND z.scope <> 'global'
+     ORDER BY q.submission_deadline ASC, q.id ASC
+     LIMIT $2`,
+    [viewerId, Math.max(1, Math.min(limit, 500))],
+  );
+  return result.rows;
 }
 
 export type {

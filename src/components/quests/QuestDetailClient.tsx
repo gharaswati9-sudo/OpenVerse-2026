@@ -127,6 +127,17 @@ export function QuestDetailClient({ detail, viewerId, uploadsEnabled }: QuestDet
     );
   }
 
+  async function addComment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formElement = event.currentTarget;
+    const body = String(new FormData(formElement).get("body") ?? "");
+    const ok = await run(
+      () => apiRequest(`/api/v1/quests/${detail.id}/comments`, { method: "POST", body: { body } }),
+      "Comment added.",
+    );
+    if (ok) formElement.reset();
+  }
+
   async function amendQuest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formElement = event.currentTarget;
@@ -487,8 +498,17 @@ export function QuestDetailClient({ detail, viewerId, uploadsEnabled }: QuestDet
 
       <section className="card quest-form" aria-label="Participation">
         <h2>Participation</h2>
+        {!detail.viewerInZone ? (
+          <p className="muted">
+            You are not a member of this Zone yet.{" "}
+            <Link href={`/zones/${detail.zoneSlug}`} className="text-link">
+              Join the Zone
+            </Link>{" "}
+            before you join or comment on its quests.
+          </p>
+        ) : null}
         <div className="action-bar">
-          {detail.isJoinable && !detail.viewerJoined ? (
+          {detail.isJoinable && !detail.viewerJoined && detail.viewerInZone ? (
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -524,6 +544,39 @@ export function QuestDetailClient({ detail, viewerId, uploadsEnabled }: QuestDet
         ) : (
           <p className="muted">No participants yet.</p>
         )}
+      </section>
+
+      <section className="card quest-form" aria-label="Comments">
+        <h2>Comments</h2>
+        <p className="muted">Discuss this quest with its Zone members.</p>
+        {detail.comments.length > 0 ? (
+          <ul className="quest-comment-list" aria-label="Quest comments">
+            {detail.comments.map((comment) => (
+              <li key={comment.id}>
+                <strong>{comment.authorName}</strong>
+                <span className="muted"> {formatUtcDateTime(comment.createdAt)}</span>
+                <p>{comment.body}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">No comments yet.</p>
+        )}
+        {detail.viewerInZone ? (
+          <form
+            className="quest-comment-form"
+            aria-label="Add a comment"
+            onSubmit={(event) => void addComment(event)}
+          >
+            <label>
+              Add a comment
+              <textarea name="body" required maxLength={2000} rows={3} disabled={busy} />
+            </label>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
+              Post comment
+            </button>
+          </form>
+        ) : null}
       </section>
 
       <section className="quest-form" aria-label="Teams">

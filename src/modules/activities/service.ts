@@ -3,9 +3,10 @@ import type { PoolClient } from "pg";
 import { cursorUuid, decodeCursor, encodeCursor } from "@/lib/cursor";
 import { AppError, NotFoundError, RateLimitedError } from "@/lib/errors";
 import { normalizeCoarsePoint } from "@/lib/maps/geo";
+import { sortByOwnZoneFirst } from "@/lib/zone-priority";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { RATE_LIMIT_POLICIES } from "@/lib/rate-limit/policy";
-import { zonedWallTimeToUtc } from "@/lib/time";
+import { formatInTimeZone, zonedWallTimeToUtc } from "@/lib/time";
 import {
   ACTIVITY_FORMATS,
   VENUE_VISIBILITIES,
@@ -332,10 +333,13 @@ export async function listActivities(
   const hasMore = rows.length > limit;
   const page = hasMore ? rows.slice(0, limit) : rows;
   const last = page[page.length - 1];
+  const ownZoneIds = await zonesRepository.listViewerZoneIds(viewerId);
+  const items = sortByOwnZoneFirst(
+    page.map((row) => toSummary(row, isOrganizerFor(viewerId, row, row.viewer_zone_role ?? null))),
+    ownZoneIds,
+  );
   return {
-    items: page.map((row) =>
-      toSummary(row, isOrganizerFor(viewerId, row, row.viewer_zone_role ?? null)),
-    ),
+    items,
     nextCursor:
       hasMore && last ? encodeCursor({ s: toIso(last.start_at) ?? "", id: last.id }) : null,
   };
@@ -388,8 +392,12 @@ export async function createActivity(viewerId: string, rawInput: unknown): Promi
     });
   }
   if (startAt.getTime() <= Date.now()) {
-    throw new AppError("INVALID_INPUT", "Start time must be in the future.", 422, {
-      startLocal: ["Start time must be in the future."],
+    const now = new Date();
+    const nowLabel = formatInTimeZone(now, input.timezone) || now.toISOString();
+    const startLabel = formatInTimeZone(startAt, input.timezone) || startAt.toISOString();
+    const message = `Start time must be in the future. It is currently ${nowLabel} (${input.timezone}); you entered ${startLabel}. Choose a later start time.`;
+    throw new AppError("INVALID_INPUT", message, 422, {
+      startLocal: [message],
     });
   }
 

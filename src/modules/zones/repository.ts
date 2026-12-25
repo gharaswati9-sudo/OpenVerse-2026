@@ -239,6 +239,14 @@ export interface ZoneRecord {
 // Reads
 // ---------------------------------------------------------------------------
 
+export async function listViewerZoneIds(viewerId: string): Promise<Set<string>> {
+  const result = await query<{ id: string }>(
+    `SELECT zone_id AS id FROM zone_members WHERE user_id = $1`,
+    [viewerId],
+  );
+  return new Set(result.rows.map((row) => row.id));
+}
+
 export async function listPublicZones(params: {
   viewerId: string;
   q?: string;
@@ -334,6 +342,28 @@ export async function listMyZones(
     ...mapZone(row),
     joinedAt: toIso(row.joined_at) ?? new Date(0).toISOString(),
   }));
+}
+
+export interface ActivityHostZoneRow {
+  id: string;
+  name: string;
+  slug: string;
+  role: ZoneRole;
+  member_permissions: unknown;
+}
+
+export async function listActivityHostZones(userId: string): Promise<ActivityHostZoneRow[]> {
+  const result = await query<ActivityHostZoneRow>(
+    `SELECT z.id, z.name, z.slug, zm.role, z.member_permissions
+     FROM zones z
+     JOIN zone_members zm ON zm.zone_id = z.id
+     WHERE zm.user_id = $1
+       AND z.deleted_at IS NULL
+       AND z.archived_at IS NULL
+     ORDER BY z.name ASC`,
+    [userId],
+  );
+  return result.rows;
 }
 
 export async function findZoneRowBySlug(slug: string): Promise<ZoneRow | null> {
@@ -996,6 +1026,51 @@ export async function markInviteDeclined(
     `UPDATE zone_invites SET declined_by = $2, declined_at = now() WHERE id = $1`,
     [inviteId, userId],
   );
+}
+
+export interface JoinableZoneLockRow {
+  id: string;
+  name: string;
+  owner_id: string;
+  visibility: ZoneVisibility;
+  join_policy: "open" | "request" | "invite_only";
+  archived_at: Date | string | null;
+  deleted_at: Date | string | null;
+}
+
+export async function lockJoinableZone(
+  client: PoolClient,
+  slug: string,
+): Promise<JoinableZoneLockRow | null> {
+  const result = await client.query<JoinableZoneLockRow>(
+    `SELECT id, name, owner_id, visibility, join_policy, archived_at, deleted_at
+     FROM zones WHERE slug = $1 FOR UPDATE`,
+    [slug],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function listZoneManagerIds(client: PoolClient, zoneId: string): Promise<string[]> {
+  const result = await client.query<{ user_id: string }>(
+    `SELECT user_id FROM zone_members
+     WHERE zone_id = $1 AND role IN ('owner', 'leader', 'moderator')
+     ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'leader' THEN 1 ELSE 2 END, joined_at ASC
+     LIMIT 50`,
+    [zoneId],
+  );
+  return result.rows.map((row) => row.user_id);
+}
+
+export async function findUserIdentityWithClient(
+  client: PoolClient,
+  userId: string,
+): Promise<{ username: string | null; displayName: string | null } | null> {
+  const result = await client.query<{ username: string | null; display_name: string | null }>(
+    "SELECT username, display_name FROM users WHERE id = $1",
+    [userId],
+  );
+  const row = result.rows[0];
+  return row ? { username: row.username, displayName: row.display_name } : null;
 }
 
 export async function insertJoinRequest(

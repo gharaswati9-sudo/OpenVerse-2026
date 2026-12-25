@@ -21,4 +21,6 @@ CREATE INDEX IF NOT EXISTS idx_quest_instances_created ON quest_instances(create
 
 CREATE INDEX IF NOT EXISTS idx_quest_notices_quest ON quest_notices(quest_instance_id, created_at DESC);
 
+CREATE INDEX IF NOT EXISTS idx_quest_comments_quest ON quest_comments(quest_instance_id, created_at);
+
 COMMIT;

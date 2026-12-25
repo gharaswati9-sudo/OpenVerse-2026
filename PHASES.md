@@ -215,7 +215,7 @@ A step is done only when all of these are true:
 
 ---
 
-## Phase 4 — Trust, communication, quest games
+## Phase 4 — Trust, communication, quest games (complete)
 
 **Goal:** the pilot can be moderated safely, users receive durable notifications/email, platform admins can add small single-player quest games and community admins create game events around them, and users can exercise data/legal rights.
 

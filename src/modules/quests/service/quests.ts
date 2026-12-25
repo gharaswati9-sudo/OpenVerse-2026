@@ -1,6 +1,7 @@
 import "server-only";
 import { query, withTransaction } from "@/lib/db";
 import { encodeCursor } from "@/lib/cursor";
+import { sortByOwnZoneFirst } from "@/lib/zone-priority";
 import { AppError, NotFoundError } from "@/lib/errors";
 import { RATE_LIMIT_POLICIES } from "@/lib/rate-limit/policy";
 import { getCloudName } from "@/lib/storage";
@@ -19,6 +20,7 @@ import {
   type QuestStatus,
 } from "@/modules/quests/policy";
 import * as repository from "@/modules/quests/repository";
+import * as zonesRepository from "@/modules/zones/repository";
 import type {
   QuestDetailRow,
   SubmissionRow,
@@ -30,6 +32,7 @@ import {
   amendQuestSchema,
   createQuestSchema,
   joinQuestSchema,
+  questCommentSchema,
   transitionQuestSchema,
 } from "@/modules/quests/schema";
 import {
@@ -42,6 +45,7 @@ import {
 } from "./shared";
 import type {
   AssetView,
+  QuestCommentView,
   QuestListResult,
   QuestDetail,
   TeamMemberView,
@@ -89,8 +93,10 @@ export async function listQuests(viewerId: string, rawQuery?: unknown): Promise<
   const hasMore = rows.length > limit;
   const page = hasMore ? rows.slice(0, limit) : rows;
   const last = page[page.length - 1];
+  const ownZoneIds = await zonesRepository.listViewerZoneIds(viewerId);
+  const items = sortByOwnZoneFirst(page.map(toQuestSummary), ownZoneIds);
   return {
-    items: page.map(toQuestSummary),
+    items,
     nextCursor:
       hasMore && last ? encodeCursor({ c: toIso(last.created_at) ?? "", id: last.id }) : null,
   };
@@ -333,6 +339,7 @@ export async function getQuestDetail(
     submissionRows,
     invitations,
     platformRole,
+    commentRows,
   ] = await Promise.all([
     repository.listQuestParticipants(questId),
     repository.listTeams(questId, viewerId),
@@ -349,6 +356,7 @@ export async function getQuestDetail(
       ? repository.listPendingTeamInvitations(questId, viewerId)
       : Promise.resolve([] as TeamInvitationRow[]),
     repository.getPlatformRole(viewerId),
+    repository.listQuestComments(questId),
   ]);
   const adjustmentRows = result ? await repository.listResultAdjustments(result.id) : [];
 
@@ -390,9 +398,19 @@ export async function getQuestDetail(
     members: membersByTeam.get(team.id) ?? [],
   }));
 
+  const comments: QuestCommentView[] = commentRows.map((comment) => ({
+    id: comment.id,
+    authorId: comment.author_id,
+    authorName: comment.author_name ?? comment.author_username ?? "Zonbify member",
+    body: comment.body,
+    createdAt: toIso(comment.created_at) ?? "",
+  }));
+
   return {
     ...toQuestSummary(row),
     viewerIsAdmin: platformRole === "admin",
+    viewerInZone: row.viewer_role !== null,
+    comments,
     zoneName: row.zone_name,
     rules: row.rules,
     eligibility: row.eligibility,
@@ -449,7 +467,13 @@ export async function joinQuest(userId: string, questId: string, rawInput?: unkn
     const quest = await repository.lockQuest(client, questId);
     if (!quest) throw new NotFoundError("Quest not found.");
     const role = await repository.findMemberRole(client, quest.zone_id, userId);
-    if (!role) throw new NotFoundError("Quest not found.");
+    if (!role) {
+      throw new AppError(
+        "ZONE_MEMBERSHIP_REQUIRED",
+        "Join this Zone before you join its quests.",
+        403,
+      );
+    }
     if (action === "leave") {
       await client.query(
         "UPDATE quest_participants SET status = 'left', left_at = now() WHERE quest_instance_id = $1 AND user_id = $2 AND status = 'joined'",
@@ -494,5 +518,37 @@ export async function joinQuest(userId: string, questId: string, rawInput?: unkn
       entityId: questId,
     });
     return { status: "joined", alreadyJoined: false };
+  });
+}
+
+export async function addQuestComment(userId: string, questId: string, rawInput: unknown) {
+  if (!UUID_PATTERN.test(questId)) throw new NotFoundError("Quest not found.");
+  const parsed = questCommentSchema.safeParse(rawInput);
+  if (!parsed.success) throw invalidInput(parsed.error);
+  assertSafeContent({ body: parsed.data.body });
+  await enforceRateLimit(`quest:comment:${userId}`, RATE_LIMIT_POLICIES.questComment);
+  return withTransaction(async (client) => {
+    const quest = await repository.lockQuest(client, questId);
+    if (!quest) throw new NotFoundError("Quest not found.");
+    const role = await repository.findMemberRole(client, quest.zone_id, userId);
+    if (!role) {
+      throw new AppError(
+        "ZONE_MEMBERSHIP_REQUIRED",
+        "Join this Zone before you comment on its quests.",
+        403,
+      );
+    }
+    const comment = await repository.addQuestComment(client, {
+      questId,
+      authorId: userId,
+      body: parsed.data.body,
+    });
+    await writeAudit(client, {
+      actorUserId: userId,
+      action: "quest.commented",
+      entityType: "quest_instance",
+      entityId: questId,
+    });
+    return comment;
   });
 }

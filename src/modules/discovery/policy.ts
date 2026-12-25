@@ -6,7 +6,7 @@ import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM, boundingBox, type CoarsePoint } from 
 export const MIN_RADIUS_KM = 2;
 export const RADIUS_STEPS_KM = [5, 10, 25, 50, 100, 200] as const;
 
-export const DISCOVERY_KINDS = ["all", "zones", "activities"] as const;
+export const DISCOVERY_KINDS = ["all", "zones", "activities", "quests"] as const;
 export type DiscoveryKind = (typeof DISCOVERY_KINDS)[number];
 
 export const DISCOVERY_MODES = ["online", "offline", "hybrid"] as const;

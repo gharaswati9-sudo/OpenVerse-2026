@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ZoneActions } from "@/components/zones/ZoneActions";
+import { ZoneJoinRequests } from "@/components/zones/ZoneJoinRequests";
 import { cn } from "@/lib/utils";
+import { canManageQuestRole } from "@/modules/quests/policy";
 import { requireOnboardedSession } from "@/lib/session";
 import * as activitiesService from "@/modules/activities/service";
 import {
@@ -33,6 +35,7 @@ export default async function ZonePage({ params }: ZonePageProps) {
   const session = await requireOnboardedSession();
   const zone = await zonesService.getZoneBySlug(session.userId, slug);
   if (!zone) notFound();
+  const viewerCanCreateQuest = zone.viewerRole ? canManageQuestRole(zone.viewerRole) : false;
 
   const activities = await activitiesService
     .listActivities(session.userId, { view: "zone", zoneId: zone.id, limit: 6 })
@@ -69,6 +72,10 @@ export default async function ZonePage({ params }: ZonePageProps) {
           </Link>
         </div>
       </div>
+
+      {zone.viewerCanModerate ? (
+        <ZoneJoinRequests zoneSlug={zone.slug} requests={zone.joinRequests} />
+      ) : null}
 
       {zone.archived ? (
         <div className="state-box state-denied" role="status">
@@ -142,6 +149,14 @@ export default async function ZonePage({ params }: ZonePageProps) {
                   >
                     <Plus size={15} aria-hidden="true" />
                     Create activity
+                  </Link>
+                ) : null}
+                {viewerCanCreateQuest ? (
+                  <Link
+                    href={`/quests?zoneId=${zone.id}`}
+                    className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                  >
+                    Create quest
                   </Link>
                 ) : null}
               </div>

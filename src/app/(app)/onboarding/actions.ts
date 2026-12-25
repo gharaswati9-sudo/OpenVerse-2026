@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
+import { readableErrorMessage } from "@/lib/form-errors";
 import { getAppSession } from "@/lib/session";
 import { checkUsernameAvailability, completeOnboarding } from "@/modules/users/service";
 import type { ActionState } from "@/lib/action-state";
@@ -17,7 +18,7 @@ export async function checkUsernameAction(rawUsername: string): Promise<ActionSt
     if (error instanceof AppError) {
       return {
         ok: false,
-        message: error.message,
+        message: readableErrorMessage(error.message, error.fieldErrors),
         retryAfterSeconds:
           "retryAfterSeconds" in error ? Number(error.retryAfterSeconds) : undefined,
       };
@@ -35,7 +36,7 @@ export async function completeOnboardingAction(input: unknown): Promise<ActionSt
     if (error instanceof AppError) {
       return {
         ok: false,
-        message: error.message,
+        message: readableErrorMessage(error.message, error.fieldErrors),
         fieldErrors: error.fieldErrors,
       };
     }

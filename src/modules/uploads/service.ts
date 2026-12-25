@@ -70,12 +70,17 @@ export interface CompletedAssetView {
   bytes: number | null;
 }
 
+function fullProviderPublicId(asset: Pick<AssetRecord, "providerPublicId" | "folder">): string {
+  if (asset.providerPublicId.startsWith(`${asset.folder}/`)) return asset.providerPublicId;
+  return `${asset.folder}/${asset.providerPublicId}`;
+}
+
 function toCompletedView(asset: AssetRecord, cloudName: string): CompletedAssetView {
   return {
     assetId: asset.id,
     purpose: asset.purpose,
     status: "completed",
-    url: buildAssetDeliveryUrl(cloudName, asset.providerPublicId, 1200, 500),
+    url: buildAssetDeliveryUrl(cloudName, fullProviderPublicId(asset), 1200, 500),
     width: asset.width,
     height: asset.height,
     bytes: asset.bytes,
@@ -182,7 +187,7 @@ export async function requestUploadSignature(
     purpose: input.purpose,
     parentType: parentTypeForPurpose(input.purpose),
     parentId: input.parentId ?? null,
-    providerPublicId: publicId,
+    providerPublicId: `${folder}/${publicId}`,
     folder,
   });
 
@@ -263,14 +268,15 @@ export async function completeUpload(
   }
 
   const provider = createCloudinaryProvider(config);
-  const stored = await provider.fetchAsset(asset.providerPublicId);
-  const check = validateCompletedAsset(asset.purpose, asset.providerPublicId, asset.folder, stored);
+  const expectedPublicId = fullProviderPublicId(asset);
+  const stored = await provider.fetchAsset(expectedPublicId);
+  const check = validateCompletedAsset(asset.purpose, expectedPublicId, asset.folder, stored);
   if (!check.ok || !stored) {
     await repository.markAssetRejected(asset.id, userId);
     const message = check.ok ? "We could not verify that upload." : check.message;
     throw new AppError("UPLOAD_INVALID", message, 422, { file: [message] });
   }
-  const completed = await repository.completeAsset(asset.id, userId, stored);
+  const completed = await repository.completeAsset(asset.id, userId, stored, expectedPublicId);
   if (
     (completed.purpose === "problem_attachment" || completed.purpose === "submission_evidence") &&
     completed.parentId

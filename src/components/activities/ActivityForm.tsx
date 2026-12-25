@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { FormErrorSummary } from "@/components/forms/FormErrorSummary";
 import { CityPicker, type CitySelection } from "@/components/maps/CityPicker";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
@@ -57,6 +58,7 @@ export function ActivityForm({ zones, initialZoneId }: ActivityFormProps) {
   const [onlineJoinUrl, setOnlineJoinUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
+  const [nowLabel, setNowLabel] = useState<string | null>(null);
 
   function resolveTimezone(): string {
     if (timezone.trim()) return timezone.trim();
@@ -70,6 +72,27 @@ export function ActivityForm({ zones, initialZoneId }: ActivityFormProps) {
   function err(field: string): string | undefined {
     return failure ? firstFieldError(failure, field) : undefined;
   }
+
+  useEffect(() => {
+    function updateNow() {
+      try {
+        const tz = timezone.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        setNowLabel(
+          new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZoneName: "short",
+          }).format(new Date()),
+        );
+      } catch {
+        setNowLabel(new Date().toLocaleString());
+      }
+    }
+    updateNow();
+    const timer = window.setInterval(updateNow, 30_000);
+    return () => window.clearInterval(timer);
+  }, [timezone]);
 
   function toggleAccessibility(key: AccessibilityKey) {
     setAccessibility((current) =>
@@ -142,12 +165,7 @@ export function ActivityForm({ zones, initialZoneId }: ActivityFormProps) {
         void submit();
       }}
     >
-      {failure ? (
-        <div className="state-box state-denied" role="alert">
-          <h3>We could not publish this activity</h3>
-          <p>{firstFieldError(failure, "description") ?? failure.message}</p>
-        </div>
-      ) : null}
+      <FormErrorSummary title="We could not publish this activity" failure={failure} />
 
       <div className="field">
         <Label htmlFor="act-zone">Zone</Label>
@@ -251,6 +269,11 @@ export function ActivityForm({ zones, initialZoneId }: ActivityFormProps) {
             required
           />
           {err("startLocal") ? <p className="field-error">{err("startLocal")}</p> : null}
+          {nowLabel ? (
+            <p className="field-hint">
+              Current time: <strong>{nowLabel}</strong>. Pick a start time after this.
+            </p>
+          ) : null}
         </div>
         <div className="field">
           <Label htmlFor="act-end">Ends (local time)</Label>

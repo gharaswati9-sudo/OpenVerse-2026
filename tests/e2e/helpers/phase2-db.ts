@@ -29,6 +29,15 @@ export interface SeededActivity {
   exactVenueName: string;
 }
 
+async function deleteAuditLogsForTest(client: Client, userIds: string[]): Promise<void> {
+  await client.query("ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_append_only");
+  try {
+    await client.query("DELETE FROM audit_logs WHERE actor_user_id = ANY($1::uuid[])", [userIds]);
+  } finally {
+    await client.query("ALTER TABLE audit_logs ENABLE TRIGGER audit_logs_append_only");
+  }
+}
+
 interface ZoneSeedOptions {
   name: string;
   slug: string;
@@ -207,9 +216,7 @@ export class Phase2Db {
           "DELETE FROM zones WHERE owner_id = ANY($1::uuid[]) OR id = ANY($2::uuid[])",
           [userIds, zoneIds],
         );
-        await client.query("DELETE FROM audit_logs WHERE actor_user_id = ANY($1::uuid[])", [
-          userIds,
-        ]);
+        await deleteAuditLogsForTest(client, userIds);
         await client.query(
           `DELETE FROM job_outbox
            WHERE payload->>'userId' = ANY($1::text[])

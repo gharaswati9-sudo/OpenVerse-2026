@@ -13,8 +13,18 @@ export const metadata: Metadata = {
   title: "Quests",
 };
 
-export default async function QuestsPage() {
+interface QuestsPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function QuestsPage({ searchParams }: QuestsPageProps) {
   const session = await requireOnboardedSession();
+  const raw = await searchParams;
+  const query: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === "string" && first.length > 0) query[key] = first;
+  }
   const [problemList, questList, zones] = await Promise.all([
     questsService.listProblems(session.userId),
     questsService.listQuests(session.userId),
@@ -35,6 +45,7 @@ export default async function QuestsPage() {
         problems={problemList.items as QuestProblemItem[]}
         quests={questList.items as unknown as QuestItem[]}
         uploadsEnabled={getStorageConfig() !== null}
+        initialZoneId={query.zoneId ?? null}
       />
     </div>
   );

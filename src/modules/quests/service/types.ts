@@ -88,8 +88,18 @@ export interface QuestListResult {
   nextCursor: string | null;
 }
 
+export interface QuestCommentView {
+  id: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
+
 export interface QuestDetail extends QuestSummary {
   viewerIsAdmin: boolean;
+  viewerInZone: boolean;
+  comments: QuestCommentView[];
   rules: string;
   eligibility: string | null;
   requiredSkills: string[];

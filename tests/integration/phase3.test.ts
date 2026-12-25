@@ -45,6 +45,15 @@ async function createTestUser(label: string): Promise<{ id: string; username: st
   return { id: result.rows[0].id, username };
 }
 
+async function deleteAuditLogsForTest(client: Client, userIds: string[]): Promise<void> {
+  await client.query("ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_append_only");
+  try {
+    await client.query("DELETE FROM audit_logs WHERE actor_user_id = ANY($1::uuid[])", [userIds]);
+  } finally {
+    await client.query("ALTER TABLE audit_logs ENABLE TRIGGER audit_logs_append_only");
+  }
+}
+
 async function expectAppError(
   promise: Promise<unknown>,
   code: string,
@@ -135,9 +144,7 @@ suite("Phase 3 integration: the quest loop", () => {
           "DELETE FROM zones WHERE id = ANY($1::uuid[]) OR owner_id = ANY($2::uuid[])",
           [createdZoneIds, createdUserIds],
         );
-        await client.query("DELETE FROM audit_logs WHERE actor_user_id = ANY($1::uuid[])", [
-          createdUserIds,
-        ]);
+        await deleteAuditLogsForTest(client, createdUserIds);
         for (const userId of createdUserIds) {
           await client.query("DELETE FROM rate_limits WHERE key LIKE '%' || $1 || '%'", [userId]);
         }

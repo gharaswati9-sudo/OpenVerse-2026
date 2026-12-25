@@ -9,6 +9,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { RATE_LIMIT_POLICIES } from "@/lib/rate-limit/policy";
 import { buildAssetDeliveryUrl } from "@/lib/storage/urls";
 import { getCloudName } from "@/lib/storage";
+import { notifyUser } from "@/modules/communication/notifications";
 import { screenContentFields } from "@/modules/safety/content-policy";
 import { hasBlockBetween, isBlockedEitherWay } from "@/modules/safety/repository";
 import { enqueueOutbox, isUniqueViolation, writeAudit } from "@/modules/shared/events";
@@ -30,13 +31,13 @@ import {
   canTransferOwnershipTo,
   canViewZone,
   confirmZoneName,
+  normalizeMemberPermissions,
   invitableRolesFor,
   resolveJoinAction,
   slugCandidate,
   type JoinAction,
   type MemberPermissions,
   type ZoneRole,
-  type ZoneVisibility,
 } from "@/modules/zones/policy";
 import * as moderationRepository from "@/modules/moderation/repository";
 import * as repository from "@/modules/zones/repository";
@@ -287,6 +288,17 @@ export async function listMyZones(
  * Loads a Zone for a viewer with visibility, block and mute checks applied.
  * Returns null when the viewer must see a 404 (deleted, private non-member, blocked).
  */
+export async function listActivityHostZones(
+  userId: string,
+): Promise<Array<{ id: string; name: string; slug: string }>> {
+  const rows = await repository.listActivityHostZones(userId);
+  return rows
+    .filter((row) =>
+      canCreateActivityInZone(row.role, normalizeMemberPermissions(row.member_permissions)),
+    )
+    .map((row) => ({ id: row.id, name: row.name, slug: row.slug }));
+}
+
 export async function getZoneBySlug(viewerId: string, rawSlug: string): Promise<ZoneDetail | null> {
   let slug: string;
   try {
@@ -311,17 +323,23 @@ export async function getZoneBySlug(viewerId: string, rawSlug: string): Promise<
   if (row.owner_id !== viewerId && (await hasBlockBetween(viewerId, row.owner_id))) {
     return null;
   }
-  const [muted, pending, rules, roleHolders] = await Promise.all([
+  const canManageRequests = canManageJoinRequests(role);
+  const [muted, pending, rules, roleHolders, joinRequestRows] = await Promise.all([
     repository.isZoneMuted(viewerId, row.id),
     repository.findPendingJoinRequest(row.id, viewerId),
     repository.listZoneRules(row.id),
     repository.listZoneRoleHolders(row.id),
+    canManageRequests ? repository.listJoinRequests(row.id) : Promise.resolve([]),
   ]);
   const record = await repository.mapZoneRow(row, { role, muted });
 
   let members: ZonePersonView[] | null = null;
   if (role) {
-    const memberRows = await repository.listZoneMembers(row.id, null, 50);
+    const memberRows = await repository.listZoneMembers(
+      row.id,
+      null,
+      Number(row.member_count ?? 0),
+    );
     members = memberRows.map(toPerson);
   }
 
@@ -364,6 +382,7 @@ export async function getZoneBySlug(viewerId: string, rawSlug: string): Promise<
     viewerPendingRequest: pending
       ? { id: pending.id, message: pending.message, createdAt: pending.createdAt }
       : null,
+    joinRequests: joinRequestRows.map(toJoinRequestView),
     joinAction,
     viewerCanEdit: canEditZone(role),
     viewerCanModerate: canModerateZone(role),
@@ -638,18 +657,7 @@ export async function joinZone(
   await enforceRateLimit(`zone:join:${userId}`, RATE_LIMIT_POLICIES.joinRequest);
 
   return repository.withTransaction(async (client) => {
-    const locked = await client.query<{
-      id: string;
-      owner_id: string;
-      visibility: ZoneVisibility;
-      join_policy: "open" | "request" | "invite_only";
-      archived_at: Date | string | null;
-      deleted_at: Date | string | null;
-    }>(
-      "SELECT id, owner_id, visibility, join_policy, archived_at, deleted_at FROM zones WHERE slug = $1 FOR UPDATE",
-      [slug],
-    );
-    const zone = locked.rows[0];
+    const zone = await repository.lockJoinableZone(client, slug);
     if (!zone || zone.deleted_at) throw new NotFoundError("Zone not found.");
 
     const existing = await repository.getMembershipForUpdate(client, zone.id, userId);
@@ -716,6 +724,29 @@ export async function joinZone(
         entityId: request.id,
         metadata: { zoneId: zone.id },
       });
+      const [managerIds, requester] = await Promise.all([
+        repository.listZoneManagerIds(client, zone.id),
+        repository.findUserIdentityWithClient(client, userId),
+      ]);
+      const requesterName =
+        requester?.displayName?.trim() || requester?.username?.trim() || "A member";
+      const requesterHandle = requester?.username ? ` (@${requester.username})` : "";
+      const note = parsed.data.message?.trim();
+      for (const managerId of managerIds) {
+        if (managerId === userId) continue;
+        await notifyUser(client, {
+          userId: managerId,
+          type: "invite",
+          title: `New request to join ${zone.name}`.slice(0, 160),
+          body: `${requesterName}${requesterHandle} asked to join ${zone.name}.${note ? ` Message: ${note}` : ""}`.slice(
+            0,
+            2000,
+          ),
+          linkPath: `/zones/${slug}#join-requests`,
+          data: { zoneId: zone.id, requestId: request.id, requesterId: userId },
+          email: { subject: `New request to join ${zone.name}`, template: "join_request" },
+        });
+      }
       return { status: "pending" as const, requestId: request.id };
     }
     const inserted = await repository.upsertMembership(client, zone.id, userId, "member");

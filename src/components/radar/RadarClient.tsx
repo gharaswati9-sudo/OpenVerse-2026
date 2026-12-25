@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { apiRequest, firstFieldError } from "@/lib/client-api";
+import { formatUtcDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import {
   DATE_FILTERS,
@@ -52,6 +53,18 @@ interface RadarClientProps {
 
 type ViewMode = "split" | "list" | "map";
 
+const WORLD_CENTER = { lat: 20, lng: 0 };
+
+function zoomForRadius(radiusKm: number): number {
+  if (radiusKm <= 3) return 13;
+  if (radiusKm <= 6) return 12;
+  if (radiusKm <= 12) return 11;
+  if (radiusKm <= 30) return 10;
+  if (radiusKm <= 60) return 9;
+  if (radiusKm <= 120) return 8;
+  return 7;
+}
+
 export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
   const [result, setResult] = useState<DiscoveryResult>(initial.result);
   const [location, setLocation] = useState<LocationView>(initial.location);
@@ -79,7 +92,6 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
   const [saveLabel, setSaveLabel] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const firstRun = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
   const buildParams = useCallback(
@@ -102,12 +114,14 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
     [kind, radiusKm, date, category, mode, q, accessibility, ephemeral],
   );
 
+  const initialKeyRef = useRef(`0:${buildParams().toString()}`);
+  const hasFetchedRef = useRef(false);
+
   useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
+    const key = `${refreshKey}:${buildParams().toString()}`;
+    if (!hasFetchedRef.current && key === initialKeyRef.current) return;
     const timer = setTimeout(() => {
+      hasFetchedRef.current = true;
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -133,7 +147,14 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
   }, []);
 
   async function loadMore() {
-    const cursor = kind === "zones" ? result.zones?.nextCursor : result.activities?.nextCursor;
+    const cursor =
+      kind === "zones"
+        ? result.zones?.nextCursor
+        : kind === "activities"
+          ? result.activities?.nextCursor
+          : kind === "quests"
+            ? result.quests?.nextCursor
+            : null;
     if (!cursor) return;
     setLoadingMore(true);
     setError(null);
@@ -161,6 +182,13 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
               nextCursor: response.data.activities.nextCursor,
             }
           : current.activities,
+      quests:
+        current.quests && response.data.quests
+          ? {
+              items: [...current.quests.items, ...response.data.quests.items],
+              nextCursor: response.data.quests.nextCursor,
+            }
+          : current.quests,
     }));
   }
 
@@ -312,19 +340,33 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
 
   const anchor = result.anchor;
   const anchorLabel = ephemeral?.label ?? anchor.label;
-  const mapCenter = useMemo(() => {
+  const areaCenter = useMemo(() => {
     if (ephemeral) return { lat: ephemeral.lat, lng: ephemeral.lng };
     if (anchor.latCoarse !== null && anchor.lngCoarse !== null) {
       return { lat: anchor.latCoarse, lng: anchor.lngCoarse };
     }
     return null;
   }, [ephemeral, anchor.latCoarse, anchor.lngCoarse]);
-  const mapAvailable = Boolean(mapTilerKey) && anchor.mode === "area" && mapCenter !== null;
+  const hasRadiusView = (anchor.mode === "area" && areaCenter !== null) || ephemeral !== null;
+  const mapCenter = areaCenter ?? WORLD_CENTER;
+  const mapRadiusKm = hasRadiusView
+    ? anchor.mode === "area" && areaCenter
+      ? anchor.radiusKm
+      : radiusKm
+    : null;
+  const mapZoom = hasRadiusView ? zoomForRadius(mapRadiusKm ?? radiusKm) : 2;
+  const mapAvailable = Boolean(mapTilerKey);
   const effectiveViewMode: ViewMode = viewMode === "map" && !mapAvailable ? "split" : viewMode;
 
   const zoneResults = result.zones;
   const activityResults = result.activities;
+  const questResults = result.quests;
   const people = result.people;
+  const mapPoints = initial.mapPoints ?? { zones: [], activities: [], quests: [] };
+  const mapZones = mapPoints.zones.length > 0 ? mapPoints.zones : (zoneResults?.items ?? []);
+  const mapActivities =
+    mapPoints.activities.length > 0 ? mapPoints.activities : (activityResults?.items ?? []);
+  const mapQuests = mapPoints.quests.length > 0 ? mapPoints.quests : (questResults?.items ?? []);
 
   return (
     <div className="radar-shell">
@@ -546,7 +588,7 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
       <div className="toolbar">
         <div className="toolbar-row">
           <div className="segmented" role="tablist" aria-label="Result type">
-            {(["all", "zones", "activities"] as const).map((item) => (
+            {(["all", "zones", "activities", "quests"] as const).map((item) => (
               <button
                 key={item}
                 type="button"
@@ -554,7 +596,13 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
                 aria-selected={kind === item}
                 onClick={() => setKind(item)}
               >
-                {item === "all" ? "All" : item === "zones" ? "Zones" : "Activities"}
+                {item === "all"
+                  ? "All"
+                  : item === "zones"
+                    ? "Zones"
+                    : item === "activities"
+                      ? "Activities"
+                      : "Quests"}
               </button>
             ))}
           </div>
@@ -578,11 +626,7 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
               aria-pressed={effectiveViewMode === "map"}
               onClick={() => setViewMode("map")}
               disabled={!mapAvailable}
-              title={
-                mapAvailable
-                  ? undefined
-                  : "Choose an area and configure map tiles to use the map view"
-              }
+              title={mapAvailable ? undefined : "Map tiles are not configured"}
             >
               Map
             </button>
@@ -648,25 +692,27 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
                   ))}
                 </Select>
               </div>
-              <div className="field field-narrow">
-                <Label htmlFor="radar-date">Date</Label>
-                <Select
-                  id="radar-date"
-                  value={date}
-                  onChange={(event) => setDate(event.target.value as DateFilter)}
-                >
-                  {DATE_FILTERS.map((item) => (
-                    <option key={item} value={item}>
-                      {DATE_FILTER_LABELS[item]}
-                    </option>
-                  ))}
-                </Select>
-              </div>
+              {kind !== "quests" ? (
+                <div className="field field-narrow">
+                  <Label htmlFor="radar-date">Date</Label>
+                  <Select
+                    id="radar-date"
+                    value={date}
+                    onChange={(event) => setDate(event.target.value as DateFilter)}
+                  >
+                    {DATE_FILTERS.map((item) => (
+                      <option key={item} value={item}>
+                        {DATE_FILTER_LABELS[item]}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ) : null}
             </>
           ) : null}
         </div>
 
-        {kind !== "zones" ? (
+        {kind !== "zones" && kind !== "quests" ? (
           <div className="field">
             <span className="label">Accessibility</span>
             <div className="chip-list" role="group" aria-label="Accessibility filter">
@@ -695,19 +741,19 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
 
       <div className={cn("radar-layout", `radar-layout-mode-${effectiveViewMode}`)}>
         <div className="radar-map-wrap">
-          {mapAvailable && mapCenter && mapTilerKey ? (
+          {mapAvailable && mapTilerKey ? (
             <RadarMap
               apiKey={mapTilerKey}
               center={mapCenter}
-              radiusKm={anchor.radiusKm}
-              zones={zoneResults?.items ?? []}
-              activities={activityResults?.items ?? []}
+              zoom={mapZoom}
+              radiusKm={mapRadiusKm}
+              zones={mapZones}
+              activities={mapActivities}
+              quests={mapQuests}
             />
           ) : (
             <div className="radar-map-placeholder" role="status">
-              {anchor.mode === "global" && !ephemeral
-                ? "Choose a city or use your location once to see Zones and activities on the map."
-                : "Map tiles are not available right now. Use the list to browse results."}
+              Map tiles are not configured right now. Use the list to browse results.
             </div>
           )}
         </div>
@@ -787,6 +833,73 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
                     disabled={loadingMore}
                   >
                     {loadingMore ? "Loading…" : "Load more activities"}
+                  </Button>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {questResults ? (
+            <section aria-labelledby="radar-quests-heading">
+              <div className="section-title-row">
+                <h2 id="radar-quests-heading">
+                  {anchor.mode === "area" ? "Quests available nearby" : "Online & global quests"}
+                </h2>
+                <span className="muted">{questResults.items.length} shown</span>
+              </div>
+              {questResults.items.length === 0 ? (
+                <div className="state-box">
+                  <h3>No matching quests</h3>
+                  <p>
+                    {anchor.mode === "area"
+                      ? "Try a wider radius, another category or a nearby city."
+                      : "No online or global quests are open for participation right now."}
+                  </p>
+                </div>
+              ) : (
+                <div className="quest-grid">
+                  {questResults.items.map((quest) => (
+                    <article className="card quest-card" key={quest.id}>
+                      <div className="quest-card-head">
+                        <span className="quest-status">{quest.statusLabel}</span>
+                        <span className="muted">{quest.zoneName}</span>
+                      </div>
+                      <h2>
+                        <Link href={`/quests/${quest.id}`} className="quest-title-link">
+                          {quest.title}
+                        </Link>
+                      </h2>
+                      <p>{quest.goal}</p>
+                      <div className="quest-meta">
+                        <span>{quest.questType}</span>
+                        <span>{quest.format}</span>
+                        <span>{quest.mode}</span>
+                        {quest.distanceBand ? <span>{quest.distanceBand.label}</span> : null}
+                        <span>{quest.participantCount} joined</span>
+                      </div>
+                      <dl className="quest-deadlines">
+                        <div>
+                          <dt>Submit by</dt>
+                          <dd>{formatUtcDateTime(quest.submissionDeadline)}</dd>
+                        </div>
+                      </dl>
+                      <Link href={`/quests/${quest.id}`} className="btn btn-primary btn-sm">
+                        Open quest
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              )}
+              {kind === "quests" && questResults.nextCursor ? (
+                <div className="row" style={{ marginTop: 12 }}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void loadMore()}
+                    disabled={loadingMore}
+                  >
+                    {loadingMore ? "Loading…" : "Load more quests"}
                   </Button>
                 </div>
               ) : null}

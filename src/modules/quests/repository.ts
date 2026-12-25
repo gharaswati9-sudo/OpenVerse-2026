@@ -34,6 +34,8 @@ export {
   linkProblemToQuest,
   lockQuest,
   findQuestDetailRow,
+  listQuestComments,
+  addQuestComment,
   listQuestParticipants,
 } from "./repository/quests";
 export {

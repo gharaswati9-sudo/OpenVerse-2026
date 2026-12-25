@@ -47,14 +47,14 @@ export interface PublicProfile {
 }
 
 export async function getOwnProfile(userId: string): Promise<OwnProfile | null> {
-  const user = await repository.findUserById(userId);
-  if (!user) return null;
-  const [interests, skills, privacy, availableSkills] = await Promise.all([
+  const [user, interests, skills, privacy, availableSkills] = await Promise.all([
+    repository.findUserById(userId),
     repository.listInterests(userId),
     repository.listUserSkills(userId),
     repository.getPrivacySettings(userId),
     repository.listSkills(),
   ]);
+  if (!user) return null;
   return { user, interests, skills, privacy, availableSkills };
 }
 

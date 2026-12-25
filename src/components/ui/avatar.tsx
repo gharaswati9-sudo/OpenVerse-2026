@@ -21,7 +21,7 @@ export function Avatar({ src, name, size = "default", className }: AvatarProps) 
   return (
     <span className={cn("avatar", sizeClass, className)} aria-hidden="true">
       {src ? (
-        <Image src={src} alt="" width={112} height={112} referrerPolicy="no-referrer" />
+        <Image src={src} alt="" width={112} height={112} referrerPolicy="no-referrer" unoptimized />
       ) : (
         initials(name)
       )}

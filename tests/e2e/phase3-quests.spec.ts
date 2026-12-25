@@ -406,7 +406,7 @@ test.describe("Phase 3 quest loop", () => {
     try {
       const page = session.page;
       await gotoReady(page, `/quests/${inserted[0].id}`);
-      const deadlines = page.locator(".quest-deadlines");
+      const deadlines = page.locator(".quest-facts").first();
       await expect(deadlines).toContainText("9:00");
       await expect(deadlines).toContainText("GMT+5:30");
       await expect(deadlines).not.toContainText("3:30");

@@ -18,7 +18,13 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const session = await requireOnboardedSession();
-  const profile = await getOwnProfile(session.userId);
+  const [profile, feed, unread] = await Promise.all([
+    getOwnProfile(session.userId),
+    communicationService.listFeed(session.userId, { limit: 20 }).catch(() => null),
+    communicationService
+      .listNotifications(session.userId, { filter: "unread", limit: 1 })
+      .catch(() => null),
+  ]);
 
   if (!profile) {
     return (
@@ -32,12 +38,6 @@ export default async function HomePage() {
 
   const { user, interests, skills } = profile;
   const displayName = user.displayName ?? user.name ?? "there";
-  const [feed, unread] = await Promise.all([
-    communicationService.listFeed(session.userId, { limit: 20 }).catch(() => null),
-    communicationService
-      .listNotifications(session.userId, { filter: "unread", limit: 1 })
-      .catch(() => null),
-  ]);
   const unreadCount = unread?.unreadCount ?? 0;
 
   return (

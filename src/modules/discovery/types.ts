@@ -49,6 +49,38 @@ export interface DiscoveryActivityItem extends ActivitySummary {
   distanceBand: DistanceBandInfo | null;
 }
 
+export interface DiscoveryQuestItem {
+  id: string;
+  zoneId: string;
+  zoneName: string;
+  zoneSlug: string;
+  createdBy: string;
+  title: string;
+  goal: string;
+  brief: string;
+  category: string;
+  difficulty: string;
+  format: string;
+  mode: string;
+  questType: string;
+  status: string;
+  statusLabel: string;
+  capacity: number | null;
+  submissionDeadline: string;
+  votingDeadline: string;
+  rewards: string;
+  createdAt: string;
+  participantCount: number;
+  submissionCount: number;
+  viewerRole: string | null;
+  viewerJoined: boolean;
+  viewerCanManage: boolean;
+  areaLabel: string | null;
+  latCoarse: number | null;
+  lngCoarse: number | null;
+  distanceBand: DistanceBandInfo | null;
+}
+
 export interface PeopleLayerItem {
   username: string;
   displayName: string;
@@ -80,12 +112,20 @@ export interface DiscoveryResult {
   };
   zones: { items: DiscoveryZoneItem[]; nextCursor: string | null } | null;
   activities: { items: DiscoveryActivityItem[]; nextCursor: string | null } | null;
+  quests: { items: DiscoveryQuestItem[]; nextCursor: string | null } | null;
   people: PeopleLayerItem[] | null;
   peopleLayerEnabled: boolean;
+}
+
+export interface DiscoveryMapPoints {
+  zones: DiscoveryZoneItem[];
+  activities: DiscoveryActivityItem[];
+  quests: DiscoveryQuestItem[];
 }
 
 export interface DiscoveryPageData {
   location: LocationView;
   savedPlaces: SavedPlaceView[];
   result: DiscoveryResult;
+  mapPoints: DiscoveryMapPoints;
 }

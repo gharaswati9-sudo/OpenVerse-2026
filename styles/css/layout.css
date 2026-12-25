@@ -154,7 +154,7 @@
   margin-left: var(--sidebar-space);
   margin-right: 16px;
   min-height: 100vh;
-  padding: 32px clamp(18px, 5vw, 64px) 72px;
+  padding: 20px clamp(18px, 5vw, 64px) 40px;
   border-left: var(--border-width) solid var(--ink);
   border-right: var(--border-width) solid var(--ink);
   transition: margin-left 0.25s ease;

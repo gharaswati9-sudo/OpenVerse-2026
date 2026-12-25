@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { FormErrorSummary } from "@/components/forms/FormErrorSummary";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { apiRequest, firstFieldError, type ApiFailure } from "@/lib/client-api";
@@ -108,11 +109,7 @@ export function GameEventForm({
         void submit();
       }}
     >
-      {failure ? (
-        <p className="form-error field-error" role="alert">
-          {failure.message}
-        </p>
-      ) : null}
+      <FormErrorSummary title="We could not schedule this game event" failure={failure} />
 
       <div className="form-row">
         <div className="field">

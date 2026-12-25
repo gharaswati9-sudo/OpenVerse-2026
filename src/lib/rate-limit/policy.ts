@@ -23,6 +23,7 @@ export const RATE_LIMIT_POLICIES = {
   questTransition: { limit: 60, windowSeconds: 3_600 },
   questAmend: { limit: 20, windowSeconds: 86_400 },
   questJoin: { limit: 60, windowSeconds: 3_600 },
+  questComment: { limit: 60, windowSeconds: 3_600 },
   teamCreate: { limit: 20, windowSeconds: 86_400 },
   teamJoin: { limit: 60, windowSeconds: 3_600 },
   teamInvite: { limit: 40, windowSeconds: 3_600 },

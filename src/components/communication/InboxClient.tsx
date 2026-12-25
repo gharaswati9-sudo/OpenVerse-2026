@@ -21,7 +21,7 @@ import type {
 type BadgeTone = "pink" | "sun" | "coral" | "ink" | "lilac" | "brand" | "success" | "danger";
 
 const TYPE_META: Record<NotificationType, { label: string; tone: BadgeTone }> = {
-  invite: { label: "Invite", tone: "lilac" },
+  invite: { label: "Join request", tone: "lilac" },
   rsvp: { label: "Activity", tone: "brand" },
   quest_deadline: { label: "Deadline", tone: "coral" },
   team: { label: "Team", tone: "pink" },
