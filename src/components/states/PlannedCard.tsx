@@ -1,3 +1,4 @@
+import { MaterialIcon } from "@/components/layout/MaterialIcon";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -19,11 +20,11 @@ interface PlannedCardProps {
   icon?: string;
 }
 
-export function PlannedCard({ phase, title, description, detail, icon = "🧩" }: PlannedCardProps) {
+export function PlannedCard({ phase, title, description, detail }: PlannedCardProps) {
   return (
     <Card className="planned-card">
       <div className="planned-icon" aria-hidden="true">
-        {icon}
+        <MaterialIcon name="info" />
       </div>
       <Badge tone="sun">{PHASE_LABELS[phase]}</Badge>
       <h3 className="card-title">{title}</h3>

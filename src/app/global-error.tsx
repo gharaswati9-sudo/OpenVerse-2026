@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import {captureClientError} from "@/instrumentation-client";
 import "./globals.css";
 
 export default function RootGlobalError({
@@ -12,7 +12,7 @@ export default function RootGlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    captureClientError(error);
   }, [error]);
 
   return (

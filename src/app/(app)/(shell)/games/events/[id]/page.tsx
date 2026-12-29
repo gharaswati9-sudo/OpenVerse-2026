@@ -169,7 +169,7 @@ export default async function GameEventPage({ params }: GameEventPageProps) {
           <Card>
             <div className="detail-section">
               <div className="section-head">
-                <h2>Standings</h2>
+                <h2 id="standings">Leaderboard (top 100)</h2>
                 <span className="muted">
                   {detail.standings.length} {detail.standings.length === 1 ? "score" : "scores"}
                 </span>

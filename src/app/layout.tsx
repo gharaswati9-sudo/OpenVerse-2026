@@ -1,3 +1,4 @@
+import ShapeGrid from "@/components/ui/ShapeGrid";
 import type { Metadata } from "next";
 import { Figtree, Jacquard_24 } from "next/font/google";
 import "./globals.css";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s · Zonbify",
   },
   description:
-    "Zonbify helps local communities discover Zones, learn skills, team up and turn real problems into quests with proof of work.",
+    "Find or create a Zone, host a game night and compare verified scores with your community.",
   icons: {
     icon: [
       { url: "/brand/icons/favicon.ico" },
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Zonbify — Create your zone. Change your world.",
     description:
-      "Discover local Zones, learn useful skills, team up and take on real-world quests together.",
+      "Find or create a Zone, host a game night and compare verified scores with your community.",
     images: [{ url: "/brand/social/og-image-1200x630.png", width: 1200, height: 630 }],
     type: "website",
   },
@@ -53,6 +54,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${figtree.variable} ${jacquard.variable}`}>
       <body>
         <ThemeScript />
+        <div className="site-grid" aria-hidden="true">
+          <ShapeGrid
+            shape="hexagon"
+            direction="diagonal"
+            lineColor="#000000"
+            hoverColor="#000000"
+            hoverFillColor="#000000"
+            fillOpacity={0.5}
+            cellSize={30}
+            speed={0.5}
+            tiltX={5}
+            tiltY={0}
+            rainbow={false}
+            lineWidth={0.5}
+            radius={1.9}
+            trail={0.45}
+            glow={1}
+            twinkle={0.1}
+          />
+        </div>
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>

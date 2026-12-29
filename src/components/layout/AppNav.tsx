@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { MaterialIcon, type MaterialIconName } from "@/components/layout/MaterialIcon";
@@ -12,20 +12,19 @@ export const APP_NAV: ReadonlyArray<{
   icon: MaterialIconName;
 }> = [
   { href: "/home", label: "Home", icon: "home" },
-  { href: "/radar", label: "Radar", icon: "explore" },
+  { href: "/games", label: "Games", icon: "sports_esports" },
+  { href: "/radar", label: "Discover", icon: "explore" },
   { href: "/zones", label: "Zones", icon: "groups" },
-  { href: "/quests", label: "Quests", icon: "flag" },
-  { href: "/activities", label: "Activities", icon: "event" },
-  { href: "/learn", label: "Learn", icon: "school" },
-  { href: "/games", label: "Games", icon: "timer" },
-  { href: "/inbox", label: "Inbox", icon: "inbox" },
   { href: "/profile", label: "Profile", icon: "person" },
-  { href: "/settings", label: "Settings", icon: "settings" },
+  { href: "/inbox", label: "Inbox", icon: "inbox" },
 ];
 
-const MOBILE_NAV = APP_NAV.filter((item) =>
-  ["/home", "/radar", "/zones", "/learn", "/profile"].includes(item.href),
-);
+const MOBILE_NAV = APP_NAV.filter((item) => item.href !== "/inbox");
+
+function NavigationProgress() {
+  const { pending } = useLinkStatus();
+  return pending ? <i className="navigation-progress" aria-hidden="true" /> : null;
+}
 
 function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -76,6 +75,7 @@ export function SideNav({ name, username, platformRole, collapsed, onToggle }: S
             >
               <MaterialIcon name={item.icon} size={18} />
               <span>{item.label}</span>
+              <NavigationProgress />
             </Link>
           );
         })}
@@ -129,6 +129,7 @@ export function MobileBottomNav() {
         >
           <MaterialIcon name={item.icon} size={21} />
           <span>{item.label}</span>
+          <NavigationProgress />
         </Link>
       ))}
     </nav>

@@ -1,3 +1,4 @@
+import { RankedPlay } from "@/components/games/RankedPlay";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,14 +27,16 @@ export default async function GameDetailPage({ params }: GamePageProps) {
   const game = await gamesService.getActiveGameBySlug(slug);
   if (!game) notFound();
 
-  const [upcoming, past] = await Promise.all([
+  const [upcoming, past, manageable] = await Promise.all([
     gamesService.listGameEvents(session.userId, {
       gameSlug: game.slug,
       scope: "upcoming",
       limit: 12,
     }),
     gamesService.listGameEvents(session.userId, { gameSlug: game.slug, scope: "past", limit: 12 }),
+    gamesService.listManageableZones(session.userId),
   ]);
+  const canHost = manageable.isPlatformAdmin || manageable.zones.length > 0;
 
   return (
     <div className="page games-page">
@@ -44,18 +47,24 @@ export default async function GameDetailPage({ params }: GamePageProps) {
             All games
           </Link>
           <h1>{game.name}</h1>
+          <RankedPlay slug={game.slug} />
+          <Link className="btn btn-primary" href={`/games/${game.slug}/practice`}>
+            Practice solo
+          </Link>
           <div className="zone-tags" style={{ marginTop: 8 }}>
             <Badge tone="pink">{GAME_TYPE_LABELS[game.gameType]}</Badge>
             <Badge tone="lilac">{GAME_DIFFICULTY_LABELS[game.difficulty]}</Badge>
           </div>
         </div>
-        <Link
-          href={`/games/events/new?game=${game.id}`}
-          className={cn(buttonVariants({ variant: "primary" }))}
-        >
-          <Plus size={16} aria-hidden="true" />
-          Host an event
-        </Link>
+        {canHost && (
+          <Link
+            href={`/games/events/new?game=${game.id}`}
+            className={cn(buttonVariants({ variant: "primary" }))}
+          >
+            <Plus size={16} aria-hidden="true" />
+            Host an event
+          </Link>
+        )}
       </div>
 
       <div className="detail-grid">
@@ -107,8 +116,7 @@ export default async function GameDetailPage({ params }: GamePageProps) {
             <div className="detail-section">
               <h2>Play it in an event</h2>
               <p className="muted" style={{ margin: 0 }}>
-                Every run is tied to a scheduled event, so seasons, attempt limits, standings and
-                moderation stay clear.
+                Practice as often as you like. Only verified event scores count toward rankings.
               </p>
               <Link
                 href="/games"
@@ -116,12 +124,14 @@ export default async function GameDetailPage({ params }: GamePageProps) {
               >
                 Find an open event
               </Link>
-              <Link
-                href={`/games/events/new?game=${game.id}`}
-                className={cn(buttonVariants({ variant: "ghost", block: true }))}
-              >
-                Schedule one in your Zone
-              </Link>
+              {canHost && (
+                <Link
+                  href={`/games/events/new?game=${game.id}`}
+                  className={cn(buttonVariants({ variant: "ghost", block: true }))}
+                >
+                  Schedule one in your Zone
+                </Link>
+              )}
             </div>
           </Card>
           <Card>

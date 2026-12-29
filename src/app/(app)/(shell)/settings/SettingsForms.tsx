@@ -159,10 +159,7 @@ export function PrivacyForm({
           {message.text}
         </div>
       ) : null}
-      <p className="field-hint">
-        Zone members visibility is hidden for now because Zones open in Phase 2. Until then, choose
-        Public or Only me.
-      </p>
+      <p className="field-hint">Choose who can see each detail on your profile.</p>
       {PROFILE_FIELDS.map((field) => {
         const meta = PRIVACY_FIELDS[field];
         const selectId = `privacy-${field}`;

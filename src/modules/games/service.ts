@@ -15,3 +15,5 @@ export {
 export { createGameSession, getGameSession } from "./service/sessions";
 export { submitScore, adjustScore } from "./service/scores";
 export { listAdminGames, createAdminGame, updateAdminGame } from "./service/admin";
+
+export {openDailyGame,dailyBests} from "./service/daily";

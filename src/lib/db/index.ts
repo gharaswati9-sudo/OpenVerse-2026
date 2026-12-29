@@ -18,28 +18,15 @@ if (typeof net.setDefaultAutoSelectFamily === "function") {
 
 const globalForDb = globalThis as unknown as {
   zonbifyPool?: pg.Pool;
-  zonbifyPoolWarmed?: boolean;
 };
 
 const POOL_MAX = 12;
-const WARM_CONNECTIONS = 8;
-
-function warmPool(pool: pg.Pool) {
-  for (let index = 0; index < WARM_CONNECTIONS; index += 1) {
-    void pool
-      .connect()
-      .then((client) => client.release())
-      .catch(() => undefined);
-  }
-}
-
 export function getPool(): pg.Pool {
   if (!globalForDb.zonbifyPool) {
     const pool = new Pool({
       connectionString: normalizePgConnectionString(env.NEON_DATABASE_URL),
       max: POOL_MAX,
-      min: WARM_CONNECTIONS,
-      idleTimeoutMillis: 0,
+      idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 15_000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 1_000,
@@ -49,19 +36,6 @@ export function getPool(): pg.Pool {
       logEvent("info", "db.pool_idle_client_error", { code });
     });
     globalForDb.zonbifyPool = pool;
-  } else {
-    const options = globalForDb.zonbifyPool.options as {
-      max?: number;
-      min?: number;
-      idleTimeoutMillis?: number | null;
-    };
-    options.max = POOL_MAX;
-    options.min = WARM_CONNECTIONS;
-    options.idleTimeoutMillis = 0;
-  }
-  if (process.env.NODE_ENV === "development" && !globalForDb.zonbifyPoolWarmed) {
-    globalForDb.zonbifyPoolWarmed = true;
-    warmPool(globalForDb.zonbifyPool);
   }
   return globalForDb.zonbifyPool;
 }

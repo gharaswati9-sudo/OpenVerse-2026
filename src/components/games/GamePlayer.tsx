@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,6 @@ import {
   isCompleted,
   sanitizeMove,
   scoreState,
-  type Direction2048,
   type GameMove,
   type GameState,
   type GameType,
@@ -27,13 +26,8 @@ import type {
   ResumeSessionView,
   SubmitScoreResult,
 } from "@/modules/games/types";
-import {
-  Board2048,
-  BoardMemoryMatch,
-  BoardSlidingPuzzle,
-  BoardTicTacToe,
-} from "@/components/games/GameBoards";
-
+import { PlayableBoard } from "./PlayableBoard";
+import { useRouter } from "next/navigation";
 interface ActiveSession {
   id: string;
   token: string;
@@ -223,7 +217,7 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
   const [nowMs, setNowMs] = useState(0);
   const [submitResult, setSubmitResult] = useState<SubmitScoreResult | null>(null);
   const [submittedAttempt, setSubmittedAttempt] = useState<number | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     let active = true;
@@ -396,47 +390,8 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
     [session, state, phase, submitting, expired, moves, detail.id],
   );
 
-  useEffect(() => {
-    if (phase !== "playing" || !state || state.type !== "2048" || !canInteract) return;
-    const keyMap: Record<string, Direction2048> = {
-      ArrowUp: "up",
-      ArrowDown: "down",
-      ArrowLeft: "left",
-      ArrowRight: "right",
-    };
-    function onKeyDown(event: KeyboardEvent) {
-      const dir = keyMap[event.key];
-      if (!dir) return;
-      event.preventDefault();
-      applyUserMove({ type: "move", dir });
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [phase, state, canInteract, applyUserMove]);
-
-  function onTouchStart(event: TouchEvent<HTMLDivElement>) {
-    if (session?.gameType !== "2048" || !canInteract) return;
-    const touch = event.touches[0];
-    if (!touch) return;
-    touchStart.current = { x: touch.clientX, y: touch.clientY };
-  }
-
-  function onTouchEnd(event: TouchEvent<HTMLDivElement>) {
-    if (session?.gameType !== "2048" || !canInteract) return;
-    const start = touchStart.current;
-    touchStart.current = null;
-    const touch = event.changedTouches[0];
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-    const dir: Direction2048 =
-      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
-    applyUserMove({ type: "move", dir });
-  }
-
   async function submitAttempt() {
-    if (!session || !state) return;
+    if (!session || !state || submitting) return;
     setSubmitting(true);
     setActionError(null);
     const durationMs = Math.round(
@@ -472,6 +427,7 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
     setMoves([]);
     setFlashCards([]);
     setPhase("submitted");
+    router.refresh();
   }
 
   if (phase === "boot") {
@@ -522,15 +478,15 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
             <strong>{submitResult.attemptsRemaining}</strong>
           </div>
         </div>
-        <p className="field-hint">
-          The server replayed your moves from the same seed before accepting this score.
-        </p>
+        {actionError && <p role="alert">{actionError}</p>}
         <div className="row">
-          <Link
-            href={`/games/events/${detail.id}`}
-            className={cn(buttonVariants({ variant: "primary" }))}
-          >
-            Back to event
+          {submitResult.attemptsRemaining > 0 && (
+            <Button disabled={starting} variant="primary" onClick={() => void startAttempt()}>
+              Play again
+            </Button>
+          )}
+          <Link href="#leaderboard" className="btn btn-default">
+            Leaderboard
           </Link>
           <Link href="/games" className={cn(buttonVariants({ variant: "ghost" }))}>
             All games
@@ -546,7 +502,6 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
     return (
       <div className="game-player-panel">
         <div className="game-player-idle">
-          <h2>{detail.game.name}</h2>
           <p className="muted">{detail.title}</p>
           <p>
             Attempts used: <strong>{detail.viewer.attemptsUsed}</strong> / {detail.attemptLimit}
@@ -630,13 +585,11 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
 
   const liveScore = scoreState(session.gameType, session.config, state);
   const remainingMs = Math.max(0, deadlineMs - effectiveNow);
-  const memoryDisabled = !canInteract || flashCards.length > 0;
 
   return (
     <div className="game-player-panel">
       <div className="game-player-bar">
         <div>
-          <h2>{detail.game.name}</h2>
           <p className="muted">
             {detail.title} · Attempt {session.attemptNumber} of {detail.attemptLimit}
           </p>
@@ -718,7 +671,7 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
             </Link>
           </div>
           <p className="field-hint">
-            Your move log is replayed on the server from the same seed before the score is saved.
+            Submit to update your personal best and leaderboard position.
           </p>
         </div>
       ) : null}
@@ -729,36 +682,13 @@ export function GamePlayer({ detail }: { detail: GameEventDetail }) {
         </p>
       ) : null}
 
-      <div className="game-board-area" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {state.type === "2048" ? (
-          <Board2048
-            state={state}
-            disabled={!canInteract}
-            onMove={(dir) => applyUserMove({ type: "move", dir })}
-          />
-        ) : state.type === "tic_tac_toe" ? (
-          <BoardTicTacToe
-            state={state}
-            disabled={!canInteract}
-            onCell={(cell) => applyUserMove({ type: "move", cell })}
-          />
-        ) : state.type === "sliding_puzzle" ? (
-          <BoardSlidingPuzzle
-            state={state}
-            size={typeof session.config.size === "number" ? session.config.size : 3}
-            disabled={!canInteract}
-            onMove={(tile) => applyUserMove({ type: "move", tile })}
-          />
-        ) : (
-          <BoardMemoryMatch
-            state={state}
-            disabled={memoryDisabled}
-            revealed={flashCards}
-            onFlip={(card) => applyUserMove({ type: "flip", card })}
-          />
-        )}
-      </div>
-
+      <PlayableBoard
+        state={state}
+        config={session.config}
+        canInteract={canInteract}
+        flashCards={flashCards}
+        applyUserMove={applyUserMove}
+      />
       <details className="game-rules-box">
         <summary>Game rules</summary>
         <p style={{ whiteSpace: "pre-line" }}>{detail.game.rules}</p>

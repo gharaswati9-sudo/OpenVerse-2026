@@ -44,107 +44,8 @@
 }
 
 .state-denied .state-icon {
-  background: var(--pink);
-  color: #1f1400;
-}
-
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--overlay);
-  -webkit-backdrop-filter: blur(2px) brightness(0.62);
-  backdrop-filter: blur(2px) brightness(0.62);
-  cursor: wait;
-}
-
-.loading-box {
-  display: grid;
-  place-items: center;
-  gap: 14px;
-  padding: 22px 26px;
-  border: var(--border-width) solid var(--ink);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-offset);
-  text-align: center;
-}
-
-.loading-box p {
-  margin: 0;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.diamond-loader {
-  width: 80px;
-  height: 80px;
-  color: var(--brand);
-  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--ink) 28%, transparent));
-}
-
-.loading-scale {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-}
-
-.diamond-inline {
-  width: 28px;
-  height: 28px;
-  color: var(--brand);
-}
-
-.diamond-pixel {
-  animation: spin-pixel 0.8s ease-in-out infinite;
-}
-
-.diamond-pixel-1 {
-  animation-delay: -0.7s;
-}
-
-.diamond-pixel-2 {
-  animation-delay: -0.6s;
-}
-
-.diamond-pixel-3 {
-  animation-delay: -0.5s;
-}
-
-.diamond-pixel-4 {
-  animation-delay: -0.4s;
-}
-
-.diamond-pixel-5 {
-  animation-delay: -0.3s;
-}
-
-.diamond-pixel-6 {
-  animation-delay: -0.2s;
-}
-
-.diamond-pixel-7 {
-  animation-delay: -0.1s;
-}
-
-.diamond-pixel-8 {
-  animation-delay: 0s;
-}
-
-@keyframes spin-pixel {
-  0% {
-    opacity: 0;
-  }
-  1% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+  background: var(--soft);
+  color: var(--link);
 }
 
 .offline-banner {
@@ -154,7 +55,7 @@
   padding: 10px 18px;
   background: var(--sun);
   color: #1f1400;
-  border-bottom: 2px solid #0b0b0b;
+  border-bottom: 1px solid #0b0b0b;
   font-weight: 800;
   text-align: center;
 }
@@ -170,11 +71,30 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 18px;
+  border-radius: 7px;
   border: var(--border-width) solid var(--ink);
   background: var(--pink);
   color: #1f1400;
   font-weight: 800;
   font-size: 1.5rem;
   rotate: -4deg;
+}
+
+.btn[aria-busy="true"] {
+  position: relative;
+  overflow: hidden;
+}
+.btn[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  background-size: 300% 100%;
+  animation: skeleton-sweep 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn[aria-busy="true"]::after {
+    animation: none;
+  }
 }

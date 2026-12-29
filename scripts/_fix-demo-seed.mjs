@@ -3,17 +3,6 @@ import { readFileSync, writeFileSync } from "node:fs";
 const path = "db/seeds/seed_data.sql";
 const lines = readFileSync(path, "utf8").split(/\r?\n/);
 
-const mapUuid = (re, keyIndex, slugify = false) => {
-  const map = new Map();
-  for (const line of lines) {
-    if (!re.test(line)) continue;
-    const values = line.slice(line.indexOf(" VALUES ") + 8);
-    const m = values.match(/^\('([0-9a-f-]{36})', '([^']+)'/);
-    if (m) map.set(m[1], slugify ? m[2] : m[2]);
-  }
-  return map;
-};
-
 const skillMap = new Map();
 for (const line of lines) {
   if (!line.startsWith("INSERT INTO skills ")) continue;
@@ -34,7 +23,6 @@ for (const line of lines) {
 }
 
 const out = [];
-let skipping = false;
 for (const line of lines) {
   if (/^INSERT INTO (skills|games|badges|feature_flags) /.test(line)) continue;
 

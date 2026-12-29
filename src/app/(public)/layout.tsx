@@ -1,3 +1,4 @@
+import { getAppSession } from "@/lib/session";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PublicHeader } from "@/components/layout/PublicHeader";
@@ -12,10 +13,10 @@ const FOOTER_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default async function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="site-public">
-      <PublicHeader />
+      <PublicHeader signedIn={Boolean(await getAppSession())} />
       <main id="main-content" className="public-main legal-main">
         {children}
       </main>

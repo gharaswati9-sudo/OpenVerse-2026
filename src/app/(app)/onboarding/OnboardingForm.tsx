@@ -10,7 +10,6 @@ import { InterestsPicker, SkillsPicker } from "@/components/forms/ProfilePickers
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { isNextRedirect } from "@/lib/action-state";
-import { Diamond } from "@/components/states/Diamond";
 import {
   displayNameSchema,
   interestsSchema,
@@ -333,7 +332,7 @@ export function OnboardingForm({
         </Button>
         {pending ? (
           <div className="row" role="status" aria-live="polite">
-            <Diamond aria-hidden="true" className="diamond-inline" />
+            <span aria-hidden="true" className="skeleton-inline" />
             <span className="muted">Just a moment…</span>
           </div>
         ) : null}

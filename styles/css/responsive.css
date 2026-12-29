@@ -18,7 +18,7 @@
     align-items: center;
     padding: 0 12px;
     gap: 8px;
-    border-radius: 28px;
+    border-radius: 10px;
     overflow: visible;
   }
 
@@ -36,6 +36,7 @@
   }
 
   .site-header-actions {
+    margin-top: 0;
     margin-left: auto;
     display: flex;
     gap: 8px;
@@ -46,7 +47,7 @@
     min-height: 38px;
     padding: 5px 12px;
     font-size: 0.82rem;
-    border-width: 2px;
+    border-width: 1px;
   }
 
   .site-header .side-nav {
@@ -58,7 +59,7 @@
     padding: 12px;
     background: var(--card);
     border: var(--border-width) solid var(--ink);
-    border-radius: 28px;
+    border-radius: 10px;
     max-height: calc(100vh - 100px);
     overflow: auto;
     box-shadow: var(--shadow-offset);
@@ -80,17 +81,17 @@
     border-right: 0;
   }
 
-  .public-main > :first-child,
   .public-main {
     padding-top: 0;
   }
 
-  .marketing-hero {
+  .public-main > .marketing-hero {
     padding-top: 112px;
     min-height: auto;
   }
 
   .public-section {
+    scroll-margin-top: 84px;
     padding: 56px 18px;
   }
 
@@ -129,7 +130,7 @@
     padding: 0 12px;
     background: var(--card);
     border: var(--border-width) solid var(--ink);
-    border-radius: 26px;
+    border-radius: 10px;
   }
 
   .app-topbar-spacer {
@@ -176,7 +177,7 @@
     padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--card);
     border: var(--border-width) solid var(--ink);
-    border-radius: 26px;
+    border-radius: 10px;
     box-shadow: 0 -4px 0 color-mix(in srgb, var(--ink) 18%, transparent);
   }
 
@@ -189,7 +190,7 @@
     width: 100%;
     min-height: 52px;
     padding: 5px 2px;
-    border-radius: 16px;
+    border-radius: 6px;
     color: var(--ink);
     font-size: 0.68rem;
     font-weight: 800;
@@ -231,10 +232,6 @@
     grid-template-columns: 1fr;
   }
 
-  .sticker-title {
-    font-size: clamp(2.7rem, 14vw, 4.2rem);
-  }
-
   .side-nav a,
   .side-nav button {
     padding: 11px 14px;
@@ -251,7 +248,15 @@
   }
 
   .site-header-actions .btn-primary {
-    display: none;
+    padding-inline: 7px;
+    white-space: nowrap;
+  }
+  .site-header-actions .btn-icon {
+    width: 34px;
+    padding: 0;
+  }
+  .site-header .side-logo {
+    gap: 4px;
   }
 
   .site-header-actions {
@@ -282,15 +287,32 @@
 
   .bottom-nav a {
     min-height: 48px;
-    font-size: 0.62rem;
+    font-size: 0.82rem;
   }
 
   .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
+    gap: 8px;
   }
-
   .hero-actions .btn {
-    width: 100%;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header .side-logo-text {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .public-account svg {
+    display: none;
   }
 }

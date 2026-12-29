@@ -1,10 +1,7 @@
+import { ZoneNav } from "@/components/layout/ZoneNav";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ZoneForm } from "@/components/zones/ZoneForm";
 import { Card } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { requireOnboardedSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -15,6 +12,7 @@ export default async function NewZonePage() {
   await requireOnboardedSession();
   return (
     <div className="community-layout">
+      <ZoneNav />
       <div className="community-head">
         <div>
           <h1>Create a Zone</h1>
@@ -23,10 +21,6 @@ export default async function NewZonePage() {
             people join.
           </p>
         </div>
-        <Link href="/zones" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
-          <ArrowLeft size={15} aria-hidden="true" />
-          Back to Zones
-        </Link>
       </div>
       <Card>
         <ZoneForm />

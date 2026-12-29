@@ -1,3 +1,4 @@
+import { MaterialIcon } from "@/components/layout/MaterialIcon";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export function DeniedState({
   return (
     <div className="state-box state-denied" role="status">
       <span className="state-icon" aria-hidden="true">
-        ⛔
+        <MaterialIcon name="lock" />
       </span>
       <h3>{title}</h3>
       <p>{description}</p>

@@ -1,4 +1,5 @@
 "use client";
+import { LoadingState } from "@/components/states/LoadingState";
 
 import { useState } from "react";
 import { ActivityCard } from "@/components/activities/ActivityCard";
@@ -62,6 +63,7 @@ export function ActivityList({
           {error}
         </p>
       ) : null}
+      {loading && <LoadingState compact label="Loading activities" />}
       {cursor ? (
         <div className="row">
           <Button

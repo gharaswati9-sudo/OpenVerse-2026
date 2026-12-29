@@ -118,8 +118,8 @@
   padding: 22px 14px;
   background: var(--card);
   border: var(--border-width) solid var(--ink);
-  border-radius: 40px;
-  overflow: auto;
+  border-radius: 10px;
+  overflow: visible;
 }
 
 .app-shell {
@@ -143,7 +143,7 @@
   padding: 20px 12px;
   background: var(--card);
   border: var(--border-width) solid var(--ink);
-  border-radius: 40px;
+  border-radius: 10px;
   overflow: visible;
   transition:
     width 0.25s ease,
@@ -273,7 +273,7 @@
 
 .site-header.public-sidebar-collapsed .side-logo-text,
 .site-header.public-sidebar-collapsed .side-nav span,
-.site-header.public-sidebar-collapsed .site-header-actions .btn,
+.site-header.public-sidebar-collapsed .public-account span,
 .site-header.public-sidebar-collapsed .site-header-actions .theme-toggle-label {
   display: none;
 }
@@ -382,8 +382,8 @@
   display: grid;
   gap: 2px;
   padding: 10px 12px;
-  border: 2px solid var(--ink);
-  border-radius: 18px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
   background: var(--soft);
   font-size: 0.85rem;
   overflow-wrap: anywhere;
@@ -440,7 +440,7 @@
 .faq details {
   background: var(--card);
   border: var(--border-width) solid var(--ink);
-  border-radius: 18px;
+  border-radius: 7px;
   padding: 14px 18px;
 }
 
@@ -482,7 +482,7 @@
 
 .global-announcement {
   border: var(--border-width) solid var(--ink);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 10px 16px;
   font-weight: 700;
   color: var(--on-accent);
@@ -503,4 +503,12 @@
 .global-announcement.tone-success {
   background: var(--success-soft);
   color: var(--success);
+}
+
+@media (min-width: 901px) {
+  .site-header.public-sidebar-collapsed .public-account {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+  }
 }

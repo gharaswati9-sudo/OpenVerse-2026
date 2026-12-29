@@ -15,12 +15,12 @@ const PUBLIC_LINKS: ReadonlyArray<{
   icon: MaterialIconName;
 }> = [
   { href: "/#how", label: "How it works", icon: "info" },
-  { href: "/#explore", label: "Explore", icon: "explore" },
+  { href: "/#games", label: "Games", icon: "explore" },
+  { href: "/#faq", label: "FAQs", icon: "info" },
   { href: "/#safety", label: "Safety", icon: "shield" },
-  { href: "/#roadmap", label: "Roadmap", icon: "map" },
 ];
 
-export function PublicHeader() {
+export function PublicHeader({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -28,9 +28,16 @@ export function PublicHeader() {
   const collapsed = useSyncExternalStore(
     (notify) => {
       window.addEventListener("zb-public-sidebar-change", notify);
-      return () => window.removeEventListener("zb-public-sidebar-change", notify);
+      const wide = window.matchMedia("(min-width: 901px)");
+      wide.addEventListener("change", notify);
+      return () => {
+        wide.removeEventListener("change", notify);
+        window.removeEventListener("zb-public-sidebar-change", notify);
+      };
     },
-    () => document.cookie.split("; ").includes("zb_public_sidebar=1"),
+    () =>
+      window.matchMedia("(min-width: 901px)").matches &&
+      document.cookie.split("; ").includes("zb_public_sidebar=1"),
     () => false,
   );
 
@@ -74,20 +81,27 @@ export function PublicHeader() {
       <BrandMark />
       <nav id="public-nav" className={open ? "side-nav open" : "side-nav"} aria-label="Main">
         {PUBLIC_LINKS.map((link) => (
-          <Link key={link.href} href={link.href} onClick={() => setOpenPath(null)}>
+          <Link
+            key={link.href}
+            aria-label={link.label}
+            title={collapsed ? link.label : undefined}
+            href={link.href}
+            onClick={() => setOpenPath(null)}
+          >
             <MaterialIcon name={link.icon} size={18} />
             <span>{link.label}</span>
           </Link>
         ))}
-        <Link href="/signin" onClick={() => setOpenPath(null)}>
-          <MaterialIcon name="login" size={18} />
-          <span>Sign in</span>
-        </Link>
       </nav>
       <div className="site-header-actions side-foot">
         <ThemeToggle />
-        <Link href="/signin" className={cn(buttonVariants({ variant: "primary", size: "sm" }))}>
-          Join the pilot
+        <Link
+          href={signedIn ? "/zones" : "/signin"}
+          aria-label={signedIn ? "Your Zone" : "Sign in"}
+          className={cn("public-account", buttonVariants({ variant: "primary", size: "sm" }))}
+        >
+          <MaterialIcon name={signedIn ? "groups" : "login"} size={16} />
+          <span>{signedIn ? "Your Zone" : "Sign in"}</span>
         </Link>
         <button
           type="button"

@@ -39,8 +39,8 @@
 .legal-toc-link {
   display: block;
   padding: 7px 10px;
-  border: 2px solid transparent;
-  border-radius: 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
@@ -55,7 +55,7 @@
   border-color: var(--ink);
   background: var(--sun);
   color: var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .legal-toc-note {
@@ -89,7 +89,7 @@
 
 .legal-header h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2rem, 3.2vw, 3rem);
   line-height: 1.05;
 }
 
@@ -159,7 +159,7 @@
 .legal-callout {
   padding: 16px 18px;
   border: var(--border-width) solid var(--ink);
-  border-radius: 18px;
+  border-radius: 7px;
   background: var(--warning-soft);
   color: var(--ink);
 }
@@ -229,8 +229,8 @@
   gap: 14px;
   align-content: start;
   padding: 18px;
-  border: 2px solid var(--ink);
-  border-radius: 18px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
   background: var(--soft);
 }
 
@@ -255,8 +255,8 @@
   flex: none;
   width: 38px;
   height: 38px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
   background: var(--sun);
   color: var(--ink);
 }
@@ -270,8 +270,8 @@
   display: grid;
   gap: 10px;
   padding: 14px;
-  border: 2px dashed var(--ink);
-  border-radius: 14px;
+  border: 1px dashed var(--ink);
+  border-radius: 6px;
   background: var(--card);
 }
 
@@ -279,16 +279,16 @@
   display: grid;
   gap: 8px;
   padding: 12px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
   background: var(--warning-soft);
 }
 
 .rights-token-code {
   display: block;
   padding: 8px 10px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
   background: var(--bg);
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -337,8 +337,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  border: 2px dashed var(--ink);
-  border-radius: 14px;
+  border: 1px dashed var(--ink);
+  border-radius: 6px;
   background: var(--card);
   font-size: 0.92rem;
   font-weight: 700;
@@ -364,7 +364,7 @@
   }
 
   .legal-toc-link {
-    border: 2px solid var(--ink);
+    border: 1px solid var(--ink);
     background: var(--card);
     padding: 6px 10px;
     font-size: 0.9rem;

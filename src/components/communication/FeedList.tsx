@@ -154,7 +154,7 @@ export function FeedList({ initialItems, initialCursor }: FeedListProps) {
 
   return (
     <div className="comm-feed-wrap">
-      {loading ? <LoadingState label="Loading more from your feed…" /> : null}
+      {loading ? <LoadingState compact label="Loading more from your feed…" /> : null}
       <div className="comm-feed">
         {items.map((item) => (
           <FeedCard key={feedKey(item)} item={item} />

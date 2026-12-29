@@ -1,3 +1,4 @@
+import { PendingSubmit } from "@/components/ui/PendingSubmit";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -59,16 +60,14 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           ) : null}
           {googleAuthConfigured ? (
             <form action={googleSignInAction}>
-              <Button type="submit" variant="primary" size="lg" block>
+              <PendingSubmit variant="primary" size="lg" block>
                 Continue with Google
-              </Button>
+              </PendingSubmit>
             </form>
           ) : (
             <div className="stack">
               <div className="form-status form-status-info" role="status">
-                Google sign-in is almost ready. Add <code>AUTH_GOOGLE_CLIENT_ID</code> and{" "}
-                <code>AUTH_GOOGLE_CLIENT_SECRET</code> to your server env (see{" "}
-                <code>docs/get_env.md</code>), then restart the app.
+                Google sign-in is temporarily unavailable. Please try again later.
               </div>
               <Button variant="primary" size="lg" block disabled aria-disabled="true">
                 Continue with Google

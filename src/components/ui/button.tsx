@@ -37,13 +37,20 @@ export function Button({
   size,
   block,
   type = "button",
+  children,
   ...props
 }: ButtonProps) {
+  const busy =
+    props["aria-busy"] ??
+    (props.disabled && typeof children === "string" && children.endsWith("\u2026"));
   return (
     <button
       type={type}
       className={cn(buttonVariants({ variant, size, block }), className)}
       {...props}
-    />
+      aria-busy={busy || undefined}
+    >
+      {children}
+    </button>
   );
 }

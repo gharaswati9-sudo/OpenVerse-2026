@@ -1,6 +1,8 @@
+import { Suspense } from "react";
+import { LoadingState } from "@/components/states/LoadingState";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, Compass, Gamepad2, Settings, Target, UserRound, Users } from "lucide-react";
+import { CalendarDays, Compass, Gamepad2, Settings, Target, UserRound, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,13 +20,10 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const session = await requireOnboardedSession();
-  const [profile, feed, unread] = await Promise.all([
-    getOwnProfile(session.userId),
-    communicationService.listFeed(session.userId, { limit: 20 }).catch(() => null),
-    communicationService
-      .listNotifications(session.userId, { filter: "unread", limit: 1 })
-      .catch(() => null),
-  ]);
+  const feedPromise = communicationService
+    .listFeed(session.userId, { limit: 20 })
+    .catch(() => null);
+  const profile = await getOwnProfile(session.userId);
 
   if (!profile) {
     return (
@@ -38,26 +37,24 @@ export default async function HomePage() {
 
   const { user, interests, skills } = profile;
   const displayName = user.displayName ?? user.name ?? "there";
-  const unreadCount = unread?.unreadCount ?? 0;
 
   return (
     <div className="comm-home">
       <section className="comm-home-hero">
         <div className="comm-home-hero-text">
-          <Badge tone="pink">Your feed</Badge>
           <h1>Welcome back, {displayName.split(" ")[0]}</h1>
-          <p className="lead">
-            Announcements, activities, quests and milestones from your Zones, all in one place.
-          </p>
+          <p className="lead">Play a round, find a group nearby or start your own Zone.</p>
           <div className="row">
-            <Link href="/zones" className={cn(buttonVariants({ variant: "primary" }))}>
-              <Compass size={17} aria-hidden="true" />
-              Explore Zones
+            <Link href="/games" className={cn(buttonVariants({ variant: "primary" }))}>
+              <Gamepad2 size={18} aria-hidden="true" />
+              Browse games
             </Link>
-            <Link href="/inbox" className={cn(buttonVariants({ variant: "default" }))}>
-              <Bell size={17} aria-hidden="true" />
-              Inbox
-              {unreadCount > 0 ? <Badge tone="sun">{unreadCount} unread</Badge> : null}
+            <Link href="/radar" className={cn(buttonVariants({ variant: "default" }))}>
+              <Compass size={18} aria-hidden="true" />
+              Find Zones
+            </Link>
+            <Link href="/zones/new" className={cn(buttonVariants({ variant: "default" }))}>
+              Create a Zone
             </Link>
           </div>
         </div>
@@ -71,15 +68,9 @@ export default async function HomePage() {
               Browse Zones
             </Link>
           </div>
-          {feed ? (
-            <FeedList initialItems={feed.items} initialCursor={feed.nextCursor} />
-          ) : (
-            <ErrorState
-              title="The feed is taking a break"
-              description="We could not load your activity feed right now. Refresh the page to try again."
-              showRetry={false}
-            />
-          )}
+          <Suspense fallback={<LoadingState variant="feed" label="Loading feed" />}>
+            <HomeFeed data={feedPromise} />
+          </Suspense>
         </section>
 
         <aside className="comm-home-aside" aria-label="Profile and shortcuts">
@@ -130,17 +121,17 @@ export default async function HomePage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/games" className="comm-quick-link">
-                    <Gamepad2 size={17} aria-hidden="true" />
+                  <Link href="/activities" className="comm-quick-link">
+                    <CalendarDays size={17} aria-hidden="true" />
                     <span>
-                      <strong>Games</strong>
-                      <small>Low-pressure community play</small>
+                      <strong>Activities</strong>
+                      <small>Meetups and group events</small>
                     </span>
                   </Link>
                 </li>
                 <li>
                   <Link href="/inbox" className="comm-quick-link">
-                    <Bell size={17} aria-hidden="true" />
+                    <Users size={17} aria-hidden="true" />
                     <span>
                       <strong>Inbox</strong>
                       <small>Notifications and preferences</small>
@@ -162,5 +153,22 @@ export default async function HomePage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+async function HomeFeed({
+  data,
+}: {
+  data: Promise<Awaited<ReturnType<typeof communicationService.listFeed>> | null>;
+}) {
+  const feed = await data;
+  return feed ? (
+    <FeedList initialItems={feed.items} initialCursor={feed.nextCursor} />
+  ) : (
+    <ErrorState
+      title="The feed is taking a break"
+      description="We could not load your activity feed right now. Refresh the page to try again."
+      showRetry={false}
+    />
   );
 }

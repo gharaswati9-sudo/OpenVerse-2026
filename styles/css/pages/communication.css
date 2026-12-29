@@ -24,7 +24,7 @@
 
 .comm-home-hero h1 {
   margin: 0;
-  font-size: clamp(1.9rem, 4.5vw, 3rem);
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
 }
 
 .comm-home-hero .lead {
@@ -77,8 +77,8 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
   background: var(--soft);
   color: var(--ink);
   text-decoration: none;
@@ -148,7 +148,7 @@
   inset: 0 auto 0 0;
   width: 9px;
   background: var(--lilac);
-  border-right: 2px solid var(--ink);
+  border-right: 1px solid var(--ink);
 }
 
 .comm-feed-announcement::before {
@@ -228,8 +228,8 @@
   width: fit-content;
   margin: 2px 0 0;
   padding: 6px 11px;
-  border: 2px dashed var(--ink);
-  border-radius: 12px;
+  border: 1px dashed var(--ink);
+  border-radius: 5px;
   background: var(--soft);
   font-size: 0.85rem;
   font-weight: 600;
@@ -242,7 +242,7 @@
   align-items: center;
   margin-top: 6px;
   padding-top: 10px;
-  border-top: 2px dashed var(--ink);
+  border-top: 1px dashed var(--ink);
   color: var(--mute);
   font-size: 0.85rem;
   font-weight: 600;
@@ -348,14 +348,14 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 14px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 18px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
   background: var(--card);
   color: var(--ink);
 }
 
 .comm-notification-unread {
-  border-left-width: 8px;
+  border-left-width: 2px;
   border-left-color: var(--brand);
   background: var(--soft);
 }
@@ -419,8 +419,8 @@ a.comm-notification-title:hover {
   gap: 12px;
   align-items: flex-start;
   padding: 13px 14px;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
   background: var(--soft);
   cursor: pointer;
 }
@@ -479,7 +479,7 @@ a.comm-notification-title:hover {
 
 .comm-post-form-head h2 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+  font-size: clamp(1.25rem, 2.08vw, 1.5rem);
 }
 
 .comm-post-form-row {
@@ -524,7 +524,7 @@ a.comm-notification-title:hover {
 .comm-post-title {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -567,7 +567,7 @@ a.comm-notification-title:hover {
   align-items: center;
   margin-top: 4px;
   padding-top: 10px;
-  border-top: 2px dashed var(--ink);
+  border-top: 1px dashed var(--ink);
 }
 
 .comm-comments {
@@ -575,7 +575,7 @@ a.comm-notification-title:hover {
   gap: 12px;
   margin-top: 4px;
   padding-top: 14px;
-  border-top: 2px dashed var(--ink);
+  border-top: 1px dashed var(--ink);
 }
 
 .comm-comment-list {
@@ -587,8 +587,8 @@ a.comm-notification-title:hover {
   display: grid;
   gap: 6px;
   padding: 12px 14px;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
   background: var(--soft);
 }
 
@@ -625,7 +625,7 @@ a.comm-notification-title:hover {
   display: grid;
   gap: 10px;
   padding-top: 12px;
-  border-top: 2px dashed var(--ink);
+  border-top: 1px dashed var(--ink);
 }
 
 .comm-comment-form .textarea {
@@ -641,8 +641,8 @@ a.comm-notification-title:hover {
   gap: 12px;
   margin-top: 4px;
   padding: 12px;
-  border: 2px dashed var(--ink);
-  border-radius: 16px;
+  border: 1px dashed var(--ink);
+  border-radius: 6px;
   background: var(--soft);
 }
 
@@ -657,7 +657,7 @@ a.comm-notification-title:hover {
 .comm-feed-actor a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 .comm-toggle:focus-within {

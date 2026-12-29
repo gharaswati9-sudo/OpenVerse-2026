@@ -32,7 +32,7 @@ export async function getUserSessionSummary(
     `SELECT
        COUNT(*)::int AS total,
        COUNT(*) FILTER (WHERE status = 'submitted')::int AS submitted,
-       COUNT(*) FILTER (WHERE status = 'in_progress')::int AS in_progress
+       COUNT(*) FILTER (WHERE status = 'in_progress' AND expires_at > now())::int AS in_progress
      FROM game_sessions
      WHERE game_event_id = $1 AND user_id = $2`,
     [eventId, userId],

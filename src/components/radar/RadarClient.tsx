@@ -1,4 +1,5 @@
 "use client";
+import { LoadingState } from "@/components/states/LoadingState";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -35,7 +36,11 @@ import { ZONE_CATEGORIES } from "@/modules/zones/policy";
 
 const RadarMap = dynamic(() => import("@/components/maps/RadarMap").then((mod) => mod.RadarMap), {
   ssr: false,
-  loading: () => <div className="radar-map-placeholder">Loading map…</div>,
+  loading: () => (
+    <div className="radar-map-placeholder">
+      <LoadingState compact label="Loading map" />
+    </div>
+  ),
 });
 
 interface EphemeralAnchor {
@@ -355,6 +360,23 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
       : radiusKm
     : null;
   const mapZoom = hasRadiusView ? zoomForRadius(mapRadiusKm ?? radiusKm) : 2;
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const [mapVisible, setMapVisible] = useState(false);
+  useEffect(() => {
+    const element = mapContainer.current;
+    if (!element || !mapTilerKey) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMapVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [mapTilerKey]);
   const mapAvailable = Boolean(mapTilerKey);
   const effectiveViewMode: ViewMode = viewMode === "map" && !mapAvailable ? "split" : viewMode;
 
@@ -740,17 +762,21 @@ export function RadarClient({ initial, mapTilerKey }: RadarClientProps) {
       </div>
 
       <div className={cn("radar-layout", `radar-layout-mode-${effectiveViewMode}`)}>
-        <div className="radar-map-wrap">
-          {mapAvailable && mapTilerKey ? (
-            <RadarMap
-              apiKey={mapTilerKey}
-              center={mapCenter}
-              zoom={mapZoom}
-              radiusKm={mapRadiusKm}
-              zones={mapZones}
-              activities={mapActivities}
-              quests={mapQuests}
-            />
+        <div ref={mapContainer} className="radar-map-wrap">
+          {effectiveViewMode === "list" ? null : mapAvailable && mapTilerKey ? (
+            mapVisible ? (
+              <RadarMap
+                apiKey={mapTilerKey}
+                center={mapCenter}
+                zoom={mapZoom}
+                radiusKm={mapRadiusKm}
+                zones={mapZones}
+                activities={mapActivities}
+                quests={mapQuests}
+              />
+            ) : (
+              <LoadingState compact label="Loading map" />
+            )
           ) : (
             <div className="radar-map-placeholder" role="status">
               Map tiles are not configured right now. Use the list to browse results.

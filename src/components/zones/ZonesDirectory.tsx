@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ZoneCard } from "@/components/zones/ZoneCard";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { apiRequest } from "@/lib/client-api";
-import { cn } from "@/lib/utils";
 import { ZONE_CATEGORIES } from "@/modules/zones/policy";
 import type { ZoneSummary } from "@/modules/zones/types";
 
@@ -34,6 +32,7 @@ export function ZonesDirectory({
   const [loadingMore, setLoadingMore] = useState<"mine" | "public" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const publicPage = useRef<AbortController | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const filteredMine = useMemo(() => {
@@ -53,9 +52,11 @@ export function ZonesDirectory({
   const hasFetchedRef = useRef(false);
 
   useEffect(() => {
+    publicPage.current?.abort();
     const key = `${reloadKey}:${query}:${category}`;
     if (!hasFetchedRef.current && key === initialKeyRef.current) return;
     const timer = setTimeout(() => {
+      publicPage.current?.abort();
       hasFetchedRef.current = true;
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -78,12 +79,11 @@ export function ZonesDirectory({
         setPublicCursor(result.nextCursor);
       });
     }, 300);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      abortRef.current?.abort();
+    };
   }, [query, category, reloadKey]);
-
-  useEffect(() => {
-    return () => abortRef.current?.abort();
-  }, []);
 
   async function loadMore(kind: "mine" | "public") {
     const cursor = kind === "mine" ? mineCursor : publicCursor;
@@ -97,8 +97,13 @@ export function ZonesDirectory({
       if (query.trim()) params.set("q", query.trim());
       if (category) params.set("category", category);
     }
-    const result = await apiRequest<ZoneSummary[]>(`/api/v1/zones?${params.toString()}`);
+    const controller = new AbortController();
+    if (kind === "public") publicPage.current = controller;
+    const result = await apiRequest<ZoneSummary[]>(`/api/v1/zones?${params.toString()}`, {
+      signal: controller.signal,
+    });
     setLoadingMore(null);
+    if (controller.signal.aborted) return;
     if (!result.ok) {
       setError(result.message);
       return;
@@ -114,10 +119,10 @@ export function ZonesDirectory({
 
   return (
     <div className="community-layout">
-      <div className="toolbar" role="search" aria-label="Search public Zones">
+      <div className="toolbar" role="search" aria-label="Search Zones">
         <div className="toolbar-row">
           <div className="field">
-            <Label htmlFor="zones-search">Search public Zones</Label>
+            <Label htmlFor="zones-search">Search Zones</Label>
             <Input
               id="zones-search"
               type="search"
@@ -162,13 +167,6 @@ export function ZonesDirectory({
       <section aria-labelledby="my-zones-heading">
         <div className="section-title-row">
           <h2 id="my-zones-heading">Your Zones</h2>
-          <Link
-            href="/zones/new"
-            className={cn(buttonVariants({ variant: "primary", size: "sm" }))}
-          >
-            <Plus size={16} aria-hidden="true" />
-            Create a Zone
-          </Link>
         </div>
         {filteredMine.length === 0 ? (
           <div className="state-box">

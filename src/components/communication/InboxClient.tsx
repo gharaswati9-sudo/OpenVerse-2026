@@ -225,7 +225,7 @@ export function InboxClient({
               </p>
             ) : null}
 
-            {loadingList ? <LoadingState label="Loading notifications…" /> : null}
+            {loadingList ? <LoadingState compact label="Loading notifications…" /> : null}
 
             {!loadingList && listError && items.length === 0 ? (
               <ErrorState

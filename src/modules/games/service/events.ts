@@ -352,10 +352,12 @@ async function buildEventDetail(row: GameEventRow, viewerId: string): Promise<Ga
   const platformRole = await getPlatformRole(viewerId);
   const membership = row.zone_id ? await repository.getZoneMembership(row.zone_id, viewerId) : null;
   const membershipRole = (membership?.role ?? null) as ZoneRole | null;
-  const viewerProfile = await repository.findUserGameProfile(viewerId);
-  const score = await repository.findScoreByEventUser(row.id, viewerId);
-  const sessions = await repository.getUserSessionSummary(row.id, viewerId);
-  const standingsRows = await repository.listEventStandings(row.id);
+  const [viewerProfile, score, sessions, standingsRows] = await Promise.all([
+    repository.findUserGameProfile(viewerId),
+    repository.findScoreByEventUser(row.id, viewerId),
+    repository.getUserSessionSummary(row.id, viewerId),
+    repository.listEventStandings(row.id),
+  ]);
   const standings = standingsRows.map((standing, index) =>
     mapStanding(standing, index + 1, viewerId),
   );

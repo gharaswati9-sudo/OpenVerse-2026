@@ -9,11 +9,11 @@ test("marketing page shows hero, logo and sign-in call to action", async ({ page
   await expect(page.getByAltText(/zonbify — create your zone/i)).toBeVisible();
 });
 
-test("marketing navigation reaches safety and roadmap sections", async ({ page }) => {
+test("marketing navigation reaches safety and games sections", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#safety")).toBeVisible();
-  await expect(page.locator("#roadmap")).toBeVisible();
-  await expect(page.getByText(/Planned in Phase 2/i).first()).toBeVisible();
+  await expect(page.locator("#games")).toBeVisible();
+  await expect(page.getByText(/Friday Memory Match/i).first()).toBeVisible();
 });
 
 test("sign-in page renders without a mock login and links home", async ({ page }) => {

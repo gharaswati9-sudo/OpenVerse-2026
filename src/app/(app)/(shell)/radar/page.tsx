@@ -1,3 +1,4 @@
+import { ZoneNav } from "@/components/layout/ZoneNav";
 import type { Metadata } from "next";
 import { RadarClient } from "@/components/radar/RadarClient";
 import { env } from "@/lib/env";
@@ -23,11 +24,11 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
   const data = await discoveryService.getRadarPageData(session.userId, query);
   return (
     <div className="community-layout">
+      <ZoneNav />
       <div className="page-head">
         <h1>Zone Radar</h1>
         <p className="lead">
-          Discover nearby Zones and activities. Pick a city manually or share your location once;
-          results work as an equal list and map.
+          Choose a city or share your location once to find nearby Zones and activities.
         </p>
       </div>
       <RadarClient initial={data} mapTilerKey={env.NEXT_PUBLIC_MAPTILER_KEY ?? null} />

@@ -38,7 +38,7 @@ export default async function PublicProfilePage({ params }: PublicProfilePagePro
 
   return (
     <div className="site-public">
-      <PublicHeader />
+      <PublicHeader signedIn={Boolean(session)} />
       <main id="main-content" className="public-main">
         <section className="public-section">
           <div className="wrap public-profile">

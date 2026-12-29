@@ -98,6 +98,7 @@ export function ZoneForm({ initial }: ZoneFormProps) {
   }
 
   async function submit() {
+    if (busy) return;
     setBusy(true);
     setFailure(null);
     const payload = {
@@ -151,12 +152,13 @@ export function ZoneForm({ initial }: ZoneFormProps) {
             body: payload,
           })
         : await apiRequest<ZoneDetail>("/api/v1/zones", { method: "POST", body: payload });
-    setBusy(false);
     if (!result.ok) {
+      setBusy(false);
       setFailure(result);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      requestAnimationFrame(() => document.getElementById("zone-errors")?.focus());
       return;
     }
+    if (editing) setBusy(false);
     router.push(`/zones/${result.data.slug}`);
     router.refresh();
   }
@@ -171,7 +173,9 @@ export function ZoneForm({ initial }: ZoneFormProps) {
         void submit();
       }}
     >
-      <FormErrorSummary title="We could not save this Zone" failure={failure} />
+      <div id="zone-errors" hidden={!failure} tabIndex={-1}>
+        <FormErrorSummary title="We could not save this Zone" failure={failure} />
+      </div>
 
       <div className="field">
         <Label htmlFor="zone-name">Zone name</Label>

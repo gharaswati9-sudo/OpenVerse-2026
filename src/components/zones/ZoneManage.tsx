@@ -680,7 +680,7 @@ export function ZoneManage({ zone, viewerId }: ZoneManageProps) {
               </div>
             </div>
           )}
-          <hr style={{ border: 0, borderTop: "2px dashed var(--ink)", margin: "18px 0" }} />
+          <hr style={{ border: 0, borderTop: "1px dashed var(--ink)", margin: "18px 0" }} />
           <div className="form-grid" style={{ maxWidth: 520 }}>
             <div className="field">
               <Label htmlFor="delete-confirm">Type “{zone.name}” to delete</Label>

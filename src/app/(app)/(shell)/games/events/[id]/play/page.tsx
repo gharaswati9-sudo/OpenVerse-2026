@@ -1,3 +1,4 @@
+import { RefreshStandings } from "@/components/games/RefreshStandings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,12 +28,34 @@ export default async function GameEventPlayPage({ params }: GamePlayPageProps) {
         <div>
           <Link href={`/games/events/${detail.id}`} className="text-link games-back-link">
             <ArrowLeft size={15} aria-hidden="true" />
-            {detail.title}
+            Event details
           </Link>
           <h1>{detail.game.name}</h1>
         </div>
       </div>
-      <GamePlayer detail={detail} />
+      <GamePlayer key={detail.id} detail={detail} />
+      <section id="leaderboard" className="game-player-panel">
+        <div className="section-head">
+          <h2>Leaderboard</h2>
+          <RefreshStandings />
+          <Link href={`/games/events/${detail.id}#standings`}>Top 100</Link>
+        </div>
+        {detail.standings.length === 0 ? (
+          <p>Submit a completed round to set the first score.</p>
+        ) : (
+          <ol className="solo-ranks">
+            {detail.standings.slice(0, 10).map((row) => (
+              <li key={row.scoreId} aria-current={row.isViewer ? "true" : undefined}>
+                <span>
+                  #{row.rank} {row.displayName}
+                  {row.isViewer ? " (you)" : ""}
+                </span>
+                <strong>{row.bestScore}</strong>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </div>
   );
 }

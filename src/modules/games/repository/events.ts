@@ -77,6 +77,7 @@ export async function listAccessibleEvents(params: ListEventsParams): Promise<Ga
   };
   const viewerParam = push(params.viewerId);
   const adminParam = push(params.isAdmin);
+  // Unlisted events are reachable by direct link only for nonmembers.
   const conditions: string[] = [
     "ge.status = 'published'",
     `(
@@ -85,7 +86,7 @@ export async function listAccessibleEvents(params: ListEventsParams): Promise<Ga
       OR (
         z.deleted_at IS NULL
         AND (
-          z.visibility IN ('public', 'unlisted')
+          z.visibility = 'public'
           OR EXISTS (
             SELECT 1 FROM zone_members zm
             WHERE zm.zone_id = ge.zone_id AND zm.user_id = ${viewerParam}
@@ -205,8 +206,35 @@ export async function listEventStandings(eventId: string): Promise<StandingRow[]
      FROM game_scores gs
      JOIN users u ON u.id = gs.user_id
      WHERE gs.game_event_id = $1
-     ORDER BY gs.best_score DESC, gs.first_submitted_at ASC NULLS LAST, gs.user_id ASC`,
+     ORDER BY gs.best_score DESC, gs.first_submitted_at ASC NULLS LAST, gs.user_id ASC LIMIT 100`,
     [eventId],
+  );
+  return result.rows;
+}
+
+export async function ensureDailyEvent(id: string, gameId: string, day: string) {
+  await query(
+    `INSERT INTO game_events
+ (id,game_id,title,description,timezone,starts_at,ends_at,submission_opens_at,submission_closes_at,attempt_limit,recognition,cancellation_policy)
+ SELECT $1,g.id, left(g.name,80)||' daily '||$3::text,
+ 'Play up to 20 ranked rounds. Your highest verified score counts. Resets at midnight UTC.',
+ 'UTC', t.start_at, t.start_at + interval '24 hours', t.start_at, t.start_at + interval '24 hours',20,
+ 'Daily leaderboard position','Cancelled if the game is unavailable.'
+ FROM games g CROSS JOIN (SELECT $3::text::date::timestamp AT TIME ZONE 'UTC' AS start_at) t
+ WHERE g.id=$2 AND g.active
+ ON CONFLICT (id) DO NOTHING`,
+    [id, gameId, day],
+  );
+}
+
+export async function listDailyBests(userId: string, ids: string[]) {
+  if (!ids.length) return [];
+  const result = await query<{ game_id: string; id: string; best_score: number | null }>(
+    `
+ SELECT ge.id,ge.game_id,gs.best_score FROM game_events ge
+ LEFT JOIN game_scores gs ON gs.game_event_id=ge.id AND gs.user_id=$1
+ WHERE ge.id=ANY($2::uuid[]) AND ge.zone_id IS NULL AND ge.status='published'`,
+    [userId, ids],
   );
   return result.rows;
 }

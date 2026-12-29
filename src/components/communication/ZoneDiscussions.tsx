@@ -203,7 +203,7 @@ function PostCard({ post, canComment, onRemoved }: PostCardProps) {
 
       {expanded ? (
         <section className="comm-comments" id={`${commentFieldId}-list`} aria-label="Comments">
-          {commentsLoading ? <LoadingState label="Loading comments…" /> : null}
+          {commentsLoading ? <LoadingState compact label="Loading comments…" /> : null}
           {commentsError ? (
             <ErrorState
               title="Could not load comments"
@@ -485,7 +485,7 @@ export function ZoneDiscussions({
         </div>
       )}
 
-      {loadingMore ? <LoadingState label="Loading discussions…" /> : null}
+      {loadingMore ? <LoadingState compact label="Loading discussions…" /> : null}
 
       {posts.length === 0 && !loadingMore ? (
         <EmptyState

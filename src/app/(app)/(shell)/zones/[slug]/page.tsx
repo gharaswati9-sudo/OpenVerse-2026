@@ -180,6 +180,12 @@ export default async function ZonePage({ params }: ZonePageProps) {
             <div className="detail-section">
               <h2>Your membership</h2>
               <ZoneActions zone={zone} />
+              <Link
+                className="btn btn-primary btn-block"
+                href={`/games?zone=${encodeURIComponent(zone.slug)}`}
+              >
+                Zone games
+              </Link>
             </div>
           </Card>
 

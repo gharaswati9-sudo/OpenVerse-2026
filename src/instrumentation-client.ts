@@ -1,37 +1,15 @@
-import * as Sentry from "@sentry/nextjs";
-import { parsePublicEnv } from "@/lib/env-schema";
-import { scrubSentryEvent } from "@/lib/observability/scrub";
+type Transition = typeof import("@sentry/nextjs").captureRouterTransitionStart;
+const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+const sdkReady = dsn
+  ? import("@/lib/observability/browser")
+      .then(({ startMonitoring }) => startMonitoring(dsn))
+      .catch(() => undefined)
+  : undefined;
 
-const publicEnv = parsePublicEnv({
-  NODE_ENV: process.env.NODE_ENV,
-  NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
-});
-
-if (publicEnv.NEXT_PUBLIC_SENTRY_DSN) {
-  Sentry.init({
-    dsn: publicEnv.NEXT_PUBLIC_SENTRY_DSN,
-    environment: publicEnv.NODE_ENV,
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: false,
-      httpBodies: [],
-      urlQueryParams: false,
-      graphQL: { document: false, variables: false },
-      genAI: { inputs: false, outputs: false },
-      mcp: { inputs: false, outputs: false },
-      databaseQueryData: false,
-      queues: false,
-      stackFrameVariables: false,
-      frameContextLines: 0,
-    },
-    tracesSampleRate: publicEnv.NODE_ENV === "production" ? 0.1 : 1.0,
-    replaysSessionSampleRate: 0,
-    replaysOnErrorSampleRate: 0,
-    beforeSend(event) {
-      return scrubSentryEvent(event);
-    },
-  });
+export function onRouterTransitionStart(...args: Parameters<Transition>) {
+  void sdkReady?.then((sdk) => sdk?.captureRouterTransitionStart(...args));
 }
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export function captureClientError(error: Error) {
+  void sdkReady?.then((sdk) => sdk?.captureException(error));
+}
