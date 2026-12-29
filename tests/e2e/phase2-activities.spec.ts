@@ -72,8 +72,8 @@ test.describe("Phase 2 Activities", () => {
       ).toBeVisible();
       await expect(hostPage.getByText("Exact venue", { exact: true })).toBeVisible();
       await expect(hostPage.getByText(venueName)).toBeVisible();
-      await expect(hostPage.getByRole("heading", { name: "Attendance" })).toBeVisible();
-      await expect(hostPage.getByText("No going participants yet.")).toBeVisible();
+      await expect(hostPage.getByRole("heading", { name: "Who's going (0)" })).toBeVisible();
+      await expect(hostPage.getByText("Nobody has said yes yet.")).toBeVisible();
       await expect(
         hostPage.getByText(
           "Meet in a public place, tell someone where you are going and leave if you feel unsafe.",

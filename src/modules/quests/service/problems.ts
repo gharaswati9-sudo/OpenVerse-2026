@@ -161,12 +161,13 @@ export async function supportProblem(userId: string, problemId: string) {
     if (!problem) throw new NotFoundError("Problem not found.");
     const role = await repository.findMemberRole(client, problem.zone_id, userId);
     if (!role) throw new NotFoundError("Problem not found.");
-    await client.query(
+    const inserted = await client.query(
       `INSERT INTO problem_supports (problem_id, user_id)
        VALUES ($1,$2)
        ON CONFLICT (problem_id, user_id) DO NOTHING`,
       [problemId, userId],
     );
+    if (!inserted.rowCount) return { status: "supported" };
     await writeAudit(client, {
       actorUserId: userId,
       action: "problem.supported",

@@ -6,20 +6,28 @@ import { BrandMark } from "@/components/layout/BrandMark";
 import { MaterialIcon, type MaterialIconName } from "@/components/layout/MaterialIcon";
 import { signOutAction } from "@/app/actions/auth-actions";
 
-export const APP_NAV: ReadonlyArray<{
-  href: string;
-  label: string;
-  icon: MaterialIconName;
-}> = [
+const COMMUNITY_NAV = [
+  { href: "/activities", label: "Activities", icon: "event" },
+  { href: "/quests", label: "Quests", icon: "flag" },
+] as const;
+
+const MOBILE_NAV = [
   { href: "/home", label: "Home", icon: "home" },
   { href: "/games", label: "Games", icon: "sports_esports" },
   { href: "/radar", label: "Discover", icon: "explore" },
   { href: "/zones", label: "Zones", icon: "groups" },
   { href: "/profile", label: "Profile", icon: "person" },
+] as const;
+
+export const APP_NAV: ReadonlyArray<{
+  href: string;
+  label: string;
+  icon: MaterialIconName;
+}> = [
+  ...MOBILE_NAV,
+  ...COMMUNITY_NAV,
   { href: "/inbox", label: "Inbox", icon: "inbox" },
 ];
-
-const MOBILE_NAV = APP_NAV.filter((item) => item.href !== "/inbox");
 
 function NavigationProgress() {
   const { pending } = useLinkStatus();
@@ -102,12 +110,21 @@ export function SideNav({ name, username, platformRole, collapsed, onToggle }: S
 }
 
 export function MobileTopBar() {
+  const pathname = usePathname();
   return (
     <header className="app-topbar" aria-label="App top bar">
-      <span className="app-topbar-spacer" aria-hidden="true" />
       <div className="app-topbar-brand">
         <BrandMark />
       </div>
+      <nav className="community-nav" aria-label="Community">
+        {COMMUNITY_NAV.map(({ href, label, icon }) => (
+          <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
+            <MaterialIcon name={icon} size={16} />
+            {label}
+            <NavigationProgress />
+          </Link>
+        ))}
+      </nav>
       <div className="app-topbar-actions">
         <Link href="/inbox" className="btn btn-ghost btn-sm btn-icon" aria-label="Inbox">
           <MaterialIcon name="inbox" size={19} />

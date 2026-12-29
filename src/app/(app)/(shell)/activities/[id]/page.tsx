@@ -52,7 +52,9 @@ export default async function ActivityPage({ params }: ActivityPageProps) {
             <Badge tone="lilac">{activity.category}</Badge>
             {activity.status === "cancelled" ? <Badge tone="danger">Cancelled</Badge> : null}
             {activity.isOrganizer ? <Badge tone="brand">You organize</Badge> : null}
-            {activity.viewerRsvp === "going" ? <Badge tone="success">Going</Badge> : null}
+            {activity.status === "published" && activity.viewerRsvp === "going" ? (
+              <Badge tone="success">Going</Badge>
+            ) : null}
           </div>
         </div>
       </div>

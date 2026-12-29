@@ -446,3 +446,281 @@
 .evidence-upload .field-hint {
   margin: 0;
 }
+
+/* Quest detail: make the brief, participation and work areas scannable. */
+.quest-page {
+  display: grid;
+  gap: 14px;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.safety-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 6px 18px;
+  align-items: start;
+  padding: 12px 16px;
+  border: var(--border-width) solid var(--warning);
+  border-radius: 6px;
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.safety-notice-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--warning);
+}
+
+.safety-notice p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.safety-notice-links a {
+  color: var(--link);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.quest-detail {
+  gap: 16px;
+}
+
+.quest-back-row {
+  justify-content: flex-start;
+  gap: 8px 22px;
+  padding: 2px 0 4px;
+}
+
+.quest-back-row a {
+  color: var(--link);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.quest-overview-grid,
+.quest-work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.quest-summary {
+  grid-column: 1 / -1;
+  gap: 12px;
+  padding: clamp(18px, 2.5vw, 28px);
+}
+
+.quest-summary h1 {
+  max-width: 26ch;
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.55rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.quest-summary > p {
+  max-width: 76ch;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.quest-summary > .lead {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.quest-summary .quest-card-head {
+  justify-content: flex-start;
+}
+
+.quest-kind {
+  color: var(--mute);
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.quest-summary .quest-status {
+  border-color: var(--warning);
+  border-radius: 4px;
+  background: var(--warning-soft);
+  color: var(--ink);
+}
+
+.quest-summary .quest-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.quest-summary .quest-facts div {
+  min-width: 0;
+  padding: 9px 10px;
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  background: var(--bg);
+}
+
+.quest-summary .quest-facts dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.quest-summary .quest-facts dd {
+  font-size: 0.87rem;
+  line-height: 1.4;
+}
+
+.quest-brief-details {
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.quest-brief-details summary {
+  width: fit-content;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.quest-brief-details .quest-facts {
+  margin-top: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.quest-detail .quest-form:not(.quest-summary),
+.quest-work-section {
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.quest-detail .quest-form h2,
+.quest-work-section h2 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.quest-detail .quest-form h3,
+.quest-work-section h3 {
+  font-size: 1rem;
+}
+
+.quest-detail .quest-form > p,
+.quest-work-section > p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.quest-work-section .quest-card {
+  padding: 14px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.quest-work-section .quest-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.quest-submission-list .quest-card {
+  overflow-wrap: anywhere;
+}
+
+.quest-submission-list .quest-card > a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.quest-detail .quest-inline-form,
+.quest-detail .quest-comment-form {
+  gap: 9px;
+}
+
+.quest-detail .quest-inline-form label,
+.quest-detail .quest-comment-form label,
+.quest-detail .quest-form label {
+  font-size: 0.86rem;
+}
+
+.quest-detail .quest-form input,
+.quest-detail .quest-form select,
+.quest-detail .quest-form textarea,
+.quest-detail .quest-inline-form input,
+.quest-detail .quest-inline-form select,
+.quest-detail .quest-inline-form textarea,
+.quest-detail .quest-comment-form textarea {
+  min-width: 0;
+  max-width: 100%;
+  border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 4px;
+}
+
+.quest-detail .action-bar {
+  gap: 8px;
+}
+
+.quest-detail .quest-member-list li {
+  overflow-wrap: anywhere;
+}
+
+.quest-detail .quest-comment-list li {
+  border-color: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.quest-detail .quest-ranking li {
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 4px;
+  background: var(--surface, var(--bg));
+  overflow-wrap: anywhere;
+}
+
+.quest-detail :where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .quest-summary .quest-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .safety-notice,
+  .quest-overview-grid,
+  .quest-work-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .safety-notice {
+    gap: 6px;
+    padding: 11px 12px;
+    font-size: 0.82rem;
+  }
+
+  .quest-summary {
+    grid-column: auto;
+  }
+
+  .quest-summary .quest-facts,
+  .quest-brief-details .quest-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quest-detail .quest-form:not(.quest-summary),
+  .quest-work-section {
+    padding: 13px;
+  }
+}

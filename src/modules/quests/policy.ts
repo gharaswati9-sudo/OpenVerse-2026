@@ -1,5 +1,7 @@
 import "server-only";
 
+export const QUEST_COMPLETION_XP = 100;
+
 export const PROBLEM_STATUSES = [
   "submitted",
   "under_review",

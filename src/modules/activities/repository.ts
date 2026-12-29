@@ -394,6 +394,15 @@ export async function countGoingRsvps(client: PoolClient, activityId: string): P
   return Number(result.rows[0]?.count ?? 0);
 }
 
+export async function declineInvitation(client: PoolClient, activityId: string, userId: string) {
+  await client.query(
+    `INSERT INTO activity_rsvps (activity_id, user_id, status, cancelled_at)
+     VALUES ($1, $2, 'cancelled', now())
+     ON CONFLICT (activity_id, user_id) DO NOTHING`,
+    [activityId, userId],
+  );
+}
+
 export async function setRsvpGoing(
   client: PoolClient,
   activityId: string,
@@ -442,8 +451,7 @@ export async function listParticipants(activityId: string): Promise<ActivityPart
      JOIN users u ON u.id = r.user_id
      LEFT JOIN activity_attendance aa ON aa.activity_id = r.activity_id AND aa.user_id = r.user_id
      WHERE r.activity_id = $1 AND r.status = 'going'
-     ORDER BY r.created_at ASC, r.user_id ASC
-     LIMIT 200`,
+     ORDER BY r.created_at ASC, r.user_id ASC`,
     [activityId],
   );
   return result.rows;

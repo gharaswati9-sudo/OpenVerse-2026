@@ -5,6 +5,7 @@ import { RATE_LIMIT_POLICIES } from "@/lib/rate-limit/policy";
 import { enqueueOutbox, writeAudit } from "@/modules/shared/events";
 import {
   canManageQuestRole,
+  QUEST_COMPLETION_XP,
   finalizationExplanation,
   isFinalizationReady,
   isVotingOpen,
@@ -140,7 +141,7 @@ export async function finalizeQuest(userId: string, questId: string) {
         sourceType: "quest_completion",
         sourceId: questId,
         reason: "Approved quest completion",
-        amount: 100,
+        amount: QUEST_COMPLETION_XP,
         actorId: userId,
         idempotencyKey: questXpIdempotencyKey(questId, row.author_id),
       });

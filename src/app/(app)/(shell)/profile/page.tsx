@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LoadingState } from "@/components/states/LoadingState";
+import { dailyBests, listActiveGames } from "@/modules/games/service";
+import { QUEST_COMPLETION_XP } from "@/modules/quests/policy";
 import Link from "next/link";
-import { ExternalLink, Link2, LockKeyhole } from "lucide-react";
+import { MaterialIcon } from "@/components/layout/MaterialIcon";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -18,6 +22,42 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 export const metadata: Metadata = {
   title: "Profile",
 };
+
+async function DailyScores({ userId }: { userId: string }) {
+  const games = await listActiveGames();
+  const bests = await dailyBests(userId, games);
+
+  return (
+    <section className="profile-panel" aria-label="Daily game scores">
+      <h2>
+        <MaterialIcon name="sports_esports" />
+        Daily bests
+      </h2>
+      <p className="muted">Ranked scores reset at midnight UTC.</p>
+      <ul className="profile-scores">
+        {games.map((game) => {
+          const result = bests.get(game.id);
+          return (
+            <li key={game.id}>
+              <Link
+                href={
+                  result && result.best_score != null
+                    ? "/games/events/" + result.id + "#standings"
+                    : "/games/" + game.slug
+                }
+              >
+                <span>{game.name}</span>
+                <strong>{result?.best_score ?? "Play"}</strong>
+                <MaterialIcon name="chevron_right" size={17} />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {!games.length && <p>No ranked games available today.</p>}
+    </section>
+  );
+}
 
 export default async function ProfilePage() {
   const session = await requireOnboardedSession();
@@ -39,11 +79,10 @@ export default async function ProfilePage() {
   const displayName = user.displayName ?? user.name ?? user.username ?? "Zonbify member";
 
   return (
-    <div className="profile-layout">
+    <div className="profile-layout member-profile">
       <div className="page-head row-between">
         <div>
           <h1>Your profile</h1>
-          <p className="lead">This is how other members will see you. You decide what is public.</p>
         </div>
         <div className="row">
           {user.username ? (
@@ -51,12 +90,12 @@ export default async function ProfilePage() {
               href={`/u/${user.username}`}
               className={cn(buttonVariants({ variant: "default", size: "sm" }))}
             >
-              View public profile
+              Public profile
             </Link>
           ) : null}
           <Link href="/settings" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
-            <LockKeyhole size={15} aria-hidden="true" />
-            Privacy settings
+            <MaterialIcon name="settings" size={16} />
+            Privacy
           </Link>
           <ThemeToggle />
         </div>
@@ -68,21 +107,69 @@ export default async function ProfilePage() {
           <div className="profile-hero-text">
             <h2>{displayName}</h2>
             <p className="profile-username">@{user.username}</p>
-            {user.bio ? (
-              <p style={{ marginTop: 8 }}>{user.bio}</p>
-            ) : (
-              <p className="muted" style={{ marginTop: 8 }}>
-                No bio yet. Add a line about what you care about.
-              </p>
-            )}
+            {user.bio && <p className="profile-bio">{user.bio}</p>}
             <div className="profile-meta">
               <Badge tone="success">18+ confirmed</Badge>
               <Badge tone="lilac">{user.platformRole}</Badge>
               {user.cityLabel ? <Badge tone="sun">{user.cityLabel}</Badge> : null}
             </div>
           </div>
+          <a href="#rewards" className="profile-xp">
+            <MaterialIcon name="flag" size={22} />
+            <strong>{growth.xpTotal.toLocaleString("en-IN")}</strong>
+            <span>Quest XP</span>
+          </a>
         </div>
-
+        <details className="profile-editor">
+          <summary>Edit profile</summary>
+          <ProfileForm
+            initialDisplayName={displayName}
+            initialBio={user.bio ?? ""}
+            initialCityLabel={user.cityLabel ?? ""}
+            initialInterests={interests}
+            initialSkills={skills}
+            initialLinks={user.links}
+            availableSkills={availableSkills}
+          />
+        </details>
+      </Card>
+      <div className="profile-progress">
+        <section id="rewards" className="profile-panel" aria-labelledby="reward-title">
+          <h2 id="reward-title">
+            <MaterialIcon name="shield" />
+            Badges
+          </h2>
+          <p className="muted">Your most recent quest and community awards.</p>
+          {growth.badges.length ? (
+            <ul className="growth-list" aria-label="Recent badges">
+              {growth.badges.map((badge) => (
+                <li key={`${badge.key}-${badge.awardedAt}`}>
+                  <Badge tone="sun">{badge.name}</Badge> {badge.description}
+                  <div className="field-hint">{formatUtcDateTime(badge.awardedAt)}</div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="profile-next">
+              <MaterialIcon name="lock" size={19} />
+              <div>
+                <strong>Quest finisher</strong>
+                <p>
+                  Submit your work to a quest. If approved, you earn this badge and{" "}
+                  {QUEST_COMPLETION_XP} XP when results are finalized.
+                </p>
+              </div>
+            </div>
+          )}
+          <Link className="text-link" href="/quests?view=quests">
+            Browse quests
+          </Link>
+        </section>
+        <Suspense fallback={<LoadingState variant="feed" label="Loading scores" />}>
+          <DailyScores userId={session.userId} />
+        </Suspense>
+      </div>
+      <Card className="profile-about">
         <div>
           <p className="profile-section-label">Interests</p>
           {interests.length > 0 ? (
@@ -125,9 +212,8 @@ export default async function ProfilePage() {
               {user.links.map((link) => (
                 <li key={link.url}>
                   <a href={link.url} target="_blank" rel="noopener noreferrer nofollow">
-                    <Link2 size={15} aria-hidden="true" />
                     {link.label}
-                    <ExternalLink size={13} aria-hidden="true" />
+                    <MaterialIcon name="chevron_right" size={16} />
                   </a>
                 </li>
               ))}
@@ -136,78 +222,39 @@ export default async function ProfilePage() {
         ) : null}
       </Card>
 
-      <Card className="form-card" style={{ maxWidth: "100%" }}>
-        <div className="card-header">
-          <h2 className="card-title">Growth and contributions</h2>
-          <p className="card-desc">
-            XP, badges and portfolio entries come from verified quest results only.
-          </p>
-        </div>
+      <details className="profile-panel profile-history">
+        <summary>XP history and portfolio</summary>
         <div className="growth-grid">
-          <div className="growth-stats">
-            <Badge tone="sun">{growth.xpTotal} XP total</Badge>
-            <Badge tone="lilac">{growth.badges.length} badges</Badge>
-            <Badge tone="success">{growth.portfolio.length} portfolio entries</Badge>
-          </div>
           {growth.xp.length === 0 ? (
-            <p className="muted">
-              No XP yet. Complete an approved quest to earn XP with a visible source.
-            </p>
+            <p className="muted">Your quest rewards will appear here.</p>
           ) : (
             <>
               <p className="profile-section-label">XP history</p>
               <ul className="growth-list" aria-label="XP history">
                 {growth.xp.map((entry) => (
                   <li key={entry.id}>
-                    +{entry.amount} XP — {entry.reason} (source: {entry.sourceType}) ·{" "}
-                    {formatUtcDateTime(entry.createdAt)}
+                    {entry.amount > 0 ? "+" : ""}
+                    {entry.amount} XP · {entry.reason} · {formatUtcDateTime(entry.createdAt)}
                   </li>
                 ))}
               </ul>
             </>
           )}
-          {growth.badges.length > 0 ? (
-            <>
-              <p className="profile-section-label">Badges</p>
-              <ul className="growth-list" aria-label="Badges">
-                {growth.badges.map((badge) => (
-                  <li key={`${badge.key}-${badge.awardedAt}`}>
-                    {badge.name}: {badge.description}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
+
           {growth.portfolio.length > 0 ? (
             <>
               <p className="profile-section-label">Portfolio</p>
               <ul className="growth-list" aria-label="Portfolio entries">
                 {growth.portfolio.map((entry) => (
                   <li key={entry.id}>
-                    {entry.title} — {entry.individualContribution}
+                    {entry.title} · {entry.individualContribution}
                   </li>
                 ))}
               </ul>
             </>
           ) : null}
         </div>
-      </Card>
-
-      <Card className="form-card" style={{ maxWidth: "100%" }}>
-        <div className="card-header">
-          <h2 className="card-title">Edit profile</h2>
-          <p className="card-desc">Changes are checked on the server before they are saved.</p>
-        </div>
-        <ProfileForm
-          initialDisplayName={displayName}
-          initialBio={user.bio ?? ""}
-          initialCityLabel={user.cityLabel ?? ""}
-          initialInterests={interests}
-          initialSkills={skills}
-          initialLinks={user.links}
-          availableSkills={availableSkills}
-        />
-      </Card>
+      </details>
     </div>
   );
 }

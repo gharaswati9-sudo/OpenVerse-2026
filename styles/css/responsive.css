@@ -120,7 +120,7 @@
 
   .app-topbar {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 8px;
     position: fixed;
@@ -133,9 +133,39 @@
     border-radius: 10px;
   }
 
-  .app-topbar-spacer {
-    width: 1px;
-    height: 1px;
+  .community-nav {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .community-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding-inline: 6px;
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .community-nav a[aria-current="page"] {
+    color: var(--link);
+    background: var(--lilac);
+  }
+
+  @media (max-width: 480px) {
+    .app-topbar .side-logo-text {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .community-nav svg {
+      display: none;
+    }
   }
 
   .app-topbar-brand {

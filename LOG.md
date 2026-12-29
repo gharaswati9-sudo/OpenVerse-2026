@@ -2,7 +2,23 @@
 
 Work on v1. Prioritize finding a Zone, creating one and playing games. Historical phase documents are archived.
 
+- [x] Restructure the individual quest page so the safety notice, Zone breadcrumb, task brief, dates, participation, comments, teams and submissions have clear responsive styling. Move rules and safety details into a collapsed disclosure.
+- [x] Expand the pitch guide with the actual Discover, Zone, quest, activity and profile flows. State that approved finalized quests grant 100 XP and the Quest finisher badge, and that there is no spendable currency.
+- [ ] Finish lint, typecheck, unit and production build checks, then make one final commit. Visual browser review is unavailable in this session because the browser host did not connect.
+
+- [x] Applied the existing 1729000000011 quest comments migration to Neon after confirming the table was absent. The application query succeeded for all 12 quests. A temporary write and read succeeded and were rolled back.
+- [ ] Review the new profile layout and quest detail pages in a signed-in browser at desktop and mobile widths.
+
+- [x] Moved XP and recent badges up on Profile, added daily bests and linked to the Quests tab. Reviewed finalization and scoring code. No spendable currency. Check populated and empty profiles in Chromium next.
+
+- [x] Rewrote the demo seed and rehearsed both fresh loading and updates locally. Applied 262 matching demo record changes on Neon. Verified 32 users and 48 distinct problem replies. Dates and existing participation were retained.
+
 - [x] Review navigation, discovery, hosting, listing privacy and marketing claims.
+- [x] Restore Activities and Quests in the signed-in sidebar and mobile header. Confirmed both routes in source. Mobile rendering remains unchecked.
+- [x] Align Support with Zone membership, scope draft problems to the selected Zone and refresh attendance from the server. Reviewed the UI and service paths.
+- [x] Moved the optional problem photo upload above the comment box. Photos publish separately. Browser upload check pending.
+- [ ] Check member and visitor support, linked drafts, activity creation, RSVP, attendance and cancellation in Chromium after these edits.
+- [x] Checked a seeded activity in isolated Chromium and PostgreSQL. Decline persisted, yes added a guest, attendance toggled, cancellation removed the guest and reopened the spot. Typecheck passed. Full activity creation and event cancellation still need a separate walkthrough.
 - [x] Promote Games, Discover and Zones, connect Zones with events, simplify the pitch and remove obsolete phase promotions.
 - [x] Restrict unlisted game directory entries to members and platform admins with owner approval. Preserve direct links.
 - [x] Add solo play, replay and leaderboard feedback, then exercise games against isolated Postgres.

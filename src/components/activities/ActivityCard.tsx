@@ -64,7 +64,7 @@ export function ActivityCard({ activity }: ActivityCardProps) {
         <Badge tone="pink">{ACTIVITY_FORMAT_LABELS[activity.format]}</Badge>
         <Badge tone="lilac">{activity.category}</Badge>
         {activity.status === "cancelled" ? <Badge tone="danger">Cancelled</Badge> : null}
-        {activity.viewerRsvp === "going" ? <Badge tone="success">Going</Badge> : null}
+        {activity.status === "published" && activity.viewerRsvp === "going" ? <Badge tone="success">Going</Badge> : null}
         {activity.isOrganizer ? <Badge tone="brand">You organize</Badge> : null}
         {activity.distanceBand ? <Badge tone="sun">{activity.distanceBand.label}</Badge> : null}
       </div>

@@ -148,8 +148,7 @@ export function ActivityForm({ zones, initialZoneId }: ActivityFormProps) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    router.push(`/activities/${result.data.id}`);
-    router.refresh();
+    window.location.assign(`/activities/${result.data.id}`);
   }
 
   const needsPlace = format !== "online";

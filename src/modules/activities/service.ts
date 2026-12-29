@@ -487,6 +487,12 @@ export interface RsvpResult {
 }
 
 export async function rsvpActivity(userId: string, activityId: string): Promise<RsvpResult> {
+  return respondToActivity(userId, activityId, "going");
+}
+
+export function respondToActivity(userId: string, activityId: string, answer: "going"): Promise<RsvpResult>;
+export function respondToActivity(userId: string, activityId: string, answer: "decline"): Promise<{ status: "cancelled" }>;
+export async function respondToActivity(userId: string, activityId: string, answer: "going" | "decline") {
   if (!UUID_PATTERN.test(activityId)) throw new NotFoundError("Activity not found.");
   await enforceRateLimit(`activity:rsvp:${userId}`, RATE_LIMIT_POLICIES.activityRsvp);
   return zonesRepository.withTransaction(async (client: PoolClient) => {
@@ -520,8 +526,15 @@ export async function rsvpActivity(userId: string, activityId: string): Promise<
       isHost,
       blockedWithOrganizers,
     });
-    if (decision.status === "forbidden") {
+    if (decision.status === "forbidden" && !(answer === "decline" && decision.code === "ACTIVITY_FULL")) {
       throw new AppError(decision.code, decision.message, decision.httpStatus);
+    }
+    if (answer === "decline") {
+      if (existing?.status === "going") {
+        throw new AppError("ALREADY_GOING", "You already have a spot. Cancel your RSVP to release it.", 409);
+      }
+      await repository.declineInvitation(client, activityId, userId);
+      return { status: "cancelled" as const };
     }
     if (decision.status === "already_going") {
       return {
@@ -638,11 +651,13 @@ export async function markAttendance(
     throw new AppError("FORBIDDEN", "Only the host or Zone leaders can mark attendance.", 403);
   }
   await zonesRepository.withTransaction(async (client) => {
-    const rsvp = await client.query<{ status: string }>(
-      "SELECT status FROM activity_rsvps WHERE activity_id = $1 AND user_id = $2",
-      [activityId, parsed.data.userId],
-    );
-    if (rsvp.rows[0]?.status !== "going") {
+    const locked = await repository.lockActivity(client, activityId);
+    if (!locked || locked.zone_deleted_at) throw new NotFoundError("Activity not found.");
+    if (locked.status === "cancelled") {
+      throw new AppError("ACTIVITY_CANCELLED", "This activity was cancelled.", 409);
+    }
+    const rsvp = await repository.getRsvpForUpdate(client, activityId, parsed.data.userId);
+    if (rsvp?.status !== "going") {
       throw new AppError("NOT_GOING", "Only people with a going RSVP can be marked.", 422, {
         userId: ["Only people with a going RSVP can be marked."],
       });

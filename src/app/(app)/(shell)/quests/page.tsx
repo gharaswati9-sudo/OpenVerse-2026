@@ -36,11 +36,12 @@ export default async function QuestsPage({ searchParams }: QuestsPageProps) {
       <header className="page-head">
         <h1>Quests</h1>
         <p className="lead">
-          Turn community problems into one-time challenges, form teams, submit evidence, and review
-          the result.
+          Quests are community challenges. Pick one, join its Zone and submit your work for review.
         </p>
       </header>
       <QuestLoopClient
+        key={query.zoneId ?? query.view ?? "problems"}
+        showQuests={query.view === "quests"}
         zones={zones as QuestZoneOption[]}
         problems={problemList.items as QuestProblemItem[]}
         quests={questList.items as unknown as QuestItem[]}

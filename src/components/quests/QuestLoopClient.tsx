@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormErrorSummary } from "@/components/forms/FormErrorSummary";
@@ -83,6 +83,7 @@ interface QuestLoopClientProps {
   quests: QuestItem[];
   uploadsEnabled: boolean;
   initialZoneId?: string | null;
+  showQuests?: boolean;
 }
 
 const PROBLEM_STATUS_OPTIONS = [
@@ -115,15 +116,23 @@ export function QuestLoopClient({
   quests,
   uploadsEnabled,
   initialZoneId,
+  showQuests,
 }: QuestLoopClientProps) {
   const router = useRouter();
-  const [active, setActive] = useState<"problems" | "quests">("problems");
-  const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState<"problems" | "quests">(
+    initialZoneId || showQuests ? "quests" : "problems",
+  );
+  const [saving, setBusy] = useState(false);
+  const [refreshing, startTransition] = useTransition();
+  const busy = saving || refreshing;
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
   const managedZones = zones.filter((zone) => MANAGER_ROLES.has(zone.role ?? ""));
+  const [selectedZone, setSelectedZone] = useState(initialZoneId);
+  const draftZoneId = managedZones.find((zone) => zone.id === selectedZone)?.id ?? managedZones[0]?.id;
   const convertibleProblems = problems.filter(
     (problem) =>
+      problem.zoneId === draftZoneId &&
       MANAGER_ROLES.has(problem.viewerRole ?? "") &&
       !["converted", "declined", "duplicate"].includes(problem.status),
   );
@@ -138,11 +147,16 @@ export function QuestLoopClient({
     const result = await work();
     setBusy(false);
     if (!result.ok) {
+      if (result.status === 404) {
+        notify("This item may have changed or you may need to join its Zone. Check the refreshed board.", "error");
+        startTransition(() => router.refresh());
+        return false;
+      }
       notify(result.message, "error");
       return false;
     }
     notify(successText);
-    router.refresh();
+    startTransition(() => router.refresh());
     return true;
   }
 
@@ -323,7 +337,8 @@ export function QuestLoopClient({
             <div className="card empty-card">
               <MaterialIcon name="flag" size={30} />
               <h2>Join a Zone first</h2>
-              <p>You need Zone membership before you can post a problem or join a quest.</p>
+              <p>Join a Zone to post problems, support ideas and take part in quests.</p>
+              <Link className="text-link" href="/zones">Browse Zones</Link>
             </div>
           )}
 
@@ -387,24 +402,24 @@ export function QuestLoopClient({
                   </div>
 
                   <div className="action-bar">
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      disabled={busy}
-                      onClick={() => void supportProblem(problem.id)}
-                    >
-                      {problem.viewerSupported ? "Support again" : "Support"}
-                    </button>
+                    {problem.viewerSupported ? (
+                      <span className="tag tag-success">Supported</span>
+                    ) : problem.viewerRole ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={busy}
+                        onClick={() => void supportProblem(problem.id)}
+                      >
+                        Support
+                      </button>
+                    ) : (
+                      <Link className="text-link" href={`/zones/${problem.zoneSlug}`}>
+                        Join {problem.zoneName} to support
+                      </Link>
+                    )}
                     <ReportForm targetType="problem" targetId={problem.id} compact />
                   </div>
-                  {uploadsEnabled && problem.viewerRole ? (
-                    <EvidenceUpload
-                      purpose="problem_attachment"
-                      parentId={problem.id}
-                      label="Attach a photo"
-                    />
-                  ) : null}
-
                   {problem.comments.length > 0 ? (
                     <ul className="quest-comment-list" aria-label="Comments">
                       {problem.comments.map((comment) => (
@@ -417,6 +432,19 @@ export function QuestLoopClient({
                     </ul>
                   ) : null}
 
+                  {problem.viewerRole && uploadsEnabled ? (
+                    <div>
+                      <EvidenceUpload
+                        purpose="problem_attachment"
+                        parentId={problem.id}
+                        label="Attach a photo"
+                      />
+                      <p className="field-hint">
+                        Optional. Photos appear on the problem as soon as they upload.
+                        You can post a comment separately.
+                      </p>
+                    </div>
+                  ) : null}
                   {problem.viewerRole ? (
                     <form
                       className="quest-comment-form"
@@ -496,7 +524,12 @@ export function QuestLoopClient({
               <fieldset className="quest-form-grid" disabled={busy}>
                 <label>
                   Zone
-                  <select name="zoneId" required defaultValue={initialZoneId ?? undefined}>
+                  <select
+                    name="zoneId"
+                    required
+                    value={draftZoneId}
+                    onChange={(event) => setSelectedZone(event.target.value)}
+                  >
                     {managedZones.map((zone) => (
                       <option key={zone.id} value={zone.id}>
                         {zone.name}
@@ -506,7 +539,7 @@ export function QuestLoopClient({
                 </label>
                 <label>
                   Source problem (optional)
-                  <select name="problemId" defaultValue="">
+                  <select key={draftZoneId} name="problemId" defaultValue="">
                     <option value="">No linked problem</option>
                     {convertibleProblems.map((problem) => (
                       <option key={problem.id} value={problem.id}>

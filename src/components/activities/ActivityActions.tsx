@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CalendarX, UserCheck } from "lucide-react";
 import { ReportForm } from "@/components/safety/ReportForm";
@@ -16,14 +16,15 @@ interface ActivityActionsProps {
 /** RSVP, cancel RSVP, cancel activity and manual attendance for an activity page. */
 export function ActivityActions({ activity }: ActivityActionsProps) {
   const router = useRouter();
-  const [busy, setBusy] = useState<string | null>(null);
+  const [saving, setBusy] = useState<string | null>(null);
+  const [refreshing, startTransition] = useTransition();
+  const busy = refreshing ? "refreshing" : saving;
+  const refresh = () => startTransition(() => router.refresh());
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
-  const [participants, setParticipants] = useState<ActivityParticipantView[]>(
-    activity.participants ?? [],
-  );
+  const participants = activity.participants ?? [];
 
   async function rsvp() {
     setBusy("rsvp");
@@ -36,22 +37,25 @@ export function ActivityActions({ activity }: ActivityActionsProps) {
       return;
     }
     setNotice("You are going. The exact venue or join link may now be visible below.");
-    router.refresh();
+    refresh();
   }
 
   async function cancelRsvp() {
-    if (!window.confirm("Cancel your RSVP for this activity?")) return;
+    const releasing = activity.viewerRsvp === "going";
+    if (releasing && !window.confirm("Cancel your RSVP for this activity?")) return;
     setBusy("cancel-rsvp");
     setError(null);
     setNotice(null);
-    const result = await apiRequest(`/api/v1/activities/${activity.id}/rsvp`, { method: "DELETE" });
+    const result = await apiRequest(`/api/v1/activities/${activity.id}/rsvp`, {
+      method: releasing ? "DELETE" : "PUT",
+    });
     setBusy(null);
     if (!result.ok) {
       setError(result.message);
       return;
     }
-    setNotice("Your RSVP was cancelled.");
-    router.refresh();
+    setNotice(releasing ? "Your RSVP was cancelled." : "Response saved.");
+    refresh();
   }
 
   async function cancelActivity() {
@@ -70,7 +74,7 @@ export function ActivityActions({ activity }: ActivityActionsProps) {
     setCancelOpen(false);
     setCancelReason("");
     setNotice("Activity cancelled. Everyone with a going RSVP can see the reason.");
-    router.refresh();
+    refresh();
   }
 
   async function toggleAttendance(participant: ActivityParticipantView) {
@@ -86,20 +90,17 @@ export function ActivityActions({ activity }: ActivityActionsProps) {
       setError(result.message);
       return;
     }
-    setParticipants((current) =>
-      current.map((item) =>
-        item.userId === participant.userId
-          ? { ...item, attended: next, markedAt: next ? new Date().toISOString() : null }
-          : item,
-      ),
-    );
+    refresh();
   }
 
   const canRsvp = activity.viewerCanRsvp && activity.status === "published";
-  const going = activity.viewerRsvp === "going";
+  const going = activity.status === "published" && activity.viewerRsvp === "going";
 
   return (
     <div className="stack">
+      {activity.status === "published" && (canRsvp || going) ? (
+        <p className="field-hint">Will you be there? Saying yes reserves a spot and adds your name to the guest list.</p>
+      ) : null}
       <div className="action-bar">
         {canRsvp && !going ? (
           <Button
@@ -113,6 +114,13 @@ export function ActivityActions({ activity }: ActivityActionsProps) {
           </Button>
         ) : null}
         {going ? <span className="tag tag-success">You are going</span> : null}
+        {activity.status === "published" && activity.viewerRsvp === "cancelled" ? (
+          <span className="tag tag-ink">Not going</span>
+        ) : canRsvp && !going ? (
+          <Button type="button" variant="ghost" disabled={busy !== null} onClick={() => void cancelRsvp()}>
+            I can&apos;t make it
+          </Button>
+        ) : null}
         {going && activity.status === "published" ? (
           <Button
             type="button"
@@ -191,17 +199,20 @@ export function ActivityActions({ activity }: ActivityActionsProps) {
         </p>
       ) : null}
 
-      {activity.viewerCanManage ? (
+      {activity.viewerCanManage && activity.status === "published" ? (
         <div className="stack" style={{ gap: 10 }}>
           <div>
-            <h3 style={{ margin: 0 }}>Attendance</h3>
+            <h3 style={{ margin: 0 }}>Who&apos;s going ({participants.length})</h3>
             <p className="field-hint" style={{ margin: 0 }}>
-              Manual check-in only. No location tracking is used.
+              These people said yes. Mark attendance when they arrive. Select Attended again to undo.
             </p>
+            <Button type="button" variant="ghost" size="sm" disabled={busy !== null} onClick={refresh}>
+              {refreshing ? "Refreshing…" : "Refresh guest list"}
+            </Button>
           </div>
           {participants.length === 0 ? (
             <p className="muted" style={{ margin: 0 }}>
-              No going participants yet.
+              Nobody has said yes yet.
             </p>
           ) : (
             <div className="stack" style={{ gap: 8 }}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { QuestDetail } from "@/modules/quests/service";
@@ -50,7 +50,9 @@ function splitEvidence(value: FormDataEntryValue | null): string[] {
 
 export function QuestDetailClient({ detail, viewerId, uploadsEnabled }: QuestDetailClientProps) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const [saving, setBusy] = useState(false);
+  const [refreshing, startTransition] = useTransition();
+  const busy = saving || refreshing;
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
   async function run<T>(work: () => Promise<ApiResult<T>>, successText: string) {
@@ -66,7 +68,7 @@ export function QuestDetailClient({ detail, viewerId, uploadsEnabled }: QuestDet
       return false;
     }
     setMessage({ tone: "info", text: successText });
-    router.refresh();
+    startTransition(() => router.refresh());
     return true;
   }
 
@@ -319,636 +321,644 @@ export function QuestDetailClient({ detail, viewerId, uploadsEnabled }: QuestDet
         </section>
       ) : null}
 
-      <section className="card quest-form" aria-label="Quest details">
-        <div className="quest-card-head">
-          <span className="quest-status">{detail.statusLabel}</span>
-          <span className="muted">
-            {detail.questType} · {detail.format} · {detail.mode}
-          </span>
-        </div>
-        <h1>{detail.title}</h1>
-        <p className="lead">{detail.goal}</p>
-        <p>{detail.brief}</p>
-        <dl className="quest-facts">
-          <div>
-            <dt>Category</dt>
-            <dd>{detail.category}</dd>
+      <div className="quest-overview-grid">
+        <section className="card quest-form quest-summary" aria-label="Quest details">
+          <div className="quest-card-head">
+            <span className="quest-status">{detail.statusLabel}</span>
+            <span className="muted">
+              {detail.questType} · {detail.format} · {detail.mode}
+            </span>
           </div>
-          <div>
-            <dt>Difficulty</dt>
-            <dd>{detail.difficulty}</dd>
-          </div>
-          <div>
-            <dt>Capacity</dt>
-            <dd>{detail.capacity ?? "Unlimited"}</dd>
-          </div>
-          <div>
-            <dt>Participants</dt>
-            <dd>{detail.participantCount}</dd>
-          </div>
-          <div>
-            <dt>Voting mode</dt>
-            <dd>{VOTE_MODE_LABELS[detail.voteMode] ?? detail.voteMode}</dd>
-            <dt>Submission deadline</dt>
-            <dd>
-              <LocalDateTime value={detail.submissionDeadline} />
-            </dd>
-          </div>
-          <div>
-            <dt>Voting deadline</dt>
-            <dd>
-              <LocalDateTime value={detail.votingDeadline} />
-            </dd>
-          </div>
-          {detail.reviewDeadline ? (
-            <div>
-              <dt>Review deadline</dt>
-              <dd>
-                <LocalDateTime value={detail.reviewDeadline} />
-              </dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>Rewards</dt>
-            <dd>{detail.rewards}</dd>
-          </div>
-          {detail.requiredSkills.length > 0 ? (
-            <div>
-              <dt>Required skills</dt>
-              <dd>{detail.requiredSkills.join(", ")}</dd>
-            </div>
-          ) : null}
-          {detail.eligibility ? (
-            <div>
-              <dt>Eligibility</dt>
-              <dd>{detail.eligibility}</dd>
-            </div>
-          ) : null}
-        </dl>
-        <details className="quest-history" open>
-          <summary>Rules, deliverables and safety</summary>
+          <h1>{detail.title}</h1>
+          <p className="lead">{detail.goal}</p>
+          <p>{detail.brief}</p>
           <dl className="quest-facts">
             <div>
-              <dt>Rules</dt>
-              <dd>{detail.rules}</dd>
+              <dt>Category</dt>
+              <dd>{detail.category}</dd>
             </div>
             <div>
-              <dt>Deliverables</dt>
-              <dd>{detail.deliverables}</dd>
+              <dt>Difficulty</dt>
+              <dd>{detail.difficulty}</dd>
             </div>
             <div>
-              <dt>Evidence criteria</dt>
-              <dd>{detail.evidenceCriteria}</dd>
+              <dt>Capacity</dt>
+              <dd>{detail.capacity ?? "Unlimited"}</dd>
             </div>
             <div>
-              <dt>Safety guidance</dt>
-              <dd>{detail.safetyGuidance}</dd>
+              <dt>Participants</dt>
+              <dd>{detail.participantCount}</dd>
             </div>
+            <div>
+              <dt>Voting mode</dt>
+              <dd>{VOTE_MODE_LABELS[detail.voteMode] ?? detail.voteMode}</dd>
+            </div>
+            <div>
+              <dt>Submission deadline</dt>
+              <dd>
+                <LocalDateTime value={detail.submissionDeadline} />
+              </dd>
+            </div>
+            <div>
+              <dt>Voting deadline</dt>
+              <dd>
+                <LocalDateTime value={detail.votingDeadline} />
+              </dd>
+            </div>
+            {detail.reviewDeadline ? (
+              <div>
+                <dt>Review deadline</dt>
+                <dd>
+                  <LocalDateTime value={detail.reviewDeadline} />
+                </dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Rewards</dt>
+              <dd>{detail.rewards}</dd>
+            </div>
+            {detail.requiredSkills.length > 0 ? (
+              <div>
+                <dt>Required skills</dt>
+                <dd>{detail.requiredSkills.join(", ")}</dd>
+              </div>
+            ) : null}
+            {detail.eligibility ? (
+              <div>
+                <dt>Eligibility</dt>
+                <dd>{detail.eligibility}</dd>
+              </div>
+            ) : null}
           </dl>
-        </details>
-        {detail.cancelledReason ? (
-          <p className="field-error" role="status">
-            Cancelled: {detail.cancelledReason}
-          </p>
-        ) : null}
-      </section>
+          <details className="quest-history quest-brief-details">
+            <summary>Rules, deliverables and safety</summary>
+            <dl className="quest-facts">
+              <div>
+                <dt>Rules</dt>
+                <dd>{detail.rules}</dd>
+              </div>
+              <div>
+                <dt>Deliverables</dt>
+                <dd>{detail.deliverables}</dd>
+              </div>
+              <div>
+                <dt>Evidence criteria</dt>
+                <dd>{detail.evidenceCriteria}</dd>
+              </div>
+              <div>
+                <dt>Safety guidance</dt>
+                <dd>{detail.safetyGuidance}</dd>
+              </div>
+            </dl>
+          </details>
+          {detail.cancelledReason ? (
+            <p className="field-error" role="status">
+              Cancelled: {detail.cancelledReason}
+            </p>
+          ) : null}
+        </section>
 
-      {detail.viewerCanManage ? (
-        <section className="card quest-form" aria-label="Quest lifecycle">
-          <h2>Lifecycle</h2>
-          <p className="muted">
-            Status changes are checked on the server and written to the audit log.
-          </p>
+        {detail.viewerCanManage ? (
+          <section className="card quest-form" aria-label="Quest lifecycle">
+            <h2>Lifecycle</h2>
+            <p className="muted">
+              Status changes are checked on the server and written to the audit log.
+            </p>
+            <div className="action-bar">
+              {transitionTargets.map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={busy}
+                  onClick={() => void transition(target)}
+                >
+                  {TRANSITION_LABELS[target] ?? `Move to ${target.replaceAll("_", " ")}`}
+                </button>
+              ))}
+              {detail.isFinalizeReady ? (
+                <button
+                  type="button"
+                  className="btn btn-accent btn-sm"
+                  disabled={busy}
+                  onClick={() => void finalizeQuest()}
+                >
+                  Finalize quest
+                </button>
+              ) : null}
+            </div>
+            {detail.transitions.includes("cancelled") ? (
+              <form
+                className="quest-inline-form"
+                aria-label="Cancel quest"
+                onSubmit={(event) => void cancelQuest(event)}
+              >
+                <label>
+                  Cancellation reason
+                  <input name="reason" required minLength={3} maxLength={500} disabled={busy} />
+                </label>
+                <button type="submit" className="btn btn-danger btn-sm" disabled={busy}>
+                  Cancel quest
+                </button>
+              </form>
+            ) : null}
+            {detail.amendmentAllowed ? (
+              <form
+                className="quest-inline-form"
+                aria-label="Amend quest"
+                onSubmit={(event) => void amendQuest(event)}
+              >
+                <label>
+                  Amendment reason
+                  <input name="reason" required minLength={3} maxLength={500} disabled={busy} />
+                </label>
+                <label>
+                  New rules (optional)
+                  <textarea name="rules" minLength={10} maxLength={3000} rows={3} disabled={busy} />
+                </label>
+                <label>
+                  New rewards (optional)
+                  <input name="rewards" maxLength={500} disabled={busy} />
+                </label>
+                <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
+                  Save amendment
+                </button>
+              </form>
+            ) : null}
+            {detail.amendments.length > 0 ? (
+              <details className="quest-history">
+                <summary>Amendments ({detail.amendments.length})</summary>
+                <ul>
+                  {detail.amendments.map((amendment) => (
+                    <li key={amendment.id}>
+                      v{amendment.version}: {amendment.reason}
+                      {amendment.actorName ? ` (${amendment.actorName})` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </section>
+        ) : null}
+
+        <section className="card quest-form" aria-label="Participation">
+          <h2>Participation</h2>
+          {!detail.viewerInZone ? (
+            <p className="muted">
+              You are not a member of this Zone yet.{" "}
+              <Link href={`/zones/${detail.zoneSlug}`} className="text-link">
+                Join the Zone
+              </Link>{" "}
+              before you join or comment on its quests.
+            </p>
+          ) : null}
           <div className="action-bar">
-            {transitionTargets.map((target) => (
+            {detail.isJoinable && !detail.viewerJoined && detail.viewerInZone ? (
               <button
-                key={target}
                 type="button"
                 className="btn btn-primary btn-sm"
                 disabled={busy}
-                onClick={() => void transition(target)}
+                onClick={() => void joinQuest("join")}
               >
-                {TRANSITION_LABELS[target] ?? `Move to ${target.replaceAll("_", " ")}`}
-              </button>
-            ))}
-            {detail.isFinalizeReady ? (
-              <button
-                type="button"
-                className="btn btn-accent btn-sm"
-                disabled={busy}
-                onClick={() => void finalizeQuest()}
-              >
-                Finalize quest
+                Join quest
               </button>
             ) : null}
-          </div>
-          {detail.transitions.includes("cancelled") ? (
-            <form
-              className="quest-inline-form"
-              aria-label="Cancel quest"
-              onSubmit={(event) => void cancelQuest(event)}
-            >
-              <label>
-                Cancellation reason
-                <input name="reason" required minLength={3} maxLength={500} disabled={busy} />
-              </label>
-              <button type="submit" className="btn btn-danger btn-sm" disabled={busy}>
-                Cancel quest
-              </button>
-            </form>
-          ) : null}
-          {detail.amendmentAllowed ? (
-            <form
-              className="quest-inline-form"
-              aria-label="Amend quest"
-              onSubmit={(event) => void amendQuest(event)}
-            >
-              <label>
-                Amendment reason
-                <input name="reason" required minLength={3} maxLength={500} disabled={busy} />
-              </label>
-              <label>
-                New rules (optional)
-                <textarea name="rules" minLength={10} maxLength={3000} rows={3} disabled={busy} />
-              </label>
-              <label>
-                New rewards (optional)
-                <input name="rewards" maxLength={500} disabled={busy} />
-              </label>
-              <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
-                Save amendment
-              </button>
-            </form>
-          ) : null}
-          {detail.amendments.length > 0 ? (
-            <details className="quest-history">
-              <summary>Amendments ({detail.amendments.length})</summary>
-              <ul>
-                {detail.amendments.map((amendment) => (
-                  <li key={amendment.id}>
-                    v{amendment.version}: {amendment.reason}
-                    {amendment.actorName ? ` (${amendment.actorName})` : ""}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section className="card quest-form" aria-label="Participation">
-        <h2>Participation</h2>
-        {!detail.viewerInZone ? (
-          <p className="muted">
-            You are not a member of this Zone yet.{" "}
-            <Link href={`/zones/${detail.zoneSlug}`} className="text-link">
-              Join the Zone
-            </Link>{" "}
-            before you join or comment on its quests.
-          </p>
-        ) : null}
-        <div className="action-bar">
-          {detail.isJoinable && !detail.viewerJoined && detail.viewerInZone ? (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={busy}
-              onClick={() => void joinQuest("join")}
-            >
-              Join quest
-            </button>
-          ) : null}
-          {detail.viewerJoined ? (
-            <>
-              <span className="quest-meta">
-                <span>You joined this quest</span>
-              </span>
-              {detail.isJoinable ? (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={busy}
-                  onClick={() => void joinQuest("leave")}
-                >
-                  Leave quest
-                </button>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-        {detail.participants.length > 0 ? (
-          <p className="muted">
-            Participants:{" "}
-            {detail.participants.map((item) => item.displayName ?? item.username).join(", ")}
-          </p>
-        ) : (
-          <p className="muted">No participants yet.</p>
-        )}
-      </section>
-
-      <section className="card quest-form" aria-label="Comments">
-        <h2>Comments</h2>
-        <p className="muted">Discuss this quest with its Zone members.</p>
-        {detail.comments.length > 0 ? (
-          <ul className="quest-comment-list" aria-label="Quest comments">
-            {detail.comments.map((comment) => (
-              <li key={comment.id}>
-                <strong>{comment.authorName}</strong>
-                <span className="muted"> {formatUtcDateTime(comment.createdAt)}</span>
-                <p>{comment.body}</p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">No comments yet.</p>
-        )}
-        {detail.viewerInZone ? (
-          <form
-            className="quest-comment-form"
-            aria-label="Add a comment"
-            onSubmit={(event) => void addComment(event)}
-          >
-            <label>
-              Add a comment
-              <textarea name="body" required maxLength={2000} rows={3} disabled={busy} />
-            </label>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-              Post comment
-            </button>
-          </form>
-        ) : null}
-      </section>
-
-      <section className="quest-form" aria-label="Teams">
-        <div className="quest-section-head">
-          <h2>Teams</h2>
-          <p className="muted">Teams are formed manually by quest participants.</p>
-        </div>
-
-        {detail.invitations.length > 0 ? (
-          <div className="card quest-form" aria-label="Team invitations">
-            <h3>Team invitations</h3>
-            <ul>
-              {detail.invitations.map((invite) => (
-                <li key={invite.id} className="action-bar">
-                  <span>{invite.teamName}</span>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    disabled={busy}
-                    onClick={() => void respondInvitation(invite.id, "accept")}
-                  >
-                    Accept invite
-                  </button>
+            {detail.viewerJoined ? (
+              <>
+                <span className="quest-meta">
+                  <span>You joined this quest</span>
+                </span>
+                {detail.isJoinable ? (
                   <button
                     type="button"
                     className="btn btn-ghost btn-sm"
                     disabled={busy}
-                    onClick={() => void respondInvitation(invite.id, "decline")}
+                    onClick={() => void joinQuest("leave")}
                   >
-                    Decline invite
+                    Leave quest
                   </button>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+          {detail.participants.length > 0 ? (
+            <p className="muted">
+              Participants:{" "}
+              {detail.participants.map((item) => item.displayName ?? item.username).join(", ")}
+            </p>
+          ) : (
+            <p className="muted">No participants yet.</p>
+          )}
+        </section>
+
+        <section className="card quest-form" aria-label="Comments">
+          <h2>Comments</h2>
+          <p className="muted">Discuss this quest with its Zone members.</p>
+          {detail.comments.length > 0 ? (
+            <ul className="quest-comment-list" aria-label="Quest comments">
+              {detail.comments.map((comment) => (
+                <li key={comment.id}>
+                  <strong>{comment.authorName}</strong>
+                  <span className="muted"> {formatUtcDateTime(comment.createdAt)}</span>
+                  <p>{comment.body}</p>
                 </li>
               ))}
             </ul>
-          </div>
-        ) : null}
-
-        {detail.viewerJoined && detail.format !== "individual" && detail.isJoinable ? (
-          <form
-            className="card quest-form"
-            aria-label="Create team"
-            onSubmit={(event) => void createTeam(event)}
-          >
-            <h3>Create a team</h3>
-            <div className="quest-form-grid">
+          ) : (
+            <p className="muted">No comments yet.</p>
+          )}
+          {detail.viewerInZone ? (
+            <form
+              className="quest-comment-form"
+              aria-label="Add a comment"
+              onSubmit={(event) => void addComment(event)}
+            >
               <label>
-                Team name
-                <input name="name" required minLength={2} maxLength={80} disabled={busy} />
+                Add a comment
+                <textarea name="body" required maxLength={2000} rows={3} disabled={busy} />
               </label>
-              <label>
-                Capacity (optional)
-                <input name="capacity" type="number" min={1} max={100} disabled={busy} />
-              </label>
-              <label>
-                Skills sought (comma separated)
-                <input name="skillsSought" disabled={busy} />
-              </label>
-            </div>
-            <label>
-              Purpose (optional)
-              <textarea name="purpose" maxLength={500} rows={2} disabled={busy} />
-            </label>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-              Create team
-            </button>
-          </form>
-        ) : null}
+              <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
+                Post comment
+              </button>
+            </form>
+          ) : null}
+        </section>
+      </div>
 
-        {detail.teams.length === 0 ? (
-          <div className="card empty-card">
-            <h3>No teams yet</h3>
-            <p>Join the quest, then create a team or join an existing one.</p>
+      <div className="quest-work-grid">
+        <section className="quest-form quest-work-section" aria-label="Teams">
+          <div className="quest-section-head">
+            <h2>Teams</h2>
+            <p className="muted">Teams are formed manually by quest participants.</p>
           </div>
-        ) : (
-          <div className="quest-grid">
-            {detail.teams.map((team) => {
-              const isLeader = team.leaderId === viewerId;
-              const otherMembers = team.members.filter((member) => member.userId !== team.leaderId);
-              const inviteCandidates = detail.participants.filter(
-                (participant) =>
-                  !team.members.some((member) => member.userId === participant.userId),
-              );
-              return (
-                <article className="card quest-card" key={team.id}>
-                  <h3>{team.name}</h3>
-                  <p className="muted">
-                    Leader: {team.leaderName ?? "Member"} · {team.memberCount}
-                    {team.capacity ? ` / ${team.capacity}` : ""} members
-                  </p>
-                  {team.purpose ? <p>{team.purpose}</p> : null}
-                  {team.skillsSought.length > 0 ? (
-                    <p className="muted">Skills sought: {team.skillsSought.join(", ")}</p>
-                  ) : null}
-                  <ul className="quest-member-list" aria-label="Team members">
-                    {team.members.map((member) => (
-                      <li key={member.userId}>
-                        {member.displayName ?? member.username ?? "Member"}
-                        {member.role === "leader" ? " (leader)" : ""}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="action-bar">
-                    {detail.viewerJoined &&
-                    !team.viewerMember &&
-                    team.capacity !== team.memberCount ? (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={busy}
-                        onClick={() => void teamAction(team.id, "join")}
-                      >
-                        Join team
-                      </button>
-                    ) : null}
-                    {team.viewerMember && !isLeader ? (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        disabled={busy}
-                        onClick={() => void teamAction(team.id, "leave")}
-                      >
-                        Leave team
-                      </button>
-                    ) : null}
-                  </div>
-                  {isLeader && otherMembers.length > 0 ? (
-                    <form
-                      className="quest-inline-form"
-                      aria-label="Transfer team leadership"
-                      onSubmit={(event) => void transferLeadership(event, team.id)}
-                    >
-                      <label>
-                        Transfer leadership to
-                        <select name="toUserId" required disabled={busy}>
-                          <option value="">Pick a member</option>
-                          {otherMembers.map((member) => (
-                            <option key={member.userId} value={member.userId}>
-                              {member.displayName ?? member.username ?? "Member"}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
-                        Transfer leadership
-                      </button>
-                    </form>
-                  ) : null}
-                  {isLeader && inviteCandidates.length > 0 ? (
-                    <form
-                      className="quest-inline-form"
-                      aria-label="Invite to team"
-                      onSubmit={(event) => void inviteMember(event, team.id)}
-                    >
-                      <label>
-                        Invite a participant
-                        <select name="inviteeId" required disabled={busy}>
-                          <option value="">Pick a participant</option>
-                          {inviteCandidates.map((participant) => (
-                            <option key={participant.userId} value={participant.userId}>
-                              {participant.displayName ?? participant.username ?? "Participant"}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
-                        Invite to team
-                      </button>
-                    </form>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
 
-      <section className="quest-form" aria-label="Submissions">
-        <div className="quest-section-head">
-          <h2>Submissions</h2>
-          <p className="muted">
-            Submit structured evidence. Reviews and votes are checked on the server.
-          </p>
-        </div>
-
-        {detail.viewerJoined && detail.isSubmitOpen ? (
-          <form
-            className="card quest-form"
-            aria-label="Submit evidence"
-            onSubmit={(event) => void submitEvidence(event)}
-          >
-            <h3>Submit evidence</h3>
-            <label>
-              Evidence title
-              <input name="title" required minLength={3} maxLength={120} disabled={busy} />
-            </label>
-            <label>
-              Summary
-              <textarea name="textContent" maxLength={10000} rows={4} disabled={busy} />
-            </label>
-            <label>
-              Project link (https)
-              <input name="projectUrl" type="url" placeholder="https://" disabled={busy} />
-            </label>
-            <label>
-              Evidence links, one per line
-              <textarea name="evidence" rows={3} disabled={busy} />
-            </label>
-            <label>
-              My declared contribution
-              <textarea name="contribution" maxLength={2000} rows={2} disabled={busy} />
-            </label>
-            {viewerTeamIds.size > 0 ? (
-              <label>
-                Submit for team (optional)
-                <select name="teamId" defaultValue="" disabled={busy}>
-                  <option value="">Individual submission</option>
-                  {detail.teams
-                    .filter((team) => viewerTeamIds.has(team.id))
-                    .map((team) => (
-                      <option key={team.id} value={team.id}>
-                        {team.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            ) : null}
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              Submit evidence
-            </button>
-          </form>
-        ) : null}
-
-        {detail.submissions.length === 0 ? (
-          <div className="card empty-card">
-            <h3>No submissions visible</h3>
-            <p>
-              {detail.status === "draft" || detail.status === "scheduled"
-                ? "Publish and open the quest to accept evidence."
-                : "Join the quest (or be a Zone leader) to see submissions."}
-            </p>
-          </div>
-        ) : (
-          <div className="quest-submission-list">
-            {detail.submissions.map((submission) => (
-              <article className="card quest-card" key={submission.id}>
-                <div className="quest-card-head">
-                  <span className="quest-status">{submission.status.replaceAll("_", " ")}</span>
-                  <span className="muted">
-                    {submission.authorName}
-                    {submission.authorUsername ? ` (@${submission.authorUsername})` : ""}
-                  </span>
-                </div>
-                <h3>{submission.title}</h3>
-                {submission.textContent ? <p>{submission.textContent}</p> : null}
-                {submission.projectUrl ? (
-                  <a
-                    href={submission.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                  >
-                    {submission.projectUrl}
-                  </a>
-                ) : null}
-                {submission.evidence.length > 0 ? (
-                  <ul>
-                    {submission.evidence.map((item, index) => (
-                      <li key={`${submission.id}-${index}`}>{item}</li>
-                    ))}
-                  </ul>
-                ) : null}
-                {submission.attachments.length > 0 ? (
-                  <div className="evidence-gallery">
-                    {submission.attachments.map((asset) => (
-                      <a
-                        key={asset.assetId}
-                        href={asset.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={asset.url}
-                          alt={`Evidence image for ${submission.title}`}
-                          loading="lazy"
-                        />
-                      </a>
-                    ))}
-                  </div>
-                ) : null}
-                {uploadsEnabled &&
-                submission.isOwn &&
-                ["submitted", "needs_changes", "draft"].includes(submission.status) ? (
-                  <EvidenceUpload
-                    purpose="submission_evidence"
-                    parentId={submission.id}
-                    label="Add evidence photo"
-                    maxMb={8}
-                  />
-                ) : null}
-                {submission.contribution ? (
-                  <p className="muted">Declared contribution: {submission.contribution}</p>
-                ) : null}
-                {submission.latestReviewReason ? (
-                  <p className="muted">Reviewer note: {submission.latestReviewReason}</p>
-                ) : null}
-                <div className="quest-meta">
-                  {submission.voteCount !== null ? (
-                    <span>{submission.voteCount} votes</span>
-                  ) : (
-                    <span>Vote totals hidden until voting closes</span>
-                  )}
-                  {submission.viewerVoted ? <span>Your vote</span> : null}
-                  {submission.submittedAt ? (
-                    <span>Submitted {formatUtcDateTime(submission.submittedAt)}</span>
-                  ) : null}
-                </div>
-                <div className="action-bar">
-                  {detail.isVotingOpen &&
-                  detail.viewerJoined &&
-                  !submission.isOwn &&
-                  submission.status === "approved" ? (
+          {detail.invitations.length > 0 ? (
+            <div className="card quest-form" aria-label="Team invitations">
+              <h3>Team invitations</h3>
+              <ul>
+                {detail.invitations.map((invite) => (
+                  <li key={invite.id} className="action-bar">
+                    <span>{invite.teamName}</span>
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
                       disabled={busy}
-                      onClick={() => void vote(submission.id)}
+                      onClick={() => void respondInvitation(invite.id, "accept")}
                     >
-                      Vote for this submission
+                      Accept invite
                     </button>
-                  ) : null}
-                  {submission.isOwn &&
-                  ["submitted", "needs_changes", "draft"].includes(submission.status) ? (
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
                       disabled={busy}
-                      onClick={() => void withdrawSubmission(submission.id)}
+                      onClick={() => void respondInvitation(invite.id, "decline")}
                     >
-                      Withdraw submission
+                      Decline invite
                     </button>
-                  ) : null}
-                </div>
-                {detail.viewerCanManage && !submission.isOwn ? (
-                  <form
-                    className="quest-inline-form"
-                    aria-label="Review submission"
-                    onSubmit={(event) => void reviewSubmission(event, submission.id)}
-                  >
-                    <label>
-                      Decision
-                      <select name="decision" required disabled={busy} defaultValue="approved">
-                        {Object.entries(REVIEW_DECISION_LABELS).map(([value, label]) => (
-                          <option key={value} value={value}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Reason
-                      <input name="reason" maxLength={500} disabled={busy} />
-                    </label>
-                    <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
-                      Submit review
-                    </button>
-                  </form>
-                ) : null}
-              </article>
-            ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {detail.viewerJoined && detail.format !== "individual" && detail.isJoinable ? (
+            <form
+              className="card quest-form"
+              aria-label="Create team"
+              onSubmit={(event) => void createTeam(event)}
+            >
+              <h3>Create a team</h3>
+              <div className="quest-form-grid">
+                <label>
+                  Team name
+                  <input name="name" required minLength={2} maxLength={80} disabled={busy} />
+                </label>
+                <label>
+                  Capacity (optional)
+                  <input name="capacity" type="number" min={1} max={100} disabled={busy} />
+                </label>
+                <label>
+                  Skills sought (comma separated)
+                  <input name="skillsSought" disabled={busy} />
+                </label>
+              </div>
+              <label>
+                Purpose (optional)
+                <textarea name="purpose" maxLength={500} rows={2} disabled={busy} />
+              </label>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
+                Create team
+              </button>
+            </form>
+          ) : null}
+
+          {detail.teams.length === 0 ? (
+            <div className="card empty-card">
+              <h3>No teams yet</h3>
+              <p>Join the quest, then create a team or join an existing one.</p>
+            </div>
+          ) : (
+            <div className="quest-grid">
+              {detail.teams.map((team) => {
+                const isLeader = team.leaderId === viewerId;
+                const otherMembers = team.members.filter(
+                  (member) => member.userId !== team.leaderId,
+                );
+                const inviteCandidates = detail.participants.filter(
+                  (participant) =>
+                    !team.members.some((member) => member.userId === participant.userId),
+                );
+                return (
+                  <article className="card quest-card" key={team.id}>
+                    <h3>{team.name}</h3>
+                    <p className="muted">
+                      Leader: {team.leaderName ?? "Member"} · {team.memberCount}
+                      {team.capacity ? ` / ${team.capacity}` : ""} members
+                    </p>
+                    {team.purpose ? <p>{team.purpose}</p> : null}
+                    {team.skillsSought.length > 0 ? (
+                      <p className="muted">Skills sought: {team.skillsSought.join(", ")}</p>
+                    ) : null}
+                    <ul className="quest-member-list" aria-label="Team members">
+                      {team.members.map((member) => (
+                        <li key={member.userId}>
+                          {member.displayName ?? member.username ?? "Member"}
+                          {member.role === "leader" ? " (leader)" : ""}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="action-bar">
+                      {detail.viewerJoined &&
+                      !team.viewerMember &&
+                      team.capacity !== team.memberCount ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={busy}
+                          onClick={() => void teamAction(team.id, "join")}
+                        >
+                          Join team
+                        </button>
+                      ) : null}
+                      {team.viewerMember && !isLeader ? (
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          disabled={busy}
+                          onClick={() => void teamAction(team.id, "leave")}
+                        >
+                          Leave team
+                        </button>
+                      ) : null}
+                    </div>
+                    {isLeader && otherMembers.length > 0 ? (
+                      <form
+                        className="quest-inline-form"
+                        aria-label="Transfer team leadership"
+                        onSubmit={(event) => void transferLeadership(event, team.id)}
+                      >
+                        <label>
+                          Transfer leadership to
+                          <select name="toUserId" required disabled={busy}>
+                            <option value="">Pick a member</option>
+                            {otherMembers.map((member) => (
+                              <option key={member.userId} value={member.userId}>
+                                {member.displayName ?? member.username ?? "Member"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
+                          Transfer leadership
+                        </button>
+                      </form>
+                    ) : null}
+                    {isLeader && inviteCandidates.length > 0 ? (
+                      <form
+                        className="quest-inline-form"
+                        aria-label="Invite to team"
+                        onSubmit={(event) => void inviteMember(event, team.id)}
+                      >
+                        <label>
+                          Invite a participant
+                          <select name="inviteeId" required disabled={busy}>
+                            <option value="">Pick a participant</option>
+                            {inviteCandidates.map((participant) => (
+                              <option key={participant.userId} value={participant.userId}>
+                                {participant.displayName ?? participant.username ?? "Participant"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
+                          Invite to team
+                        </button>
+                      </form>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="quest-form quest-work-section" aria-label="Submissions">
+          <div className="quest-section-head">
+            <h2>Submissions</h2>
+            <p className="muted">
+              Submit structured evidence. Reviews and votes are checked on the server.
+            </p>
           </div>
-        )}
-      </section>
+
+          {detail.viewerJoined && detail.isSubmitOpen ? (
+            <form
+              className="card quest-form"
+              aria-label="Submit evidence"
+              onSubmit={(event) => void submitEvidence(event)}
+            >
+              <h3>Submit evidence</h3>
+              <label>
+                Evidence title
+                <input name="title" required minLength={3} maxLength={120} disabled={busy} />
+              </label>
+              <label>
+                Summary
+                <textarea name="textContent" maxLength={10000} rows={4} disabled={busy} />
+              </label>
+              <label>
+                Project link (https)
+                <input name="projectUrl" type="url" placeholder="https://" disabled={busy} />
+              </label>
+              <label>
+                Evidence links, one per line
+                <textarea name="evidence" rows={3} disabled={busy} />
+              </label>
+              <label>
+                My declared contribution
+                <textarea name="contribution" maxLength={2000} rows={2} disabled={busy} />
+              </label>
+              {viewerTeamIds.size > 0 ? (
+                <label>
+                  Submit for team (optional)
+                  <select name="teamId" defaultValue="" disabled={busy}>
+                    <option value="">Individual submission</option>
+                    {detail.teams
+                      .filter((team) => viewerTeamIds.has(team.id))
+                      .map((team) => (
+                        <option key={team.id} value={team.id}>
+                          {team.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ) : null}
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                Submit evidence
+              </button>
+            </form>
+          ) : null}
+
+          {detail.submissions.length === 0 ? (
+            <div className="card empty-card">
+              <h3>No submissions visible</h3>
+              <p>
+                {detail.status === "draft" || detail.status === "scheduled"
+                  ? "Publish and open the quest to accept evidence."
+                  : "Join the quest (or be a Zone leader) to see submissions."}
+              </p>
+            </div>
+          ) : (
+            <div className="quest-submission-list">
+              {detail.submissions.map((submission) => (
+                <article className="card quest-card" key={submission.id}>
+                  <div className="quest-card-head">
+                    <span className="quest-status">{submission.status.replaceAll("_", " ")}</span>
+                    <span className="muted">
+                      {submission.authorName}
+                      {submission.authorUsername ? ` (@${submission.authorUsername})` : ""}
+                    </span>
+                  </div>
+                  <h3>{submission.title}</h3>
+                  {submission.textContent ? <p>{submission.textContent}</p> : null}
+                  {submission.projectUrl ? (
+                    <a
+                      href={submission.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                    >
+                      {submission.projectUrl}
+                    </a>
+                  ) : null}
+                  {submission.evidence.length > 0 ? (
+                    <ul>
+                      {submission.evidence.map((item, index) => (
+                        <li key={`${submission.id}-${index}`}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {submission.attachments.length > 0 ? (
+                    <div className="evidence-gallery">
+                      {submission.attachments.map((asset) => (
+                        <a
+                          key={asset.assetId}
+                          href={asset.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={asset.url}
+                            alt={`Evidence image for ${submission.title}`}
+                            loading="lazy"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
+                  {uploadsEnabled &&
+                  submission.isOwn &&
+                  ["submitted", "needs_changes", "draft"].includes(submission.status) ? (
+                    <EvidenceUpload
+                      purpose="submission_evidence"
+                      parentId={submission.id}
+                      label="Add evidence photo"
+                      maxMb={8}
+                    />
+                  ) : null}
+                  {submission.contribution ? (
+                    <p className="muted">Declared contribution: {submission.contribution}</p>
+                  ) : null}
+                  {submission.latestReviewReason ? (
+                    <p className="muted">Reviewer note: {submission.latestReviewReason}</p>
+                  ) : null}
+                  <div className="quest-meta">
+                    {submission.voteCount !== null ? (
+                      <span>{submission.voteCount} votes</span>
+                    ) : (
+                      <span>Vote totals hidden until voting closes</span>
+                    )}
+                    {submission.viewerVoted ? <span>Your vote</span> : null}
+                    {submission.submittedAt ? (
+                      <span>Submitted {formatUtcDateTime(submission.submittedAt)}</span>
+                    ) : null}
+                  </div>
+                  <div className="action-bar">
+                    {detail.isVotingOpen &&
+                    detail.viewerJoined &&
+                    !submission.isOwn &&
+                    submission.status === "approved" ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={busy}
+                        onClick={() => void vote(submission.id)}
+                      >
+                        Vote for this submission
+                      </button>
+                    ) : null}
+                    {submission.isOwn &&
+                    ["submitted", "needs_changes", "draft"].includes(submission.status) ? (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        disabled={busy}
+                        onClick={() => void withdrawSubmission(submission.id)}
+                      >
+                        Withdraw submission
+                      </button>
+                    ) : null}
+                  </div>
+                  {detail.viewerCanManage && !submission.isOwn ? (
+                    <form
+                      className="quest-inline-form"
+                      aria-label="Review submission"
+                      onSubmit={(event) => void reviewSubmission(event, submission.id)}
+                    >
+                      <label>
+                        Decision
+                        <select name="decision" required disabled={busy} defaultValue="approved">
+                          {Object.entries(REVIEW_DECISION_LABELS).map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Reason
+                        <input name="reason" maxLength={500} disabled={busy} />
+                      </label>
+                      <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>
+                        Submit review
+                      </button>
+                    </form>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
 
       {detail.result ? (
         <section className="card quest-form" aria-label="Results">
