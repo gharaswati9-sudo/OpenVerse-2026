@@ -3,6 +3,7 @@
 Work on v1. Prioritize finding a Zone, creating one and playing games. Historical phase documents are archived.
 
 - [x] Restructure the individual quest page so the safety notice, Zone breadcrumb, task brief, dates, participation, comments, teams and submissions have clear responsive styling. Move rules and safety details into a collapsed disclosure.
+- [x] Update the video pitch script for judges: add the quest flow (Zone managers create quests, members submit evidence, manager review and community vote, 100 XP and Quest finisher on finalization), current game modes and claim guardrails.
 - [x] Expand the pitch guide with the actual Discover, Zone, quest, activity and profile flows. State that approved finalized quests grant 100 XP and the Quest finisher badge, and that there is no spendable currency.
 - [ ] Finish lint, typecheck, unit and production build checks, then make one final commit. Visual browser review is unavailable in this session because the browser host did not connect.
 

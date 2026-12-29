@@ -2,6 +2,8 @@
 
 2026-12-29 / v1
 
+Updated the video pitch script in docs/PITCH_SCRIPT.md for judges: it now covers Discover, creating a Zone, game events, the quest flow (Zone managers create quests; members submit evidence; review and community voting; 100 XP and Quest finisher on finalization) and claim guardrails. No code or verification run.
+
 Quest detail page now has styled safety guidance and breadcrumbs, a readable quest summary, compact fact grids, and separate participation, team and submission areas. Pitch guide now explains Discover, Zones, quests, activities and profiles, including real XP and badge rules. Typecheck passed; visual browser review is blocked because this session has no browser host. Final verification and commit are next.
 
 Neon now has the quest comments table and index. All 12 quest comment reads succeeded. Profile groups XP, badges and ranked scores above interests and skills. Editing and history expand on demand. Visual review pending.
