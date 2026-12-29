@@ -2,19 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Activity,
-  BookOpen,
-  FileText,
-  Flag,
-  FolderOpen,
-  Gauge,
-  Gavel,
-  ScrollText,
-  Settings2,
-  Shield,
-  Users,
-} from "lucide-react";
+import { MaterialIcon } from "@/components/layout/MaterialIcon";
 
 interface AdminNavProps {
   platform: boolean;
@@ -22,17 +10,20 @@ interface AdminNavProps {
 }
 
 const PLATFORM_ITEMS = [
-  { href: "/admin", label: "Overview", icon: Shield },
-  { href: "/admin/reports", label: "Reports", icon: Flag },
-  { href: "/admin/cases", label: "Cases", icon: FolderOpen },
-  { href: "/admin/appeals", label: "Appeals", icon: Gavel },
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/content", label: "Content", icon: FileText },
-  { href: "/admin/audit", label: "Audit log", icon: ScrollText },
-  { href: "/admin/health", label: "Health", icon: Activity },
-];
+  { href: "/admin", label: "Overview", icon: "shield" },
+  { href: "/admin/reports", label: "Reports", icon: "flag" },
+  { href: "/admin/cases", label: "Cases", icon: "inbox" },
+  { href: "/admin/appeals", label: "Appeals", icon: "lock" },
+  { href: "/admin/users", label: "Users", icon: "groups" },
+  { href: "/admin/content", label: "Content", icon: "explore" },
+  { href: "/admin/audit", label: "Audit log", icon: "timer" },
+  { href: "/admin/health", label: "Health", icon: "info" },
+] as const;
 
-const ADMIN_ITEMS = [{ href: "/admin/config", label: "Configuration", icon: Settings2 }];
+const ADMIN_ITEMS = [
+  { href: "/admin/games", label: "Game catalog", icon: "sports_esports" },
+  { href: "/admin/config", label: "Configuration", icon: "settings" },
+] as const;
 
 function activeFor(pathname: string, href: string): boolean {
   return href === "/admin"
@@ -44,17 +35,16 @@ export function AdminNav({ platform, canAdmin }: AdminNavProps) {
   const pathname = usePathname();
   const items = platform
     ? [...PLATFORM_ITEMS, ...(canAdmin ? ADMIN_ITEMS : [])]
-    : [{ href: "/admin/zone", label: "Zone actions", icon: BookOpen }];
+    : ([{ href: "/admin/zone", label: "Zone actions", icon: "shield" }] as const);
 
   return (
     <nav className="admin-nav" aria-label="Admin navigation">
       <div className="admin-nav-head">
-        <Gauge size={18} aria-hidden="true" />
+        <MaterialIcon name="shield" size={18} aria-hidden="true" />
         <span>{platform ? "Admin" : "Zone moderation"}</span>
       </div>
       <div className="admin-nav-links">
         {items.map((item) => {
-          const Icon = item.icon;
           const active = activeFor(pathname, item.href);
           return (
             <Link
@@ -63,7 +53,7 @@ export function AdminNav({ platform, canAdmin }: AdminNavProps) {
               className={active ? "admin-nav-link active" : "admin-nav-link"}
               aria-current={active ? "page" : undefined}
             >
-              <Icon size={16} aria-hidden="true" />
+              <MaterialIcon name={item.icon} size={16} aria-hidden="true" />
               <span>{item.label}</span>
             </Link>
           );

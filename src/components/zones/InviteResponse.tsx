@@ -34,8 +34,7 @@ export function InviteResponse({ token, zoneSlug, alreadyMember }: InviteRespons
     }
     if (action === "accept") {
       const slug = result.data.slug ?? zoneSlug;
-      router.push(slug ? `/zones/${slug}` : "/zones");
-      router.refresh();
+      window.location.assign(slug ? `/zones/${slug}` : "/zones");
     } else {
       setDeclined(true);
       router.refresh();

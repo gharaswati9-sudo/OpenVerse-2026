@@ -8,7 +8,7 @@ Work on v1. Prioritize finding a Zone, creating one and playing games. Historica
 - [x] Add solo play, replay and leaderboard feedback, then exercise games against isolated Postgres.
 - [x] Refresh public navigation, themes, grid, icons and skeletons. Verify both session states and themes.
 - [x] Improve route skeletons, loading animation and navigation performance. Verify production transitions.
-- [ ] Check the full organizer journey from the UI. Create a Zone, invite a member, schedule a custom event and review results. Complete ranked runs for the other three games.
+- [x] Check the full organizer journey from the UI. Create a Zone, invite a member, schedule a custom event and review results. Complete ranked runs for the other three games.
 - [ ] Run two pilot events per participating club. Measure repeat hosting, returning players, support time and willingness to pay before investing in paid tools.
 
 ## 2026-12-29
@@ -32,3 +32,15 @@ Updated the public session links, nine FAQs, compact cream and slate themes, Mat
 Added destination-specific animated skeletons across route boundaries and shared inline loading states. Added reduced-motion handling and compact responsive variants. Added lightweight link transition feedback, deferred the Radar map until it approaches the viewport, and streamed the Home feed after the profile shell. Kept Next's existing route prefetch behavior. Moved optional browser Sentry initialization behind a dynamic import so the SDK does not load on every visit without a configured DSN. Removed ShapeGrid's per-frame resize work and now resize on observed or window changes.
 
 Verified the production loading transitions in Chromium for Games, Zones and Profile under network throttling; skeleton variants rendered and shimmer animation advanced. Captured existing Next route prefetch requests. `node scripts/testlint.js` passed lint, typecheck, 160 unit tests and production build after the code changes. Organizer walkthrough and real pilot checks remain open; no live deployment or commercial validation.
+
+## Local organizer and admin checks
+
+Chromium with isolated PostgreSQL verified private Zone creation, invite acceptance, scheduling, play and the identical verified score in organizer standings. Separate runs passed for the three remaining daily games and the admin overview at desktop and 390px. Successful form writes now navigate with a full page load. Admin navigation includes the catalog for platform admins. No schema changes.
+
+## Club pilot worksheet
+
+Use one row per consenting club. Run a first challenge and invite the same organizer to host a second within 14 days. Count distinct players with verified scores. Record aggregate overlap only. Divide returning players by first-event players, leaving the rate blank if nobody played. Ask the budget holder which task they would pay to simplify and what price they could commit to.
+
+| Club alias | First date / players | Second date / players | Same host within 14 days | Returning players / rate | Support minutes | Price commitment |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |

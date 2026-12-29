@@ -96,8 +96,7 @@ export function GameEventForm({
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    router.push(`/games/events/${result.data.id}`);
-    router.refresh();
+    window.location.assign(`/games/events/${result.data.id}`);
   }
 
   return (

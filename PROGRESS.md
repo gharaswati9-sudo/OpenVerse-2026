@@ -6,4 +6,4 @@ Four games support solo practice and daily ranked play. Leaderboard scores are s
 
 The public navigation, signed-in entry point, compact cream and slate themes, theme-aware icons, ShapeGrid, and destination-specific loading states are in place. Games, Zones, Home, and profile loading transitions were checked in Chromium under network throttling. Lint, typecheck, 160 unit tests, and production build passed after the implementation.
 
-Remaining real-world validation: complete an organizer walkthrough with an actual organizer, and run pilot events with participating clubs. See LOG.md for details.
+Local Chromium walkthroughs passed for the organizer journey, the remaining three ranked games and the responsive admin overview. Next, run two events with each participating club and record real outcomes in the LOG.md worksheet.

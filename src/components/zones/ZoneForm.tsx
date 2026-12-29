@@ -159,8 +159,7 @@ export function ZoneForm({ initial }: ZoneFormProps) {
       return;
     }
     if (editing) setBusy(false);
-    router.push(`/zones/${result.data.slug}`);
-    router.refresh();
+    window.location.assign(`/zones/${result.data.slug}`);
   }
 
   return (
